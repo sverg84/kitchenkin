@@ -6,7 +6,12 @@ import {
 import { createHash } from "crypto";
 import sharp from "sharp";
 
-const s3 = new S3Client({ region: "us-west-1" });
+const s3 = new S3Client({ region: process.env.S3_REGION || "us-west-1" });
+
+// Set per function in the Lambda configuration (one function per environment).
+// Callers cannot choose the bucket.
+const BUCKET_NAME = process.env.BUCKET_NAME;
+const CLOUDFRONT_URL = process.env.CLOUDFRONT_URL;
 
 function hashImage(imageBuffer) {
   const hash = createHash("sha256");
@@ -21,12 +26,13 @@ export const handler = async (event) => {
     const fileName = body.fileName;
     const fileType = body.fileType;
 
-    const isDev = event.headers["x-env"] === "development";
-
-    const BUCKET_NAME = isDev ? "kitchenkin-local" : "kitchenkin";
-    const CLOUDFRONT_URL = isDev
-      ? "https://d32xnewsgayu64.cloudfront.net"
-      : "https://d2uormq82zl5xd.cloudfront.net";
+    if (!BUCKET_NAME || !CLOUDFRONT_URL) {
+      console.error("BUCKET_NAME and CLOUDFRONT_URL must be set");
+      return {
+        statusCode: 500,
+        body: JSON.stringify({ error: "Image upload is not configured" }),
+      };
+    }
 
     if (!imageBase64 || !fileName || !fileType) {
       return {

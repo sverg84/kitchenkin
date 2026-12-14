@@ -1,5 +1,7 @@
 import "server-only";
 
+import { postSignedLambdaUrl } from "@kk/aws";
+
 const fileTypes = [
   "image/jpg",
   "image/jpeg",
@@ -34,6 +36,8 @@ function requireImageUploadEndpoint(): string {
 /**
  * Uploads an image for processing and provides its hosted location.
  *
+ * Sends a SigV4-signed request to the image-upload Lambda Function URL.
+ *
  * @param fileName - The name of the image file
  * @param fileType - The image MIME type
  * @param encoded - The encoded image data
@@ -51,23 +55,27 @@ export async function imageCreateHandler({
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 60_000);
   try {
-    const imageResponse = await fetch(requireImageUploadEndpoint(), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-env": process.env.NODE_ENV ?? "development",
-      },
-      body: JSON.stringify({
-        fileName,
-        fileType,
-        image: encoded,
-      }),
-      signal: controller.signal,
-    });
+    // The Function URL uses AuthType AWS_IAM: unsigned requests get 403, so
+    // this server (behind the session check in /api/image-upload) is the
+    // only caller. The Lambda picks its bucket from its own environment.
+    const imageResponse = await postSignedLambdaUrl(
+      requireImageUploadEndpoint(),
+      JSON.stringify({ fileName, fileType, image: encoded }),
+      { signal: controller.signal },
+    );
 
     if (!imageResponse.ok) {
-      const { message } = await imageResponse.json();
-      throw new Error(message);
+      const body = (await imageResponse.json().catch(() => null)) as {
+        error?: string;
+        message?: string;
+        Message?: string;
+      } | null;
+      throw new Error(
+        body?.error ??
+          body?.message ??
+          body?.Message ??
+          `Image upload failed (${imageResponse.status})`,
+      );
     }
 
     return await imageResponse.json();
