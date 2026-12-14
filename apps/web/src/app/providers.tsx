@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "@kk/shared";
 import { type ReactNode, useEffect } from "react";
 
+import { DemoModeProvider } from "@/components/demo/demo-mode";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
 import { getQueryClient } from "@/lib/query/get-query-client";
 
@@ -21,13 +22,21 @@ function FavoriteSyncListener() {
   return null;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({
+  children,
+  demoMode = false,
+}: {
+  children: ReactNode;
+  demoMode?: boolean;
+}) {
   const queryClient = getQueryClient();
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <FavoriteSyncListener />
-      {children}
-    </QueryClientProvider>
+    <DemoModeProvider demoMode={demoMode}>
+      <QueryClientProvider client={queryClient}>
+        <FavoriteSyncListener />
+        {children}
+      </QueryClientProvider>
+    </DemoModeProvider>
   );
 }

@@ -7,6 +7,7 @@ import { useTransition } from "react";
 import { signOutAndClearQueries } from "@kk/shared";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,11 @@ export function UserMenu() {
   const queryClient = useQueryClient();
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
+  const demoMode = useDemoMode();
+
+  if (demoMode) {
+    return null;
+  }
 
   if (isPending) {
     return <Skeleton className="size-10 rounded-full" />;

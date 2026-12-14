@@ -5,6 +5,7 @@ import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
 import { useSetFavorite } from "@/lib/query/hooks/use-recipes";
@@ -29,6 +30,7 @@ export function FavoriteButton({
   const [prevInitialFavorited, setPrevInitialFavorited] =
     useState(initialFavorited);
   const setFavorite = useSetFavorite();
+  const demoMode = useDemoMode();
 
   // Sync from list/query cache updates without an effect (avoids cascading renders).
   if (initialFavorited !== prevInitialFavorited) {
@@ -43,6 +45,10 @@ export function FavoriteButton({
       }
     });
   }, [recipeId]);
+
+  if (demoMode) {
+    return null;
+  }
 
   if (isPending) {
     return (

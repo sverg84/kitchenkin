@@ -2,6 +2,8 @@ import "server-only";
 
 import { prisma } from "@kk/db";
 
+import { assertWritable } from "../demo-mode";
+
 /**
  * Sets whether the user has favorited a recipe (idempotent).
  *
@@ -16,6 +18,8 @@ export async function setFavorite(
   recipeId: string,
   favorited: boolean,
 ): Promise<{ favorited: boolean }> {
+  assertWritable();
+
   const recipe = await prisma.recipe.findUnique({
     where: { id: recipeId },
     select: { id: true },
