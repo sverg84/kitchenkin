@@ -88,7 +88,7 @@
     "ingredients": [
       { "name": "spaghetti", "amount": "400", "unit": "g" },
       { "name": "guanciale, cut into strips", "amount": "150", "unit": "g" },
-      { "name": "large eggs (3)", "amount": "150", "unit": "g" },
+      { "name": "eggs (3 large)", "amount": "150", "unit": "g" },
       { "name": "pecorino romano, finely grated", "amount": "1", "unit": "cup" },
       { "name": "coarsely ground black pepper", "amount": "2", "unit": "tsp" }
     ],
@@ -112,7 +112,7 @@
     "ingredients": [
       { "name": "flat rice noodles", "amount": "225", "unit": "g" },
       { "name": "shrimp, peeled and deveined", "amount": "225", "unit": "g" },
-      { "name": "large eggs (2)", "amount": "100", "unit": "g" },
+      { "name": "eggs (2 large)", "amount": "100", "unit": "g" },
       { "name": "tamarind concentrate", "amount": "3", "unit": "tbsp" },
       { "name": "fish sauce", "amount": "2", "unit": "tbsp" },
       { "name": "palm or brown sugar", "amount": "2", "unit": "tbsp" },
@@ -169,7 +169,7 @@
       { "name": "baking powder", "amount": "2", "unit": "tsp" },
       { "name": "baking soda", "amount": "1", "unit": "tsp" },
       { "name": "buttermilk", "amount": "2", "unit": "cup" },
-      { "name": "large eggs (2)", "amount": "100", "unit": "g" },
+      { "name": "eggs (2 large)", "amount": "100", "unit": "g" },
       { "name": "unsalted butter, melted", "amount": "3", "unit": "tbsp" }
     ],
     "instructions": [
@@ -271,7 +271,7 @@
       { "name": "unsalted butter", "amount": "1", "unit": "cup" },
       { "name": "brown sugar", "amount": "1", "unit": "cup" },
       { "name": "granulated sugar", "amount": "1/2", "unit": "cup" },
-      { "name": "large eggs (2)", "amount": "100", "unit": "g" },
+      { "name": "eggs (2 large)", "amount": "100", "unit": "g" },
       { "name": "vanilla extract", "amount": "2", "unit": "tsp" },
       { "name": "all-purpose flour", "amount": "2 1/4", "unit": "cup" },
       { "name": "baking soda", "amount": "1", "unit": "tsp" },
@@ -354,7 +354,7 @@
       { "name": "smoked paprika", "amount": "2", "unit": "tsp" },
       { "name": "ground cumin", "amount": "1", "unit": "tsp" },
       { "name": "crushed tomatoes", "amount": "800", "unit": "g" },
-      { "name": "large eggs (6)", "amount": "300", "unit": "g" }
+      { "name": "eggs (6 large)", "amount": "300", "unit": "g" }
     ],
     "instructions": [
       "Cook the onion and pepper in the oil until soft, about 8 minutes.",
@@ -426,7 +426,7 @@
       { "name": "very ripe bananas, mashed", "amount": "1 1/2", "unit": "cup" },
       { "name": "unsalted butter, melted", "amount": "1/3", "unit": "cup" },
       { "name": "brown sugar", "amount": "3/4", "unit": "cup" },
-      { "name": "large egg (1)", "amount": "50", "unit": "g" },
+      { "name": "egg (1 large)", "amount": "50", "unit": "g" },
       { "name": "all-purpose flour", "amount": "1 1/2", "unit": "cup" },
       { "name": "baking soda", "amount": "1", "unit": "tsp" },
       { "name": "walnuts, toasted and chopped", "amount": "3/4", "unit": "cup" }
