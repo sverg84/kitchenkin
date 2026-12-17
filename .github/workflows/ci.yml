@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Lint and typecheck (web)
+    runs-on: ubuntu-latest
+    env:
+      # `prisma generate` resolves DATABASE_URL from prisma.config.ts but never
+      # connects; a placeholder is enough.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.21
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run --filter @kk/db prisma:generate
+
+      - run: bun run lint
+
+      # Covers apps/web and the workspace packages it imports
+      # (@kk/domain, @kk/shared, @kk/auth, @kk/aws, @kk/db).
+      - name: Typecheck
+        working-directory: apps/web
+        run: bunx tsc --noEmit -p .

@@ -11,6 +11,7 @@
     "dev:web": "bun run --filter @kk/web dev",
     "build": "bun run --filter @kk/web build",
     "lint": "bun run --filter @kk/web lint",
+    "typecheck": "bun run --filter @kk/db prisma:generate && cd apps/web && bunx tsc --noEmit -p .",
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
     "review-packet": "bun run --filter @kk/web review-packet",
     "demo:seed": "bun scripts/demo/seed-demo.ts"
