@@ -2,7 +2,7 @@
 
 `demo.kitchenkin.app` is a read-only copy of KitchenKin with curated sample recipes. It runs the same code from `main` as production, as a second Vercel project with its own database. It has no credentials for anything that costs money or touches production data.
 
-> Status: the code, seed data, and these instructions are in the repo. Provisioning the Vercel project, database, and DNS record is a manual step (below).
+> Status: live at [demo.kitchenkin.app](https://demo.kitchenkin.app). The Vercel project `kitchenkin-demo`, its database, and the domain are provisioned, the database is seeded with the 18 recipes, and the deployment passes the isolation checks below. The setup steps are kept for rebuilding it.
 
 ## Architecture
 

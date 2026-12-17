@@ -2,7 +2,7 @@
 
 A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tags each one and flags common allergens using Claude on Amazon Bedrock, and makes them searchable on web and mobile from one shared domain layer and REST API.
 
-**[Live app](https://www.kitchenkin.app)** · **[Design system (KKDS)](https://github.com/sverg84/kkds)** · [REST API contract](docs/api.md) · [Demo environment](docs/demo.md)
+**[Live app](https://www.kitchenkin.app)** · **[Live demo](https://demo.kitchenkin.app)** (read-only, no sign-in) · **[Design system (KKDS)](https://github.com/sverg84/kkds)** · [REST API contract](docs/api.md) · [Demo setup](docs/demo.md)
 
 ![KitchenKin home page: a searchable grid of recipe cards with photos, tags, and prep and cook times](docs/images/home.jpg)
 
@@ -124,7 +124,7 @@ Checks: `bun run lint` and `bun run typecheck`.
 ## Deployment
 
 - **Production:** one Vercel project with Root Directory `apps/web`. The build runs `prisma migrate deploy` before `next build`.
-- **Demo:** a second Vercel project from the same branch with its own database and no AWS, OAuth, or Redis credentials. Setup and isolation checks are in [docs/demo.md](docs/demo.md).
+- **Demo:** [demo.kitchenkin.app](https://demo.kitchenkin.app), a second Vercel project from the same branch with its own database and no AWS, OAuth, or Redis credentials. Setup and isolation checks are in [docs/demo.md](docs/demo.md).
 - **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the Claude Haiku 4.5 global inference profile, plus S3 list and delete permissions. Policy details and Lambda packaging are in [lambda/README.md](lambda/README.md).
 
 ## Related
