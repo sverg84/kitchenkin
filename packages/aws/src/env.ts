@@ -38,6 +38,19 @@ export function getBedrockRegion(): string {
   return envStr(["AWS_BEDROCK_REGION"]) || "us-west-2";
 }
 
+/** Bedrock model (or inference-profile) ID used when `AWS_BEDROCK_MODEL_ID` is unset. */
+export const DEFAULT_BEDROCK_MODEL_ID =
+  "global.anthropic.claude-haiku-4-5-20251001-v1:0";
+
+/**
+ * Gets the Bedrock model or inference-profile ID for tag and allergen detection.
+ *
+ * @returns `AWS_BEDROCK_MODEL_ID`, or {@link DEFAULT_BEDROCK_MODEL_ID} when it is empty or unset.
+ */
+export function getBedrockModelId(): string {
+  return envStr(["AWS_BEDROCK_MODEL_ID"]) || DEFAULT_BEDROCK_MODEL_ID;
+}
+
 /**
  * Resolves the AWS S3 region from the environment.
  *
@@ -61,6 +74,26 @@ export function getS3Bucket(): string {
   }
   throw new Error(
     "Missing required env: AWS_S3_BUCKET (required when NODE_ENV is not development)",
+  );
+}
+
+/**
+ * Resolves the CloudFront base URL that serves objects from the S3 bucket.
+ *
+ * Mirrors {@link getS3Bucket}: the dev distribution (in front of
+ * `kitchenkin-local`) is the fallback in development only.
+ *
+ * @returns The configured `AWS_CLOUDFRONT_URL` without a trailing slash.
+ * @throws Error if the URL is not configured outside development.
+ */
+export function getCloudFrontUrl(): string {
+  const explicit = envStr(["AWS_CLOUDFRONT_URL"]);
+  if (explicit) return explicit.replace(/\/+$/, "");
+  if (process.env.NODE_ENV === "development") {
+    return "https://d32xnewsgayu64.cloudfront.net";
+  }
+  throw new Error(
+    "Missing required env: AWS_CLOUDFRONT_URL (required when NODE_ENV is not development)",
   );
 }
 

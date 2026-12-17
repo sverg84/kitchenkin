@@ -25,8 +25,8 @@ export const ingredientInputSchema = z.strictObject({
 
 /**
  * Client-side image payload captured by the recipe form: a base64-encoded
- * blob plus filename/MIME type. The client uploads this to the image-upload
- * Lambda (via `/api/image-upload` on web), which returns a {@link ImageInput}.
+ * blob plus filename/MIME type. The client uploads this to
+ * `/api/image-upload` on web, which returns a {@link ImageInput}.
  */
 export const clientImageInputSchema = z.strictObject({
   encoded: z.base64().nonempty(),
@@ -36,7 +36,7 @@ export const clientImageInputSchema = z.strictObject({
 
 /**
  * Persisted image reference attached to a recipe — the id (S3/CloudFront
- * key) and src URL returned by the image-upload Lambda. This is what the
+ * key) and src URL returned by `/api/image-upload`. This is what the
  * server-side recipe create/update server actions receive after the
  * client has finished the upload step.
  */

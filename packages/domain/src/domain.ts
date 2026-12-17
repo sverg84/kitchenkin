@@ -10,7 +10,7 @@ export {
   deleteRecipeForUser,
 } from "./recipes/mutations";
 export { setFavorite } from "./recipes/set-favorite";
-export { imageCreateHandler } from "./integrations/lambda";
+export { imageCreateHandler } from "./integrations/image-upload";
 export {
   UnauthorizedError,
   ForbiddenError,
