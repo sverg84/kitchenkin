@@ -132,6 +132,16 @@ export async function updateRecipeForUser(
 
   const tags = await resolveTags(inputTags, detectInput);
 
+  const previousImageId =
+    imageInput === undefined
+      ? undefined
+      : (
+          await prisma.image.findUnique({
+            where: { recipeId: id },
+            select: { id: true },
+          })
+        )?.id;
+
   const recipe = await prisma.$transaction(async (client) => {
     if (imageInput === null || imageInput) {
       await client.image.deleteMany({ where: { recipeId: id } });
@@ -155,7 +165,31 @@ export async function updateRecipeForUser(
     });
   });
 
+  if (previousImageId && previousImageId !== imageInput?.id) {
+    await deleteOrphanedImage(previousImageId);
+  }
+
   return { id: recipe.id };
+}
+
+/**
+ * Removes a replaced/removed image from S3 once no `Image` row references its
+ * content hash any more. Runs after the DB commit; failures are logged, not
+ * thrown, since an orphaned file is better than a failed save.
+ */
+async function deleteOrphanedImage(imageHashId: string): Promise<void> {
+  try {
+    const stillReferenced = await prisma.image.count({
+      where: { id: imageHashId },
+    });
+    if (stillReferenced > 0) return;
+    await deleteImageInS3(imageHashId);
+  } catch (error) {
+    console.warn(
+      `Failed to delete replaced recipe image ${imageHashId} from S3`,
+      error,
+    );
+  }
 }
 
 /**
