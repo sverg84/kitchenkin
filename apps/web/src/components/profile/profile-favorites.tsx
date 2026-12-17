@@ -17,7 +17,7 @@ export default function ProfileFavorites() {
           Favorite Recipes
         </h2>
         <p className="text-sm text-muted-foreground">
-          Recipes you&apos;ve saved as favorites appear here.
+          Recipes you&apos;ve saved as favorites.
         </p>
       </div>
       <FavoritesRecipeList
