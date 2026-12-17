@@ -1,43 +1,62 @@
 "use client";
 
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Plus, SearchX, UtensilsCrossed } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import {
+  ButtonLink,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@sverg84/kkds-react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { useRecipes } from "@/lib/query/hooks/use-recipes";
 
 import { RecipeListShell } from "./recipe-list-shell";
 
-function PublicRecipesEmptyState({ search }: Readonly<{ search: string | null }>) {
+function PublicRecipesEmptyState({
+  search,
+}: Readonly<{ search: string | null }>) {
+  if (search) {
+    return (
+      <Empty className="border">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <SearchX aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle render={<h2 />}>No matching recipes</EmptyTitle>
+          <EmptyDescription>
+            No recipes match &ldquo;{search}&rdquo;.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <ButtonLink render={<Link href="/" />} variant="outline">
+            Clear search
+          </ButtonLink>
+        </EmptyContent>
+      </Empty>
+    );
+  }
+
   return (
-    <Card>
-      <CardContent className="flex flex-col items-center justify-center py-12">
-        {search ? (
-          <>
-            <p className="mb-4 text-center text-muted-foreground">
-              No recipes match &ldquo;{search}&rdquo;.
-            </p>
-            <Button asChild={true} variant="outline">
-              <Link href="/">Clear search</Link>
-            </Button>
-          </>
-        ) : (
-          <>
-            <p className="mb-4 text-center text-muted-foreground">
-              No recipes have been shared yet.
-            </p>
-            <Button asChild={true}>
-              <Link href="/recipe/new">
-                <Plus className="mr-2 size-4" />
-                Share the first recipe
-              </Link>
-            </Button>
-          </>
-        )}
-      </CardContent>
-    </Card>
+    <Empty className="border">
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <UtensilsCrossed aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle render={<h2 />}>No recipes yet</EmptyTitle>
+        <EmptyDescription>No recipes have been shared yet.</EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <ButtonLink render={<Link href="/recipe/new" />}>
+          <Plus aria-hidden="true" />
+          Share the first recipe
+        </ButtonLink>
+      </EmptyContent>
+    </Empty>
   );
 }
 
@@ -49,6 +68,7 @@ export default function PublicRecipeList() {
   return (
     <RecipeListShell
       {...query}
+      headingLevel={2}
       emptyState={<PublicRecipesEmptyState search={search} />}
     />
   );

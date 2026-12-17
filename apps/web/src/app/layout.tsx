@@ -1,4 +1,6 @@
 import type React from "react";
+// KKDS first: globals.css maps the app's Tailwind theme onto its tokens.
+import "@sverg84/kkds-react/styles.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Quicksand } from "next/font/google";

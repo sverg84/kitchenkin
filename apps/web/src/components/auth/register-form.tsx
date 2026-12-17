@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@sverg84/kkds-react";
 
 import OAuthSection from "./oauth-section";
 
@@ -12,7 +12,7 @@ export function RegisterForm() {
 
   return (
     <Card>
-      <CardContent className="flex flex-col gap-y-4 pt-6">
+      <CardContent className="flex flex-col gap-y-4">
         <OAuthSection
           action="register"
           isLoading={isLoading}
@@ -24,7 +24,7 @@ export function RegisterForm() {
           Already have an account?{" "}
           <Link
             href="/login"
-            className="text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary-text underline underline-offset-4"
           >
             Sign in
           </Link>

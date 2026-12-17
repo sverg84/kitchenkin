@@ -3,23 +3,28 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-
+import { LogOut, Plus, User } from "lucide-react";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Button,
+  ButtonLink,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+  Skeleton,
+  getInitials,
+} from "@sverg84/kkds-react";
 import { signOutAndClearQueries } from "@kk/shared";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, User, Plus } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
 
 export function UserMenu() {
   const router = useRouter();
@@ -38,63 +43,55 @@ export function UserMenu() {
 
   if (!session?.user) {
     return (
-      <div className="flex gap-2">
-        <Button variant="ghost" size="sm" asChild={true}>
-          <Link href="/login">Sign In</Link>
-        </Button>
-        <Button size="sm" asChild={true}>
-          <Link href="/register">Sign Up</Link>
-        </Button>
-      </div>
+      <nav aria-label="Account" className="flex gap-2">
+        <ButtonLink render={<Link href="/login" />} variant="ghost" size="sm">
+          Sign In
+        </ButtonLink>
+        <ButtonLink render={<Link href="/register" />} size="sm">
+          Sign Up
+        </ButtonLink>
+      </nav>
     );
   }
 
   const user = session.user;
-  const initials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n: string) => n[0])
-        .join("")
-        .toUpperCase()
-    : "U";
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild={true}>
-        <Button variant="ghost" className="relative size-10 rounded-full">
-          <Avatar className="size-10">
-            <AvatarImage src={user?.image ?? ""} alt={user?.name ?? "User"} />
-            <AvatarFallback>{initials}</AvatarFallback>
-          </Avatar>
-        </Button>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            className="relative size-10 rounded-full p-0"
+            aria-label="Account menu"
+          />
+        }
+      >
+        <Avatar className="size-10">
+          <AvatarImage src={user.image ?? undefined} alt="" />
+          <AvatarFallback>{getInitials(user.name) || "U"}</AvatarFallback>
+        </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-56" align="end" forceMount>
-        <div className="flex flex-col space-y-1 p-2">
-          <p className="text-sm font-medium">{user?.name}</p>
-          <p className="text-xs text-muted-foreground">{user?.email}</p>
-        </div>
+      <DropdownMenuContent className="w-56" align="end">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="flex flex-col gap-1">
+            <span className="text-sm font-medium text-foreground">
+              {user.name}
+            </span>
+            <span className="text-xs font-normal">{user.email}</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild={true}>
-          <Link
-            href="/profile"
-            className="flex w-full cursor-pointer items-center"
-          >
-            <User className="mr-2 size-4" />
-            Profile
-          </Link>
+        <DropdownMenuItem render={<Link href="/profile" />}>
+          <User aria-hidden="true" />
+          Profile
         </DropdownMenuItem>
-        <DropdownMenuItem asChild={true}>
-          <Link
-            href="/recipe/new"
-            className="flex w-full cursor-pointer items-center"
-          >
-            <Plus className="mr-2 size-4" />
-            Create Recipe
-          </Link>
+        <DropdownMenuItem render={<Link href="/recipe/new" />}>
+          <Plus aria-hidden="true" />
+          Create Recipe
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
-          className="cursor-pointer"
           disabled={isSigningOut}
           onClick={() =>
             startTransition(async () => {
@@ -106,8 +103,8 @@ export function UserMenu() {
             })
           }
         >
-          <LogOut className="mr-2 size-4" />
-          {isSigningOut ? "Signing out..." : "Sign out"}
+          <LogOut aria-hidden="true" />
+          {isSigningOut ? "Signing out…" : "Sign out"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -33,8 +33,8 @@ async function ProfilePageContent({
     rawTab === "favorites" ? "favorites" : "recipes";
 
   return (
-    <div className="mx-auto px-4 py-8 max-w-7xl">
+    <main className="mx-auto px-4 py-8 max-w-7xl">
       <UserProfile activeTab={tab} user={session.user} />
-    </div>
+    </main>
   );
 }

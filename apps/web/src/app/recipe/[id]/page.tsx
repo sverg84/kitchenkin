@@ -1,26 +1,33 @@
-import { ArrowLeft, Clock, Edit, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { getRecipeById } from "@kk/domain";
+import { ArrowLeft, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
-import { RecipeImage } from "@/components/recipe/recipe-image";
-import { auth } from "@/auth";
-import { Allergen } from "@kk/db";
-import { formatRecipeTagLabel } from "@kk/shared";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { RecipeDeleteDialogButtons } from "@/components/recipe/delete-dialog-buttons";
-import { FavoriteButton } from "@/components/recipe/favorite-button";
 import { Suspense } from "react";
+// The /server entry has no "use client", so helpers and render props work here.
+import {
+  AllergenList,
+  ButtonLink,
+  CategoryBadge,
+  DietaryBadge,
+  IngredientList,
+  RecipeAuthor,
+  RecipeImage,
+  RecipeMetadata,
+  RecipeSteps,
+  isDietaryTag,
+} from "@sverg84/kkds-react/server";
+import { getRecipeById } from "@kk/domain";
+
+import { auth } from "@/auth";
+import { DeleteRecipeButton } from "@/components/recipe/delete-recipe-button";
+import { FavoriteButton } from "@/components/recipe/favorite-button";
+import { renderNextImage } from "@/components/recipe/recipe-image";
 import { RecipeDetailFallback } from "@/components/suspense-fallbacks/recipe-detail-fallback";
+
+/** "15 min" / "15 minutes" → "PT15M" for `<time dateTime>`. */
+function toIsoDuration(time: string): string | undefined {
+  const minutes = /^(\d+)/.exec(time)?.[1];
+  return minutes ? `PT${minutes}M` : undefined;
+}
 
 export default function RecipePage({
   params,
@@ -51,96 +58,85 @@ async function RecipePageContent({
 
   return (
     <main className="mx-auto px-4 py-8 max-w-7xl">
-      <Link href="/">
-        <Button variant="ghost" className="mb-4">
-          <ArrowLeft className="mr-2 size-4" />
-          Back to recipes
-        </Button>
-      </Link>
+      <ButtonLink render={<Link href="/" />} variant="ghost" className="mb-4">
+        <ArrowLeft aria-hidden="true" />
+        Back to recipes
+      </ButtonLink>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="flex flex-col gap-y-8">
-          <div className="relative aspect-video rounded-lg overflow-hidden">
-            <RecipeImage recipe={recipe} priority={true} />
-          </div>
+          <RecipeImage
+            src={recipe.image?.src}
+            alt={recipe.title}
+            priority={true}
+            className="rounded-lg"
+            renderImage={renderNextImage}
+          />
           <div className="self-center flex gap-x-2">
             <FavoriteButton
               recipeId={recipe.id}
+              recipeTitle={recipe.title}
               initialFavorited={recipe.isFavorited}
+              size="default"
+              showLabel={true}
             />
             {isAuthor ? (
               <>
-                <Link href={`/recipe/${recipe.id}/edit`}>
-                  <Button variant="secondary">
-                    <label>Edit</label>
-                    <Edit />
-                  </Button>
-                </Link>
-                <Dialog>
-                  <DialogTrigger asChild={true}>
-                    <Button variant="destructive">
-                      <Trash2 />
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent showCloseButton={false}>
-                    <DialogHeader>
-                      <DialogTitle>Are you sure?</DialogTitle>
-                    </DialogHeader>
-                    This cannot be undone.
-                    <DialogFooter>
-                      <RecipeDeleteDialogButtons recipeId={recipe.id} />
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+                <ButtonLink
+                  render={<Link href={`/recipe/${recipe.id}/edit`} />}
+                  variant="secondary"
+                >
+                  <Pencil aria-hidden="true" />
+                  Edit
+                </ButtonLink>
+                <DeleteRecipeButton
+                  recipeId={recipe.id}
+                  recipeTitle={recipe.title}
+                />
               </>
             ) : null}
           </div>
         </div>
-        <div>
+        <div className="flex flex-col gap-4">
           <h1 className="text-3xl font-bold">{recipe.title}</h1>
-          <p className="mb-2">
-            {recipe.author.name ? `by ${recipe.author.name}` : ""}
-          </p>
-          <p className="text-muted-foreground mb-4">{recipe.description}</p>
-          <div className="flex flex-wrap gap-2 mb-4 items-center">
-            {recipe.tags.map((tag) => (
-              <Badge key={tag}>{formatRecipeTagLabel(tag)}</Badge>
-            ))}
-            <div className="flex items-center">
-              <Clock className="size-4 mr-1" />
-              <span className="text-sm">Prep: {recipe.prepTime}</span>
-            </div>
-            <div className="flex items-center">
-              <Clock className="size-4 mr-1" />
-              <span className="text-sm">Cook: {recipe.cookTime}</span>
-            </div>
-            <div className="text-sm">Servings: {recipe.servings}</div>
-          </div>
-          <ul className="flex flex-wrap gap-2 mb-4 items-center">
-            {recipe.allergens.map((allergen) => (
-              <li className="flex" key={allergen}>
-                <Badge variant="secondary">
-                  {allergen === Allergen.TreeNuts ? "Tree Nuts" : allergen}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-          <Separator className="my-6" />
-          <div>
-            <h2 className="text-xl font-semibold mb-4">Ingredients</h2>
-            <ul className="list-disc pl-5 space-y-2 mb-6">
-              {recipe.ingredients.map((ingredient) => (
-                <li key={ingredient.id}>
-                  {ingredient.amount} {ingredient.unit} {ingredient.name}
+          <RecipeAuthor name={recipe.author.name} size="sm" />
+          <p className="text-muted-foreground">{recipe.description}</p>
+          {recipe.tags.length > 0 ? (
+            <ul aria-label="Tags" className="flex flex-wrap gap-2">
+              {recipe.tags.map((tag) => (
+                <li key={tag}>
+                  {isDietaryTag(tag) ? (
+                    <DietaryBadge tag={tag} />
+                  ) : (
+                    <CategoryBadge label={tag} />
+                  )}
                 </li>
               ))}
             </ul>
-            <h2 className="text-xl font-semibold mb-4">Instructions</h2>
-            <ol className="list-decimal pl-5 space-y-4">
-              {recipe.instructions.map((step, index) => (
-                <li key={index}>{step}</li>
-              ))}
-            </ol>
-          </div>
+          ) : null}
+          <RecipeMetadata
+            prepTime={recipe.prepTime}
+            cookTime={recipe.cookTime}
+            servings={recipe.servings}
+            prepDateTime={toIsoDuration(recipe.prepTime)}
+            cookDateTime={toIsoDuration(recipe.cookTime)}
+          />
+          <AllergenList
+            allergens={recipe.allergens}
+            headingLevel={2}
+            emptyText="No major allergens detected"
+          />
+          <hr className="my-2 border-border" />
+          <IngredientList
+            ingredients={recipe.ingredients}
+            title="Ingredients"
+            headingLevel={2}
+          />
+          <RecipeSteps
+            steps={recipe.instructions}
+            title="Instructions"
+            headingLevel={2}
+            className="mt-4"
+          />
         </div>
       </div>
     </main>

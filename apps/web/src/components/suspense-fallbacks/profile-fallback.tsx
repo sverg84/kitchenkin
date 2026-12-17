@@ -1,8 +1,8 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@sverg84/kkds-react/server";
 
 export function ProfileFallback() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <main className="mx-auto max-w-7xl px-4 py-8" aria-busy="true">
       <div className="space-y-8">
         <div className="flex flex-col items-center space-y-4 sm:flex-row sm:space-x-6 sm:space-y-0">
           <Skeleton className="size-24 rounded-full" />
@@ -26,6 +26,6 @@ export function ProfileFallback() {
           <Skeleton className="h-52 w-full rounded-xl" />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

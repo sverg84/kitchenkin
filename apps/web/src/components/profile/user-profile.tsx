@@ -1,12 +1,21 @@
 "use client";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { UserProfileTabType } from "@/lib/auth/types";
+import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  getInitials,
+} from "@sverg84/kkds-react";
 import { queryKeys, type RecipeConnection, webApiClient } from "@kk/shared";
+
+import type { UserProfileTabType } from "@/lib/auth/types";
+
 import ProfileFavorites from "./profile-favorites";
 import ProfileRecipes from "./profile-recipes";
 
@@ -20,44 +29,9 @@ interface UserProfileProps {
   };
 }
 
-const MotionTabsList = motion.create(TabsList);
-const MotionTabsTrigger = motion.create(TabsTrigger);
-
 export function UserProfile({ activeTab, user }: Readonly<UserProfileProps>) {
-  const tabRefs = useRef<{ [key: string]: HTMLButtonElement | null }>({});
-  const tabsListRef = useRef<HTMLDivElement | null>(null);
   const queryClient = useQueryClient();
-
-  const [tabStyles, setTabStyles] = useState({
-    x: 0,
-    width: 0,
-    height: 28,
-  });
   const [tab, setTab] = useState<UserProfileTabType>(activeTab);
-
-  useEffect(() => {
-    const updateTabStyles = () => {
-      const activeTabElement = tabRefs.current[tab];
-      if (activeTabElement) {
-        setTabStyles({
-          x: activeTabElement.offsetLeft,
-          width: activeTabElement.offsetWidth,
-          height: activeTabElement.offsetHeight,
-        });
-      }
-    };
-
-    updateTabStyles();
-
-    const resizeObserver = new ResizeObserver(updateTabStyles);
-    if (tabsListRef.current) {
-      resizeObserver.observe(tabsListRef.current);
-    }
-
-    return () => {
-      resizeObserver.disconnect();
-    };
-  }, [tab]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -70,14 +44,14 @@ export function UserProfile({ activeTab, user }: Readonly<UserProfileProps>) {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const onMouseEnter = useCallback(
-    (hoveredTab: UserProfileTabType) => {
+  const prefetchTab = useCallback(
+    (target: UserProfileTabType) => {
       const queryKey =
-        hoveredTab === "recipes"
+        target === "recipes"
           ? queryKeys.recipes.mine()
           : queryKeys.recipes.favorites();
       const path =
-        hoveredTab === "recipes" ? "/api/recipes/mine" : "/api/recipes/favorites";
+        target === "recipes" ? "/api/recipes/mine" : "/api/recipes/favorites";
 
       void queryClient.prefetchInfiniteQuery({
         queryKey,
@@ -98,80 +72,50 @@ export function UserProfile({ activeTab, user }: Readonly<UserProfileProps>) {
     [queryClient],
   );
 
-  const onValueChange = useCallback((value: string) => {
-    setTab(value as UserProfileTabType);
+  const onValueChange = useCallback((value: UserProfileTabType) => {
+    setTab(value);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", value);
     window.history.replaceState({}, "", url.toString());
   }, []);
 
-  const initials = user.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-    : "U";
+  const initials = getInitials(user.name) || "U";
 
   return (
     <div className="space-y-8">
       <div className="flex flex-col items-center space-y-4 sm:flex-row sm:space-x-6 sm:space-y-0">
         <Avatar className="size-24">
-          <AvatarImage src={user.image || ""} alt={user.name || "User"} />
+          {/* The name is the adjacent h1, so the photo is decorative. */}
+          <AvatarImage src={user.image ?? undefined} alt="" />
           <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
         </Avatar>
         <div className="space-y-2 text-center sm:text-left">
-          <h1 className="text-3xl font-bold">{user.name}</h1>
+          <h1 className="text-3xl font-bold">{user.name ?? "Your profile"}</h1>
           <p className="text-muted-foreground">{user.email}</p>
         </div>
       </div>
 
-      <Tabs
-        defaultValue={activeTab}
-        value={tab}
-        onValueChange={onValueChange}
-        className="w-full"
-      >
-        <MotionTabsList
-          ref={tabsListRef}
-          layout={true}
-          className="relative grid w-full grid-cols-2 z-0"
-        >
-          <MotionTabsTrigger
-            className="cursor-pointer"
+      <Tabs value={tab} onValueChange={onValueChange} className="w-full">
+        <TabsList className="grid w-full grid-cols-2">
+          <TabsTrigger
             value="recipes"
-            ref={(el) => {
-              tabRefs.current["recipes"] = el;
-            }}
-            onMouseEnter={() => onMouseEnter("recipes")}
+            onMouseEnter={() => prefetchTab("recipes")}
+            onFocus={() => prefetchTab("recipes")}
           >
             My Recipes
-          </MotionTabsTrigger>
-          <MotionTabsTrigger
-            className="cursor-pointer"
+          </TabsTrigger>
+          <TabsTrigger
             value="favorites"
-            ref={(el) => {
-              tabRefs.current["favorites"] = el;
-            }}
-            onMouseEnter={() => onMouseEnter("favorites")}
+            onMouseEnter={() => prefetchTab("favorites")}
+            onFocus={() => prefetchTab("favorites")}
           >
             Favorites
-          </MotionTabsTrigger>
-          <motion.div
-            className="absolute left-0 bg-background shadow-sm rounded-md -z-[1]"
-            layoutId="active-indicator"
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            style={{
-              left: tabStyles.x,
-              width: tabStyles.width,
-              height: tabStyles.height,
-            }}
-          />
-        </MotionTabsList>
-        <TabsContent value="recipes" className="space-y-4">
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="recipes" className="pt-4">
           {tab === "recipes" && <ProfileRecipes />}
         </TabsContent>
-        <TabsContent value="favorites" className="space-y-4">
+        <TabsContent value="favorites" className="pt-4">
           {tab === "favorites" && <ProfileFavorites />}
         </TabsContent>
       </Tabs>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <div className="mx-auto max-w-md space-y-6 py-12">
+    <main className="mx-auto max-w-md space-y-6 px-4 py-12">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-bold">Login</h1>
         <p className="text-muted-foreground">
@@ -16,6 +16,6 @@ export default function LoginPage() {
         </p>
       </div>
       <LoginForm />
-    </div>
+    </main>
   );
 }

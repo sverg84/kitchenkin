@@ -1,15 +1,14 @@
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Clock } from "lucide-react";
+"use client";
+
 import Link from "next/link";
-import { formatRecipeTagLabel, type RecipeDTO } from "@kk/shared";
-import { RecipeImage } from "../recipe-image";
+import {
+  RecipeCard as KkdsRecipeCard,
+  type RecipeCardHeadingLevel,
+} from "@sverg84/kkds-react";
+import type { RecipeDTO } from "@kk/shared";
+
 import { FavoriteButton } from "../favorite-button";
+import { renderNextImage } from "../recipe-image";
 
 interface RecipeCardProps {
   recipe: Pick<
@@ -20,54 +19,36 @@ interface RecipeCardProps {
     | "prepTime"
     | "cookTime"
     | "tags"
+    | "allergens"
     | "image"
     | "isFavorited"
   >;
+  /** Match the page outline: 2 directly under the page h1, 3 under a section h2. */
+  headingLevel: RecipeCardHeadingLevel;
 }
 
-export function RecipeCard({ recipe }: RecipeCardProps) {
+export function RecipeCard({ recipe, headingLevel }: Readonly<RecipeCardProps>) {
   return (
-    <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow relative">
-      <div className="absolute top-2 right-2 z-10">
+    <KkdsRecipeCard
+      id={recipe.id}
+      title={recipe.title}
+      description={recipe.description}
+      imageUrl={recipe.image?.src}
+      tags={recipe.tags}
+      allergens={recipe.allergens}
+      prepTime={recipe.prepTime}
+      cookTime={recipe.cookTime}
+      headingLevel={headingLevel}
+      href={`/recipe/${recipe.id}`}
+      renderLink={(props) => <Link {...props} />}
+      renderImage={renderNextImage}
+      action={
         <FavoriteButton
           recipeId={recipe.id}
+          recipeTitle={recipe.title}
           initialFavorited={recipe.isFavorited}
-          size="icon"
-          className="bg-background/90 shadow-sm"
         />
-      </div>
-      <Link href={`/recipe/${recipe.id}`} className="block h-full">
-        <div className="relative aspect-video">
-          <RecipeImage recipe={recipe} />
-        </div>
-        <CardHeader>
-          <h3 className="text-lg font-semibold">{recipe.title}</h3>
-          {recipe.tags.length > 0 ? (
-            <ul className="mt-2 flex flex-wrap gap-1.5">
-              {recipe.tags.map((tag) => (
-                <li key={tag}>
-                  <Badge>{formatRecipeTagLabel(tag)}</Badge>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground line-clamp-2">
-            {recipe.description}
-          </p>
-        </CardContent>
-        <CardFooter className="flex justify-between text-sm text-muted-foreground">
-          <div className="flex items-center">
-            <Clock className="size-4 mr-1" />
-            <span>Prep: {recipe.prepTime}</span>
-          </div>
-          <div className="flex items-center">
-            <Clock className="size-4 mr-1" />
-            <span>Cook: {recipe.cookTime}</span>
-          </div>
-        </CardFooter>
-      </Link>
-    </Card>
+      }
+    />
   );
 }

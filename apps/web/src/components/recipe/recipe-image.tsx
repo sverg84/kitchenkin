@@ -1,23 +1,24 @@
 import Image from "next/image";
+import type { RecipeImageRenderProps } from "@sverg84/kkds-react/server";
 
-export function RecipeImage({
-  recipe,
+/**
+ * `renderImage` for KKDS RecipeImage / RecipeCard: next/image filling the
+ * frame KKDS owns. Plain module, so Server and Client Components can pass it.
+ */
+export function renderNextImage({
+  src,
+  alt,
   priority,
-}: {
-  recipe: { title?: string | null; image?: { src?: string | null } | null };
-  priority?: boolean;
-}) {
+  className,
+}: RecipeImageRenderProps) {
   return (
     <Image
-      src={
-        recipe.image?.src ??
-        `https://placeholder.pics/svg/640x480/DEDEDE/555555-f4f5e4/${encodeURIComponent(recipe.title ?? "")}`
-      }
-      alt={recipe.title ?? "Recipe image"}
+      src={src}
+      alt={alt}
       fill
-      className="object-cover"
+      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
       priority={priority}
-      unoptimized={!recipe.image?.src}
+      className={className}
     />
   );
 }
