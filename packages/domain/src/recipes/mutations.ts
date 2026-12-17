@@ -11,6 +11,7 @@ import { prisma } from "@kk/db";
 import { detectAllergens, detectTags, deleteImageInS3 } from "@kk/aws";
 
 import { ForbiddenError } from "../auth/errors";
+import { assertWritable } from "../demo-mode";
 
 const ingredientsInputToDbOperation = (ingredients: IngredientInput[]) => ({
   connectOrCreate: ingredients.map((ingredient) => ({
@@ -52,6 +53,8 @@ export async function createRecipeForUser(
   userId: string,
   input: CreateRecipeInput,
 ): Promise<{ id: string }> {
+  assertWritable();
+
   const { image: imageData, ingredients, tags: inputTags, ...recipeData } =
     input;
 
@@ -77,6 +80,8 @@ export async function updateRecipeForUser(
   userId: string,
   input: UpdateRecipeInput,
 ): Promise<{ id: string }> {
+  assertWritable();
+
   await assertRecipeAuthor(input.id, userId);
 
   const {
@@ -162,6 +167,8 @@ export async function deleteRecipeForUser(
   userId: string,
   recipeId: string,
 ): Promise<void> {
+  assertWritable();
+
   const existing = await prisma.recipe.findUnique({
     where: { id: recipeId, authorId: userId },
     select: { image: { select: { id: true } } },

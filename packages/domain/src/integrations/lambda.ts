@@ -1,5 +1,7 @@
 import "server-only";
 
+import { assertWritable } from "../demo-mode";
+
 const fileTypes = [
   "image/jpg",
   "image/jpeg",
@@ -44,6 +46,8 @@ export async function imageCreateHandler({
   fileType,
   encoded,
 }: ImageHandlerInput) {
+  assertWritable();
+
   if (!validFileTypes.has(fileType)) {
     throw new Error(`File must be an image of type: ${fileTypes.join(", ")}`);
   }

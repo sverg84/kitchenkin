@@ -12,7 +12,8 @@
     "build": "bun run --filter @kk/web build",
     "lint": "bun run --filter @kk/web lint",
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
-    "review-packet": "bun run --filter @kk/web review-packet"
+    "review-packet": "bun run --filter @kk/web review-packet",
+    "demo:seed": "bun scripts/demo/seed-demo.ts"
   },
   "engines": {
     "node": "22.x"

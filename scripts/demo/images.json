@@ -1,0 +1,164 @@
+[
+  {
+    "slug": "margherita-pizza",
+    "file": "/demo/margherita-pizza.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Pizza_Margherita_stu_spivack.jpg/1280px-Pizza_Margherita_stu_spivack.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_stu_spivack.jpg",
+    "author": "Stu Spivack",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "slug": "lemon-garlic-roast-chicken",
+    "file": "/demo/lemon-garlic-roast-chicken.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Chicken_dinner.jpg/1280px-Chicken_dinner.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_dinner.jpg",
+    "author": "Mark Miller (released with the author's permission)",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "slug": "tomato-basil-soup",
+    "file": "/demo/tomato-basil-soup.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Cream_of_Tomato_Soup_with_Brie_Toast.jpg/1280px-Cream_of_Tomato_Soup_with_Brie_Toast.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cream_of_Tomato_Soup_with_Brie_Toast.jpg",
+    "author": "Thriving Vegetarian",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "spaghetti-carbonara",
+    "file": "/demo/spaghetti-carbonara.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Spaghetti_alla_carbonara_%2832998643591%29.jpg/1280px-Spaghetti_alla_carbonara_%2832998643591%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Spaghetti_alla_carbonara_(32998643591).jpg",
+    "author": "Luca Nebuloni",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "shrimp-pad-thai",
+    "file": "/demo/shrimp-pad-thai.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Phat_Thai_kung_Chang_Khien_street_stall.jpg/1280px-Phat_Thai_kung_Chang_Khien_street_stall.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg",
+    "author": "Takeaway",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  {
+    "slug": "grilled-steak-chimichurri",
+    "file": "/demo/grilled-steak-chimichurri.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Steak_with_Chimichurri_Sauce_%2813316528445%29.jpg/1280px-Steak_with_Chimichurri_Sauce_%2813316528445%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Steak_with_Chimichurri_Sauce_(13316528445).jpg",
+    "author": "Dominic Lockyer",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "buttermilk-pancakes",
+    "file": "/demo/buttermilk-pancakes.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Pancakes_with_Berries_%28Unsplash%29.jpg/1280px-Pancakes_with_Berries_%28Unsplash%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pancakes_with_Berries_(Unsplash).jpg",
+    "author": "Herson Rodriguez (Unsplash)",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "slug": "chickpea-spinach-curry",
+    "file": "/demo/chickpea-spinach-curry.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Spinach-Chickpea_Curry_%283117324894%29.jpg/1280px-Spinach-Chickpea_Curry_%283117324894%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Spinach-Chickpea_Curry_(3117324894).jpg",
+    "author": "Kari Sullivan from Austin, TX",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "greek-salad",
+    "file": "/demo/greek-salad.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Greece_Food_Horiatiki.JPG/1280px-Greece_Food_Horiatiki.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Greece_Food_Horiatiki.JPG",
+    "author": "Jpatokal",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "slug": "sesame-ginger-salmon",
+    "file": "/demo/sesame-ginger-salmon.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Grilled_plated_salmon_fillet.jpg/1280px-Grilled_plated_salmon_fillet.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grilled_plated_salmon_fillet.jpg",
+    "author": "DanaTentis",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  {
+    "slug": "chocolate-chip-cookies",
+    "file": "/demo/chocolate-chip-cookies.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Plate_of_chocolate_chip_cookies%2C_ready_to_munch.jpg/1280px-Plate_of_chocolate_chip_cookies%2C_ready_to_munch.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Plate_of_chocolate_chip_cookies,_ready_to_munch.jpg",
+    "author": "The-Wuje",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+    "slug": "pork-carnitas-tacos",
+    "file": "/demo/pork-carnitas-tacos.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Tacos_Carnitas.jpg/1280px-Tacos_Carnitas.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tacos_Carnitas.jpg",
+    "author": "Jess Lander",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "beef-chili",
+    "file": "/demo/beef-chili.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Chili_con_carne_%284431800858%29.jpg/1280px-Chili_con_carne_%284431800858%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chili_con_carne_(4431800858).jpg",
+    "author": "cyclonebill from Copenhagen, Denmark",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "slug": "shakshuka",
+    "file": "/demo/shakshuka.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Shakshuka_%2828310896066%29.jpg/1280px-Shakshuka_%2828310896066%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Shakshuka_(28310896066).jpg",
+    "author": "Luca Nebuloni from Milan, Italy",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "basil-pesto-pasta",
+    "file": "/demo/basil-pesto-pasta.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Pasta_with_pesto.jpg/1280px-Pasta_with_pesto.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pasta_with_pesto.jpg",
+    "author": "Paul Goyette",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  {
+    "slug": "peanut-noodle-salad",
+    "file": "/demo/peanut-noodle-salad.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Vegan_Peanut_Cold_Noodles_with_Cucumbers_%286002018387%29.jpg/1280px-Vegan_Peanut_Cold_Noodles_with_Cucumbers_%286002018387%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegan_Peanut_Cold_Noodles_with_Cucumbers_(6002018387).jpg",
+    "author": "tomatoes and friends",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+    "slug": "walnut-banana-bread",
+    "file": "/demo/walnut-banana-bread.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Banana_bread_slices.jpg/1280px-Banana_bread_slices.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Banana_bread_slices.jpg",
+    "author": "Shisma",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+    "slug": "new-england-clam-chowder",
+    "file": "/demo/new-england-clam-chowder.jpg",
+    "downloadedFrom": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fe/Cup_of_Clam_Chowder_Soup_%2813321894655%29.jpg/1280px-Cup_of_Clam_Chowder_Soup_%2813321894655%29.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cup_of_Clam_Chowder_Soup_(13321894655).jpg",
+    "author": "Prayitno (Flickr: prayitnophotography)",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+  }
+]
