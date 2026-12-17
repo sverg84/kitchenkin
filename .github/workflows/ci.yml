@@ -40,5 +40,5 @@ jobs:
         working-directory: apps/web
         run: bunx tsc --noEmit -p .
 
-      - name: Tests
+      - name: Unit tests
         run: bun run test

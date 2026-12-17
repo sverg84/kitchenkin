@@ -83,7 +83,7 @@ Create recipe (mobile). **401** if no session.
 
 Update recipe (mobile). **401** / **403** if not author.
 
-**Body:** `UpdateRecipeInput` (partial; `id` required). If `tags` is omitted, existing tags are unchanged. If `tags` is `[]`, the server AI-fills. If `tags` is non-empty, those values are persisted as-is.
+**Body:** `UpdateRecipeInput` (partial; `id` required). If `tags` is omitted, existing tags are unchanged. If `tags` is `[]`, the server AI-fills. If `tags` is non-empty, those values are persisted as-is. If `image` is omitted, the photo is unchanged; `image: { id, src }` (from `POST /api/image-upload`) replaces it; `image: null` removes it. A replaced or removed photo is deleted from S3 unless another recipe still uses the same file.
 
 **Response:** `{ "id": "<cuid>" }`
 

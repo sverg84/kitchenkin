@@ -70,10 +70,12 @@ export const createRecipeInputSchema = recipeInputBaseSchema.extend({
 /**
  * Server-action / REST payload for updating a recipe.
  * Fields are partial so dirty-field form submits and mobile PATCH work;
- * `id` is always required.
+ * `id` is always required. `image: null` removes the recipe's photo.
  */
 export const updateRecipeInputSchema = recipeInputBaseSchema.partial().extend({
   id: z.string().cuid(),
+  /** Omit to keep the current image; `null` removes it. */
+  image: imageInputSchema.nullable().optional(),
 });
 
 // --- Client-form schemas (image is the raw base64 upload payload) ---
