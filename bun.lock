@@ -118,6 +118,8 @@
         "@aws-sdk/client-bedrock-runtime": "^3.1045.0",
         "@aws-sdk/client-s3": "^3.1045.0",
         "@kk/shared": "workspace:*",
+        "@smithy/signature-v4": "^5.6.5",
+        "@smithy/types": "^4.16.1",
         "server-only": "^0.0.1",
       },
     },
