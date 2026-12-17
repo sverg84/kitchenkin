@@ -12,13 +12,12 @@ import FavoritesRecipeList from "../recipe/list/favorites-recipe-list";
 export default function ProfileFavorites() {
   return (
     <section aria-labelledby="favorites-heading" className="space-y-4">
-      <div className="space-y-1">
+      {/* As tall as the My Recipes row (set by its Create Recipe button),
+          so both tabs and the profile skeleton line up. */}
+      <div className="flex min-h-[38px] items-center">
         <h2 id="favorites-heading" className="text-xl font-semibold">
           Favorite Recipes
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Recipes you&apos;ve saved as favorites.
-        </p>
       </div>
       <FavoritesRecipeList
         headingLevel={3}
