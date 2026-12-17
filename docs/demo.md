@@ -19,7 +19,7 @@ flowchart LR
   repo --> demoweb
   web --> pdb[(Production Postgres)]
   web --> redis[(Redis)]
-  web --> aws[AWS: Bedrock, S3, image Lambda]
+  web --> aws[AWS: Bedrock, S3]
   demoweb --> ddb[(Demo Postgres)]
 ```
 
@@ -31,7 +31,7 @@ flowchart LR
 | Sessions / Redis | Redis secondary storage | Not used |
 | Writes | Authenticated users | Rejected (403) |
 | Bedrock (allergens, tags) | Called on create/update | Never called; tags and allergens are precomputed |
-| Image upload (Lambda → S3) | Authenticated users | Rejected; seed photos ship with the app in `apps/web/public/demo/` |
+| Image upload (sharp → S3) | Authenticated users | Rejected; seed photos ship with the app in `apps/web/public/demo/` |
 
 ## What demo mode changes
 
@@ -42,7 +42,7 @@ All behavior hangs off one flag, `KITCHENKIN_DEMO_MODE=true`, read by `isDemoMod
 3. **Auth:** `@kk/auth` registers no social providers and skips Redis. No one can sign in, so there are no sessions.
 4. **UI:** a slim banner identifies the demo. Sign-in and favorite controls are hidden.
 
-The demo project also has no AWS credentials, OAuth secrets, Redis URL, or Lambda URL. Each layer would block abuse on its own.
+The demo project also has no AWS credentials, OAuth secrets, or Redis URL. Each layer would block abuse on its own.
 
 ## Demo data
 
@@ -94,7 +94,7 @@ DEMO_DATABASE_URL="<demo database url>" bun run demo:seed -- --apply
 | `AUTH_SECRET` | A new random value (`openssl rand -base64 32`), different from production |
 | `BETTER_AUTH_URL` | `https://demo.kitchenkin.app` |
 
-Leave everything else **unset**: `REDIS_URL`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `AWS_*`, `IMAGE_UPLOAD_ENDPOINT`.
+Leave everything else **unset**: `REDIS_URL`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `AWS_*`.
 
 4. Deploy. `KITCHENKIN_DEMO_MODE` is read at build time for static pages, so changing it requires a redeploy.
 
@@ -117,7 +117,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -X POST $H/api/image-upload            
 curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" $H/login               # 307 → /
 ```
 
-Also confirm in the Vercel dashboard that the demo project has no AWS, Redis, OAuth, or Lambda variables.
+Also confirm in the Vercel dashboard that the demo project has no AWS, Redis, or OAuth variables.
 
 ## Recurring cost
 
@@ -126,10 +126,10 @@ Expected to be **$0/month** at portfolio traffic:
 - **Vercel:** a second project on the existing plan; demo traffic counts toward the same usage allowances.
 - **Postgres:** a free-tier database is enough for 18 recipes.
 - **Images:** 18 static files (about 4 MB) in the deployment; Vercel image optimization runs on them.
-- **Bedrock, S3, Lambda, Redis:** not configured, so no cost.
+- **Bedrock, S3, Redis:** not configured, so no cost.
 
 Check current free-tier limits when provisioning; they change over time.
 
 ## Out of scope (not implemented)
 
-Demo accounts, sign-in, automated database resets, and write access. If demo writes are ever enabled, they would need their own S3 bucket, Lambda URL, and Bedrock budget, plus a reset job.
+Demo accounts, sign-in, automated database resets, and write access. If demo writes are ever enabled, they would need their own S3 bucket, CloudFront URL, and Bedrock budget, plus a reset job.

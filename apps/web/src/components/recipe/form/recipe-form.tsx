@@ -29,6 +29,7 @@ import {
   recipeFormSchema,
   type RecipeFormData,
 } from "@kk/shared";
+import { heicToJpeg } from "@/lib/heic-to-jpeg";
 
 const unitItems = {
   capacity: [
@@ -185,10 +186,24 @@ export function RecipeForm({ initialRecipe, type }: RecipeFormProps) {
     }
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const imageFile = e.target.files?.item(0);
-    if (!imageFile) {
+  const handleImageFileChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const picked = e.target.files?.item(0);
+    if (!picked) {
       return;
+    }
+    let imageFile: File;
+    setIsUploadingImage(true);
+    try {
+      imageFile = await heicToJpeg(picked);
+    } catch (err) {
+      console.error("HEIC conversion failed", err);
+      e.target.value = "";
+      window.alert("Couldn't read that HEIC photo. Try a JPEG or PNG instead.");
+      return;
+    } finally {
+      setIsUploadingImage(false);
     }
     const reader = new FileReader();
 

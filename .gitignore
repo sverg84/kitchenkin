@@ -55,6 +55,3 @@ apps/web/src/lib/generated/
 .review/
 .tmp/
 
-# lambda package artifacts
-lambda/**/node_modules/
-lambda/**/dist/

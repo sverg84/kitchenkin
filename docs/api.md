@@ -103,13 +103,11 @@ Set favorite state for current user (idempotent). **401** if no session. **400**
 
 ### `POST /api/image-upload`
 
-Authenticated Lambda proxy for recipe form image upload. **401** if no session.
+Recipe form image upload. **401** if no session. The server converts the image to WebP with sharp and stores it in S3 as `<sha256 of original bytes>.webp`, reusing an existing object with the same hash.
 
 | Body | `multipart/form-data` with field `image` (file) |
-| Response | `{ "id": string, "src": string }` (Lambda WebP + CloudFront URL) |
-| Errors | **400** if `image` missing; **401** without session |
-
-The Lambda Function URL itself stays unauthenticated; this Next.js route is the auth gate.
+| Response | `{ "id": string, "src": string }` (content hash + CloudFront URL) |
+| Errors | **400** if `image` missing or not an allowed image type; **401** without session |
 
 ## Types
 
@@ -144,8 +142,9 @@ Search updates `?search=` via Next.js router. TanStack `useInfiniteQuery` `query
 | `DATABASE_URL` | web | Prisma (PostgreSQL) |
 | `REDIS_URL` | web | Better Auth secondary storage (required at startup; failures degrade to the database) |
 | `AUTH_SECRET`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `BETTER_AUTH_URL` | web | Better Auth |
-| `AWS_*` | web | `@kk/aws`: Bedrock (allergens, tags) and S3 image delete |
-| `IMAGE_UPLOAD_ENDPOINT` | web | Image-upload Lambda Function URL |
+| `AWS_*` | web | `@kk/aws`: Bedrock (allergens, tags) and S3 image upload/delete |
+| `AWS_CLOUDFRONT_URL` | web | CloudFront base URL in uploaded image `src` |
+| `AWS_BEDROCK_MODEL_ID` | web | Optional Bedrock model / inference-profile ID (default Claude Haiku 4.5 global) |
 | `EXPO_PUBLIC_AUTH_ORIGIN` | mobile | Web origin for API + auth |
 
 `IMAGE_DELETE_ENDPOINT` and `DETECT_ALLERGENS_ENDPOINT` are no longer read; that logic moved into `@kk/aws`.
