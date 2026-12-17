@@ -21,7 +21,6 @@ flowchart LR
   web --> redis[(Redis)]
   web --> aws[AWS: Bedrock, S3, image Lambda]
   demoweb --> ddb[(Demo Postgres)]
-  demoweb -. images .-> commons[Wikimedia Commons]
 ```
 
 | Concern | Production | Demo |
@@ -32,7 +31,7 @@ flowchart LR
 | Sessions / Redis | Redis secondary storage | Not used |
 | Writes | Authenticated users | Rejected (403) |
 | Bedrock (allergens, tags) | Called on create/update | Never called; tags and allergens are precomputed |
-| Image upload (Lambda → S3) | Authenticated users | Rejected; seed images are hotlinked from Wikimedia Commons |
+| Image upload (Lambda → S3) | Authenticated users | Rejected; seed photos ship with the app in `apps/web/public/demo/` |
 
 ## What demo mode changes
 
@@ -49,9 +48,7 @@ The demo project also has no AWS credentials, OAuth secrets, Redis URL, or Lambd
 
 - [`scripts/demo/recipes.json`](../scripts/demo/recipes.json) has 18 hand-curated recipes. They cover every tag and allergen category in the schema.
 - Tags and allergens are **precomputed and hand-reviewed**, not live model output. In production they come from Claude Haiku 4.5 on Amazon Bedrock, validated against the same Zod enums. Neither the curated labels nor the model output is a guarantee of allergen safety.
-- [`scripts/demo/images.json`](../scripts/demo/images.json) lists one photo per recipe from Wikimedia Commons, with author, license, and source page. The photos are hotlinked, so there is no S3 storage.
-
-  **Known issue before deploying:** Wikimedia rate-limits server-side fetches without a descriptive User-Agent. Next's image optimizer is one such client, and in local testing a cold page load got HTTP 429 for most photos. Fix it before the demo goes public, either by self-hosting the 18 photos (e.g. WebP files under `apps/web/public/demo/`, keeping the attribution in `images.json`) or by serving them `unoptimized` so browsers fetch them directly.
+- One photo per recipe from Wikimedia Commons, licensed CC0, CC BY or CC BY-SA. Copies live in [`apps/web/public/demo/`](../apps/web/public/demo/) and are served by the app, so there is no S3 storage and no runtime dependency on Commons. They are not hotlinked because Commons rate-limits Next's image optimizer (HTTP 429). [`scripts/demo/images.json`](../scripts/demo/images.json) records each photo's author, license, Commons page, and the rendition it was downloaded from. The seed refuses to run if a listed file is missing.
 - All recipes belong to the author **KitchenKin Demo Kitchen** (`demo@kitchenkin.app`), which has no linked accounts and cannot sign in.
 
 [`scripts/demo/seed-demo.ts`](../scripts/demo/seed-demo.ts):
@@ -128,7 +125,7 @@ Expected to be **$0/month** at portfolio traffic:
 
 - **Vercel:** a second project on the existing plan; demo traffic counts toward the same usage allowances.
 - **Postgres:** a free-tier database is enough for 18 recipes.
-- **Images:** hotlinked from Wikimedia Commons; Vercel image optimization runs on 18 source images.
+- **Images:** 18 static files (about 4 MB) in the deployment; Vercel image optimization runs on them.
 - **Bedrock, S3, Lambda, Redis:** not configured, so no cost.
 
 Check current free-tier limits when provisioning; they change over time.
