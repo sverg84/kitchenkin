@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   web:
-    name: Lint and typecheck (web)
+    name: Lint, typecheck and test
     runs-on: ubuntu-latest
     env:
       # `prisma generate` resolves DATABASE_URL from prisma.config.ts but never
@@ -39,3 +39,6 @@ jobs:
       - name: Typecheck
         working-directory: apps/web
         run: bunx tsc --noEmit -p .
+
+      - name: Unit tests
+        run: bun run test
