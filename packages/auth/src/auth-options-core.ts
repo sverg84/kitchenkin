@@ -5,17 +5,30 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import Redis from "ioredis";
 
 import { prisma } from "@kk/db";
+import { isDemoMode } from "@kk/shared";
 
 import { envStr, requireEnv } from "./auth-env";
 import { resilientSecondaryStorage } from "./resilient-secondary-storage";
 
-const redis = new Redis(requireEnv(["REDIS_URL"]), {
-  lazyConnect: true,
-  enableOfflineQueue: false,
-  maxRetriesPerRequest: 1,
-  connectTimeout: 3_000,
-});
-redis.on("error", (err) => console.warn("[redis]", err));
+/** Read-only demo: no sign-in providers, so no sessions and no Redis. */
+const demoMode = isDemoMode();
+
+function createSecondaryStorage() {
+  const redis = new Redis(requireEnv(["REDIS_URL"]), {
+    lazyConnect: true,
+    enableOfflineQueue: false,
+    maxRetriesPerRequest: 1,
+    connectTimeout: 3_000,
+  });
+  redis.on("error", (err) => console.warn("[redis]", err));
+
+  return resilientSecondaryStorage(
+    redisStorage({
+      client: redis,
+      keyPrefix: "kk-auth:",
+    }),
+  );
+}
 
 /** Public origin for OAuth redirects and Expo `baseURL` must match Better Auth `baseURL`. */
 function appBaseURL(): string {
@@ -62,28 +75,25 @@ export const kitchenKinBetterAuthOptions = {
   trustedOrigins: trustedOrigins(),
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: false },
-  socialProviders: {
-    google: {
-      clientId: requireEnv(["AUTH_GOOGLE_ID"]),
-      clientSecret: requireEnv(["AUTH_GOOGLE_SECRET"]),
-    },
-    reddit: {
-      clientId: requireEnv(["AUTH_REDDIT_ID"]),
-      clientSecret: requireEnv(["AUTH_REDDIT_SECRET"]),
-    },
-  },
+  socialProviders: demoMode
+    ? {}
+    : {
+        google: {
+          clientId: requireEnv(["AUTH_GOOGLE_ID"]),
+          clientSecret: requireEnv(["AUTH_GOOGLE_SECRET"]),
+        },
+        reddit: {
+          clientId: requireEnv(["AUTH_REDDIT_ID"]),
+          clientSecret: requireEnv(["AUTH_REDDIT_SECRET"]),
+        },
+      },
   account: {
     accountLinking: {
       enabled: true,
       trustedProviders: ["google", "reddit"],
     },
   },
-  secondaryStorage: resilientSecondaryStorage(
-    redisStorage({
-      client: redis,
-      keyPrefix: "kk-auth:",
-    }),
-  ),
+  secondaryStorage: demoMode ? undefined : createSecondaryStorage(),
   verification: {
     storeInDatabase: true,
   },

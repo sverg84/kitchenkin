@@ -106,6 +106,7 @@
         "@better-auth/expo": "^1.6.11",
         "@better-auth/redis-storage": "^1.6.11",
         "@kk/db": "workspace:*",
+        "@kk/shared": "workspace:*",
         "better-auth": "^1.6.11",
         "ioredis": "^5.10.1",
       },
