@@ -155,6 +155,10 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   });
   const { control, handleSubmit, getValues, setValue, formState } = form;
   const busy = formState.isSubmitting;
+  // The dropzone's `null` value means "no photo": on update, that removes
+  // the recipe's existing photo, which the form fields can't express.
+  const removingExistingImage =
+    type === "update" && imageFile === null && !!initialRecipe?.image;
 
   const onImageChange = async (file: File | null) => {
     setImageFile(file);
@@ -216,7 +220,9 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
       values.id = initialRecipe!.id;
     }
 
-    if (image) {
+    if (removingExistingImage) {
+      values.image = null;
+    } else if (image) {
       try {
         values.image = await uploadImage(image);
       } catch (error) {
@@ -430,7 +436,11 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
               type="submit"
               loading={busy}
               loadingText={type === "create" ? "Creating…" : "Saving…"}
-              disabled={type === "update" && !formState.isDirty}
+              disabled={
+                type === "update" &&
+                !formState.isDirty &&
+                !removingExistingImage
+              }
               focusableWhenDisabled={true}
             >
               {type === "create" ? "Create recipe" : "Save changes"}
