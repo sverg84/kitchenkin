@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   web:
-    name: Lint, typecheck and test
+    name: Lint and typecheck (web)
     runs-on: ubuntu-latest
     env:
       # `prisma generate` resolves DATABASE_URL from prisma.config.ts but never
