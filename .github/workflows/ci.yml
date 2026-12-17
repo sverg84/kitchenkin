@@ -31,6 +31,9 @@ jobs:
 
       - run: bun run lint
 
+      - name: Demo photo credits are up to date
+        run: bun run demo:credits --check
+
       # Covers apps/web and the workspace packages it imports
       # (@kk/domain, @kk/shared, @kk/auth, @kk/aws, @kk/db).
       - name: Typecheck
