@@ -9,6 +9,7 @@ import {
 } from "@kk/shared";
 
 import { getBedrockClient } from "./clients";
+import { getBedrockModelId } from "./env";
 
 const tagList = RECIPE_TAG_LABELS.join(", ");
 
@@ -63,7 +64,7 @@ ${ingredientLines.length ? ingredientLines.join("\n") : "(none)"}`;
   const timeoutId = setTimeout(() => controller.abort(), 25_000);
   try {
     const command = new InvokeModelCommand({
-      modelId: "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+      modelId: getBedrockModelId(),
       body: JSON.stringify({
         max_tokens: 256,
         temperature: 0,

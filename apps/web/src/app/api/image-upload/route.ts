@@ -21,15 +21,12 @@ export async function POST(req: NextRequest) {
       return jsonError("No image provided", 400, apiErrorCodes.BAD_REQUEST);
     }
 
-    const encoded = Buffer.from(await image.arrayBuffer()).toString("base64");
-
-    const lambdaResponse = await imageCreateHandler({
-      fileName: image.name,
+    const uploaded = await imageCreateHandler({
       fileType: image.type,
-      encoded,
+      buffer: Buffer.from(await image.arrayBuffer()),
     });
 
-    return jsonResponse(lambdaResponse);
+    return jsonResponse(uploaded);
   } catch (error) {
     unstable_rethrow(error);
     if (

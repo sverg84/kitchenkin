@@ -40,6 +40,7 @@ import {
   type RecipeFormData,
   type RecipeTagLabel,
 } from "@kk/shared";
+import { heicToJpeg } from "@/lib/heic-to-jpeg";
 
 import { createRecipe, updateRecipe } from "@/lib/prisma/server-actions";
 
@@ -160,13 +161,25 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const removingExistingImage =
     type === "update" && imageFile === null && !!initialRecipe?.image;
 
-  const onImageChange = async (file: File | null) => {
-    setImageFile(file);
+  const onImageChange = async (picked: File | null) => {
     setImageError(undefined);
-    if (!file) {
+    if (!picked) {
+      setImageFile(null);
       setValue("image", undefined, { shouldDirty: true });
       return;
     }
+    setImageFile(picked);
+    let file: File;
+    try {
+      // The server's sharp build can't decode HEIC, so convert it to JPEG here.
+      file = await heicToJpeg(picked);
+    } catch {
+      setImageError(
+        `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
+      );
+      return;
+    }
+    if (file !== picked) setImageFile(file);
     try {
       setValue(
         "image",

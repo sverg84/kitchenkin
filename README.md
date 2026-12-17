@@ -53,9 +53,7 @@ flowchart LR
   authr --> redis[("Redis<br/>session cache")]
   domain --> aws
   aws --> bedrock["Amazon Bedrock<br/>Claude Haiku 4.5"]
-  aws -- "delete" --> s3[("S3")]
-  domain -- "upload" --> lambda["Lambda<br/>sharp → WebP"]
-  lambda --> s3
+  aws -- "sharp → WebP upload,<br/>delete" --> s3[("S3")]
   s3 --> cdn["CloudFront"]
 ```
 
@@ -67,10 +65,9 @@ The repo is a Bun workspace:
 | [`apps/mobile`](apps/mobile) | Expo Router app using the same REST API and auth |
 | [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites |
 | [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys. Used by web, mobile, and server. |
-| [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, S3 deletes |
+| [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
 | [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
 | [`packages/db`](packages/db) | Prisma schema, migrations, generated client |
-| [`lambda/image-upload`](lambda/image-upload) | Image-processing Lambda (deployed manually) |
 
 ### Design decisions
 
@@ -80,7 +77,7 @@ The repo is a Bun workspace:
 
 **Model output is treated as untrusted input.** The Bedrock calls use temperature 0 and a system prompt that lists the allowed labels. The response is parsed as JSON (with Markdown code fences stripped) and validated against Zod enums that match the Prisma enums. Anything outside the list fails validation instead of reaching the database. Tags are generated only when the author leaves them empty. Allergens are detected on create and recomputed when an edit includes the title and ingredients. The trade-off is that the AI calls run inline with save, adding latency, and a Bedrock failure fails the save.
 
-**Images are content-addressed and processed off the web server.** The upload Lambda hashes the bytes (SHA-256), skips the write if that hash already exists, and stores a WebP copy for CloudFront. Running sharp in Lambda keeps its native binary out of the Vercel bundle. The cost is a base64 JSON hop between the app and Lambda (about 33% larger and subject to Lambda's request limit) and a manual deploy step. Allergen detection and image deletes started as Lambdas too. They now run in the app server via `@kk/aws`; the old functions remain only for rollback.
+**Images are content-addressed.** `@kk/aws` hashes the uploaded bytes (SHA-256), skips the write if an object with that hash already exists, and otherwise converts the image to WebP with sharp and stores it in S3 for CloudFront. Upload, image deletes and allergen detection all started as Lambdas. They now run in the app server, behind the session check in `/api/image-upload`, which removes a signed HTTP hop and a manual deploy step. The trade-off is sharp's native binary in the Vercel function bundle, and uploads are capped by Vercel's 4.5 MB request body limit.
 
 **Sessions in Postgres, cached in Redis.** Better Auth stores sessions in Postgres and uses Redis as secondary storage, plus a 5-minute signed cookie cache. Redis errors are caught and logged, so a Redis outage slows auth down instead of breaking it. Mobile uses Better Auth's Expo plugin: the session cookie lives in SecureStore and is sent on REST calls.
 
@@ -92,7 +89,7 @@ The repo is a Bun workspace:
 - **Mobile** is an early client. It lists recipe titles with infinite scroll, signs in with Google or Reddit, and signs out. Recipe detail, creation, images, and favorites are not built yet, and an Expo template "Explore" tab is still present.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-react`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
-- No automated tests yet; pull requests run lint and typecheck ([`ci.yml`](.github/workflows/ci.yml)). The Lambda is deployed by hand ([lambda/README.md](lambda/README.md)).
+- Few automated tests; pull requests run lint and typecheck ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers image conversion and naming with S3 stubbed.
 
 ## Running locally
 
@@ -112,8 +109,10 @@ bun run dev                  # http://localhost:3000
 | `AUTH_SECRET`, `BETTER_AUTH_URL` | Better Auth |
 | `AUTH_GOOGLE_ID` / `_SECRET`, `AUTH_REDDIT_ID` / `_SECRET` | OAuth sign-in |
 | `REDIS_URL` | Session secondary storage |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` |
-| `IMAGE_UPLOAD_ENDPOINT` | Image-upload Lambda Function URL |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development) |
+| `AWS_CLOUDFRONT_URL` | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development) |
+| `AWS_BEDROCK_MODEL_ID` (optional) | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0` |
+| `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional) | Defaults `us-west-2` and `us-west-1` |
 
 To explore the UI without any of those services, run the [read-only demo mode](docs/demo.md) against a local database seeded with `bun run demo:seed`.
 
@@ -125,7 +124,7 @@ Checks: `bun run lint` and `bun run typecheck`.
 
 - **Production:** one Vercel project with Root Directory `apps/web`. The build runs `prisma migrate deploy` before `next build`.
 - **Demo:** [demo.kitchenkin.app](https://demo.kitchenkin.app), a second Vercel project from the same branch with its own database and no AWS, OAuth, or Redis credentials. Setup and isolation checks are in [docs/demo.md](docs/demo.md).
-- **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the Claude Haiku 4.5 global inference profile, plus S3 list and delete permissions. Policy details and Lambda packaging are in [lambda/README.md](lambda/README.md).
+- **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the configured inference profile (Claude Haiku 4.5 global by default), plus `s3:ListBucket` on the bucket and `s3:PutObject` / `s3:DeleteObject` on its objects.
 
 ## Related
 
