@@ -12,9 +12,9 @@
  * - Idempotent: creates or updates the demo author's recipes by title.
  *   Never deletes recipes, users, or ingredients.
  * - Tags and allergens are precomputed in recipes.json. No Bedrock calls,
- *   no S3 uploads.
+ *   no S3 uploads. Photos are served by the app from apps/web/public/demo/.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { z } from "zod";
@@ -50,9 +50,19 @@ const fixtureSchema = recipeInputBaseSchema
     }
   });
 
+const publicDir = join(import.meta.dir, "../../apps/web/public");
+
 const imageCreditSchema = z.strictObject({
   slug: z.string(),
-  src: z.url().startsWith("https://upload.wikimedia.org/"),
+  /** Path the web app serves the photo at, under apps/web/public. */
+  file: z
+    .string()
+    .regex(/^\/demo\/[a-z0-9-]+\.jpg$/)
+    .refine((file) => existsSync(join(publicDir, file)), {
+      error: (issue) => `Missing photo: apps/web/public${String(issue.input)}`,
+    }),
+  /** The Commons rendition the local copy was downloaded from. */
+  downloadedFrom: z.url().startsWith("https://upload.wikimedia.org/"),
   source: z.url(),
   author: z.string().nonempty(),
   license: z.string().nonempty(),
@@ -135,7 +145,7 @@ async function main() {
       const { slug, ingredients, ...fields } = recipe;
       const credit = images.get(slug);
       const image = credit
-        ? imageInputSchema.parse({ id: `demo-${slug}`, src: credit.src })
+        ? imageInputSchema.parse({ id: `demo-${slug}`, src: credit.file })
         : undefined;
       const ingredientOps = ingredients.map((ingredient) => ({
         where: { name_amount_unit: ingredient },
