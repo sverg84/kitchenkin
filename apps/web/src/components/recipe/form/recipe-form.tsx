@@ -25,13 +25,11 @@ import {
   StepEditor,
   TagPicker,
   Textarea,
-  createRowId,
+  ingredientQuantity,
   toStepEditorItems,
   useToast,
   type IngredientEditorItem,
-  type StepEditorItem,
 } from "@sverg84/kkds-react";
-import { ingredientQuantity } from "@sverg84/kkds-common";
 import {
   RECIPE_TAG_LABELS,
   formatRecipeTagLabel,
@@ -89,7 +87,6 @@ function fieldMessage(name: string, error: RhfFieldError | undefined) {
 function toIngredientInput(item: IngredientEditorItem): IngredientInput {
   return {
     name: item.name,
-    // New rows from IngredientEditor use `quantity`; KitchenKin's field is `amount`.
     amount: ingredientQuantity(item) ?? "",
     unit: item.unit ?? "",
   };
@@ -131,24 +128,6 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const [imageFile, setImageFile] = useState<File | null | undefined>();
   const [imageError, setImageError] = useState<string | undefined>();
 
-  const [ingredientItems, setIngredientItems] = useState<
-    IngredientEditorItem[]
-  >(() =>
-    initialRecipe?.ingredients.length
-      ? initialRecipe.ingredients.map(({ id, name, amount, unit }) => ({
-          id,
-          name,
-          amount,
-          unit,
-        }))
-      : [{ id: createRowId(), name: "", amount: "", unit: "" }],
-  );
-  const [stepItems, setStepItems] = useState<StepEditorItem[]>(() =>
-    toStepEditorItems(
-      initialRecipe?.instructions.length ? initialRecipe.instructions : [""],
-    ),
-  );
-
   const form = useForm({
     resolver: zodResolver(recipeFormSchema),
     defaultValues: {
@@ -164,30 +143,18 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
       instructions: initialRecipe?.instructions.length
         ? initialRecipe.instructions
         : [""],
-      ingredients: ingredientItems.map(toIngredientInput),
+      // Rows need no id, so the form holds exactly what the schema accepts.
+      ingredients: initialRecipe?.ingredients.length
+        ? initialRecipe.ingredients.map(({ name, amount, unit }) => ({
+            name,
+            amount,
+            unit,
+          }))
+        : [{ name: "", amount: "", unit: "" }],
     },
   });
   const { control, handleSubmit, getValues, setValue, formState } = form;
   const busy = formState.isSubmitting;
-
-  const syncOptions = {
-    shouldDirty: true,
-    shouldValidate: formState.isSubmitted,
-  } as const;
-
-  const onIngredientsChange = (items: IngredientEditorItem[]) => {
-    setIngredientItems(items);
-    setValue("ingredients", items.map(toIngredientInput), syncOptions);
-  };
-
-  const onStepsChange = (items: StepEditorItem[]) => {
-    setStepItems(items);
-    setValue(
-      "instructions",
-      items.map((item) => item.instruction),
-      syncOptions,
-    );
-  };
 
   const onImageChange = async (file: File | null) => {
     setImageFile(file);
@@ -279,32 +246,28 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
     router.push(`/recipe/${result.id}`);
   });
 
-  const ingredientErrors = formState.errors.ingredients;
-  const ingredientMessages = ingredientItems.flatMap((_, index) => {
-    const row = Array.isArray(ingredientErrors)
-      ? ingredientErrors[index]
-      : undefined;
-    if (!row) return [];
-    const n = index + 1;
-    const messages: string[] = [];
-    if (row.amount) {
-      messages.push(
-        ingredientQuantity(ingredientItems[index])
-          ? `Ingredient ${n}: ${row.amount.message}`
-          : `Ingredient ${n} needs an amount.`,
-      );
-    }
-    if (row.unit) messages.push(`Ingredient ${n} needs a unit.`);
-    if (row.name) messages.push(`Ingredient ${n} needs a name.`);
-    return messages;
-  });
+  /** Row messages for IngredientEditor, shown under the row and linked to the field. */
+  const ingredientRowErrors = (item: IngredientEditorItem, index: number) => {
+    const errors = formState.errors.ingredients;
+    const row = Array.isArray(errors) ? errors[index] : undefined;
+    if (!row) return undefined;
+    return {
+      amount: row.amount
+        ? ingredientQuantity(item)
+          ? row.amount.message
+          : "Enter an amount."
+        : undefined,
+      unit: row.unit ? "Enter a unit." : undefined,
+      name: row.name ? "Enter the ingredient." : undefined,
+    };
+  };
 
-  const stepErrors = formState.errors.instructions;
-  const stepMessages = stepItems.flatMap((_, index) =>
-    Array.isArray(stepErrors) && stepErrors[index]
-      ? [`Step ${index + 1} can't be empty.`]
-      : [],
-  );
+  const stepRowErrors = (_: unknown, index: number) => {
+    const errors = formState.errors.instructions;
+    return Array.isArray(errors) && errors[index]
+      ? { instruction: "Write this step, or remove it." }
+      : undefined;
+  };
 
   return (
     <Card>
@@ -411,20 +374,36 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
             )}
           />
 
-          <Field invalid={ingredientMessages.length > 0}>
-            <IngredientEditor
-              ingredients={ingredientItems}
-              onIngredientsChange={onIngredientsChange}
-              unitOptions={UNIT_OPTIONS}
-              description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2) or decimals."
-            />
-            <FieldError errors={ingredientMessages.map((message) => ({ message }))} />
-          </Field>
+          <Controller
+            control={control}
+            name="ingredients"
+            render={({ field }) => (
+              <IngredientEditor
+                ingredients={field.value}
+                // New rows arrive as `quantity`; the schema wants `amount` only.
+                onIngredientsChange={(items) =>
+                  field.onChange(items.map(toIngredientInput))
+                }
+                unitOptions={UNIT_OPTIONS}
+                description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2) or decimals."
+                getRowErrors={ingredientRowErrors}
+              />
+            )}
+          />
 
-          <Field invalid={stepMessages.length > 0}>
-            <StepEditor steps={stepItems} onStepsChange={onStepsChange} />
-            <FieldError errors={stepMessages.map((message) => ({ message }))} />
-          </Field>
+          <Controller
+            control={control}
+            name="instructions"
+            render={({ field }) => (
+              <StepEditor
+                steps={toStepEditorItems(field.value)}
+                onStepsChange={(items) =>
+                  field.onChange(items.map((item) => item.instruction))
+                }
+                getRowErrors={stepRowErrors}
+              />
+            )}
+          />
 
           {serverError ? (
             <Alert variant="destructive" live="assertive">

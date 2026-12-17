@@ -1,11 +1,11 @@
+import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { Skeleton } from "@sverg84/kkds-react";
-import { ButtonLink } from "@/components/button-link";
+import { ButtonLink, Skeleton } from "@sverg84/kkds-react/server";
 
 export function RecipeDetailFallback() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8" aria-busy="true">
-      <ButtonLink href="/" variant="ghost" className="mb-4">
+      <ButtonLink render={<Link href="/" />} variant="ghost" className="mb-4">
         <ArrowLeft aria-hidden="true" />
         Back to recipes
       </ButtonLink>

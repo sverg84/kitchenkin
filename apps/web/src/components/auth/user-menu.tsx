@@ -9,6 +9,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Button,
+  ButtonLink,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
@@ -24,7 +25,6 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
-import { ButtonLink } from "@/components/button-link";
 
 export function UserMenu() {
   const router = useRouter();
@@ -44,10 +44,10 @@ export function UserMenu() {
   if (!session?.user) {
     return (
       <nav aria-label="Account" className="flex gap-2">
-        <ButtonLink href="/login" variant="ghost" size="sm">
+        <ButtonLink render={<Link href="/login" />} variant="ghost" size="sm">
           Sign In
         </ButtonLink>
-        <ButtonLink href="/register" size="sm">
+        <ButtonLink render={<Link href="/register" />} size="sm">
           Sign Up
         </ButtonLink>
       </nav>

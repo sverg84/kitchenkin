@@ -1,4 +1,4 @@
-import { RecipeCardSkeleton } from "@sverg84/kkds-react";
+import { RecipeCardSkeleton } from "@sverg84/kkds-react/server";
 import { Suspense } from "react";
 
 import { SearchBar } from "@/components/search-bar";

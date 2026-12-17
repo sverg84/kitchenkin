@@ -11,7 +11,7 @@ Implement frontend features in the Next.js app using Tailwind CSS and KKDS compo
 
 - **App Router pages**: `apps/web/src/app/**/page.tsx` — prefer RSC + `@kk/domain` for server reads.
 - **Feature components**: `apps/web/src/components/**`
-- **UI primitives and recipe composites**: `@sverg84/kkds-react` (Base UI underneath; polymorphism via `render`, not `asChild`). Navigation links styled as buttons use `@/components/button-link`, which keeps the link role. Plain helpers such as `isDietaryTag` come from `@sverg84/kkds-common`, because `@sverg84/kkds-react` is one client module.
+- **UI primitives and recipe composites**: `@sverg84/kkds-react` (Base UI underneath; polymorphism via `render`, not `asChild`). In Server Components import from `@sverg84/kkds-react/server` (no `"use client"`; helpers such as `isDietaryTag` and `renderLink` / `renderImage` work there). Links that look like buttons use `<ButtonLink render={<Link href="…" />}>`, never `Button render={<Link />}`.
 - **TanStack Query**: `apps/web/src/lib/query/hooks/**`, `apps/web/src/app/providers.tsx`
 - **Shared client layer**: `@kk/shared` — `api-client`, `queryKeys`, `RecipeDTO` types
 - **Server Actions (web writes)**: `apps/web/src/lib/prisma/server-actions.ts`
@@ -32,5 +32,5 @@ Mobile uses the same REST routes via `@kk/shared` `createApiClient` — see `.cu
 
 1. Identify UI changes + loading/empty/error states
 2. Choose RSC vs client island (TanStack) per table above
-3. Use KKDS components first; match Tailwind patterns in neighboring files. Pass functions such as `renderLink` / `renderImage` only from client components.
+3. Use KKDS components first; match Tailwind patterns in neighboring files. Repeatable rows (`IngredientEditor`, `StepEditor`) go through a react-hook-form `Controller` with `getRowErrors`.
 4. Server Actions return a result; the client invalidates `queryKeys.recipes.*`, confirms with `useToast`, then navigates

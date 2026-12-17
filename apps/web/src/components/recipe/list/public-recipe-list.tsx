@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { Plus, SearchX, UtensilsCrossed } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import {
+  ButtonLink,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -14,7 +16,6 @@ import {
 import { useRecipes } from "@/lib/query/hooks/use-recipes";
 
 import { RecipeListShell } from "./recipe-list-shell";
-import { ButtonLink } from "@/components/button-link";
 
 function PublicRecipesEmptyState({
   search,
@@ -32,7 +33,7 @@ function PublicRecipesEmptyState({
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <ButtonLink href="/" variant="outline">
+          <ButtonLink render={<Link href="/" />} variant="outline">
             Clear search
           </ButtonLink>
         </EmptyContent>
@@ -50,7 +51,7 @@ function PublicRecipesEmptyState({
         <EmptyDescription>No recipes have been shared yet.</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <ButtonLink href="/recipe/new">
+        <ButtonLink render={<Link href="/recipe/new" />}>
           <Plus aria-hidden="true" />
           Share the first recipe
         </ButtonLink>

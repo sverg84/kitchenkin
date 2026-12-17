@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  ButtonLink,
   FavoriteButton as KkdsFavoriteButton,
   cn,
 } from "@sverg84/kkds-react";
@@ -11,13 +13,14 @@ import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
 import { useSetFavorite } from "@/lib/query/hooks/use-recipes";
-import { ButtonLink } from "@/components/button-link";
 
 interface FavoriteButtonProps {
   recipeId: string;
   recipeTitle: string;
   initialFavorited: boolean;
   size?: "sm" | "default";
+  /** Constant visible "Favorite" text next to the heart (detail page). */
+  showLabel?: boolean;
   className?: string;
 }
 
@@ -31,6 +34,7 @@ export function FavoriteButton({
   recipeTitle,
   initialFavorited,
   size = "sm",
+  showLabel = false,
   className,
 }: Readonly<FavoriteButtonProps>) {
   const { data: session, isPending } = authClient.useSession();
@@ -61,13 +65,14 @@ export function FavoriteButton({
   if (!isPending && !session?.user) {
     return (
       <ButtonLink
-        href="/login"
+        render={<Link href="/login" />}
         variant="outline"
         size={size === "sm" ? "sm" : "default"}
         className={cn("bg-background", className)}
         aria-label={`Sign in to save ${recipeTitle} to favorites`}
       >
         <Heart aria-hidden="true" />
+        {showLabel ? "Favorite" : null}
       </ButtonLink>
     );
   }
@@ -77,8 +82,8 @@ export function FavoriteButton({
       recipeTitle={recipeTitle}
       pressed={favorited}
       size={size}
+      showLabel={showLabel}
       className={className}
-      disabled={isPending}
       onPressedChange={async (next) => {
         const result = await setFavorite.mutateAsync({
           recipeId,

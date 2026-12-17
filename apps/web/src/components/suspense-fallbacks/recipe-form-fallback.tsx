@@ -1,4 +1,4 @@
-import { Skeleton } from "@sverg84/kkds-react";
+import { Skeleton } from "@sverg84/kkds-react/server";
 
 interface RecipeFormFallbackProps {
   heading: string;

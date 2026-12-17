@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { ChefHat, Plus } from "lucide-react";
 import {
+  ButtonLink,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -9,7 +11,6 @@ import {
 } from "@sverg84/kkds-react";
 
 import MyRecipesList from "../recipe/list/my-recipes-list";
-import { ButtonLink } from "@/components/button-link";
 
 export default function ProfileRecipes() {
   return (
@@ -18,7 +19,7 @@ export default function ProfileRecipes() {
         <h2 id="my-recipes-heading" className="text-xl font-semibold">
           My Recipes
         </h2>
-        <ButtonLink href="/recipe/new">
+        <ButtonLink render={<Link href="/recipe/new" />}>
           <Plus aria-hidden="true" />
           Create Recipe
         </ButtonLink>
@@ -38,7 +39,7 @@ export default function ProfileRecipes() {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <ButtonLink href="/recipe/new">
+              <ButtonLink render={<Link href="/recipe/new" />}>
                 <Plus aria-hidden="true" />
                 Create your first recipe
               </ButtonLink>

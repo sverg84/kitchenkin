@@ -1,26 +1,27 @@
+import Link from "next/link";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+// The /server entry has no "use client", so helpers and render props work here.
 import {
   AllergenList,
+  ButtonLink,
   CategoryBadge,
   DietaryBadge,
   IngredientList,
   RecipeAuthor,
+  RecipeImage,
   RecipeMetadata,
   RecipeSteps,
-  Separator,
-} from "@sverg84/kkds-react";
-// Plain (non-client) helpers live in kkds-common; kkds-react is one client module.
-import { isDietaryTag } from "@sverg84/kkds-common";
+  isDietaryTag,
+} from "@sverg84/kkds-react/server";
 import { getRecipeById } from "@kk/domain";
 
 import { auth } from "@/auth";
 import { DeleteRecipeButton } from "@/components/recipe/delete-recipe-button";
 import { FavoriteButton } from "@/components/recipe/favorite-button";
-import { RecipeImage } from "@/components/recipe/recipe-image";
+import { renderNextImage } from "@/components/recipe/recipe-image";
 import { RecipeDetailFallback } from "@/components/suspense-fallbacks/recipe-detail-fallback";
-import { ButtonLink } from "@/components/button-link";
 
 /** "15 min" / "15 minutes" → "PT15M" for `<time dateTime>`. */
 function toIsoDuration(time: string): string | undefined {
@@ -57,16 +58,18 @@ async function RecipePageContent({
 
   return (
     <main className="mx-auto px-4 py-8 max-w-7xl">
-      <ButtonLink href="/" variant="ghost" className="mb-4">
+      <ButtonLink render={<Link href="/" />} variant="ghost" className="mb-4">
         <ArrowLeft aria-hidden="true" />
         Back to recipes
       </ButtonLink>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="flex flex-col gap-y-8">
           <RecipeImage
-            recipe={recipe}
+            src={recipe.image?.src}
+            alt={recipe.title}
             priority={true}
             className="rounded-lg"
+            renderImage={renderNextImage}
           />
           <div className="self-center flex gap-x-2">
             <FavoriteButton
@@ -74,11 +77,12 @@ async function RecipePageContent({
               recipeTitle={recipe.title}
               initialFavorited={recipe.isFavorited}
               size="default"
+              showLabel={true}
             />
             {isAuthor ? (
               <>
                 <ButtonLink
-                  href={`/recipe/${recipe.id}/edit`}
+                  render={<Link href={`/recipe/${recipe.id}/edit`} />}
                   variant="secondary"
                 >
                   <Pencil aria-hidden="true" />
@@ -121,7 +125,7 @@ async function RecipePageContent({
             headingLevel={2}
             emptyText="No major allergens detected"
           />
-          <Separator className="my-2" />
+          <hr className="my-2 border-border" />
           <IngredientList
             ingredients={recipe.ingredients}
             title="Ingredients"
