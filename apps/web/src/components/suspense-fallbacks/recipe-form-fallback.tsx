@@ -1,33 +1,10 @@
-import type { ReactNode } from "react";
 import { RECIPE_TAG_LABELS, formatRecipeTagLabel } from "@kk/shared";
 import { Card, CardContent, Skeleton, cn } from "@sverg84/kkds-react/server";
 
+import { GhostText, PULSE } from "./skeleton-line";
+
 interface RecipeFormFallbackProps {
   formMode: "create" | "update";
-}
-
-const PULSE = "animate-pulse bg-muted motion-reduce:animate-none";
-
-/**
- * The form's own static text, invisible over a pulsing background. It wraps
- * exactly like the real label or hint at every width, so the skeleton keeps
- * the form's line breaks (and height) on narrow screens.
- */
-function GhostText({
-  children,
-  className,
-}: Readonly<{ children: ReactNode; className?: string }>) {
-  return (
-    <span
-      className={cn(
-        PULSE,
-        "rounded-sm text-transparent [box-decoration-break:clone] select-none",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  );
 }
 
 /** A button-sized placeholder as wide as the real button's label. */

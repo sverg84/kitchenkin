@@ -1,4 +1,8 @@
+import type { ReactNode } from "react";
 import { Skeleton, cn } from "@sverg84/kkds-react/server";
+
+/** Pulse classes shared by skeleton shapes that aren't KKDS Skeletons. */
+export const PULSE = "animate-pulse bg-muted motion-reduce:animate-none";
 
 interface SkeletonLineProps {
   /** Width of the bar, e.g. "w-40" or "w-3/4". */
@@ -25,5 +29,27 @@ export function SkeletonLine({
     <div className={cn("flex items-center", height, className)}>
       <Skeleton className={cn(bar, width)} />
     </div>
+  );
+}
+
+/**
+ * Real static text, invisible over a pulsing background. It wraps exactly
+ * like the text it stands in for at every width, so the skeleton keeps the
+ * page's line breaks (and height) on narrow screens.
+ */
+export function GhostText({
+  children,
+  className,
+}: Readonly<{ children: ReactNode; className?: string }>) {
+  return (
+    <span
+      className={cn(
+        PULSE,
+        "rounded-sm text-transparent [box-decoration-break:clone] select-none",
+        className,
+      )}
+    >
+      {children}
+    </span>
   );
 }

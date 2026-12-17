@@ -1,12 +1,12 @@
 import { RecipeCardSkeleton, Skeleton } from "@sverg84/kkds-react/server";
 
-import { SkeletonLine } from "./skeleton-line";
+import { GhostText, SkeletonLine } from "./skeleton-line";
 
 /**
  * Loading skeleton for /profile, mirroring UserProfile: the avatar and name
- * header, the two-tab bar, the "My Recipes" heading row and the recipe grid
- * (the same RecipeCardSkeleton the list shows while it fetches). Assumes the
- * default "My Recipes" tab.
+ * header, the two-tab bar, the heading row and the recipe grid (the same
+ * RecipeCardSkeleton the list shows while it fetches). Both tabs' heading
+ * rows are a title and a one-line subtitle, so this fits either tab.
  */
 export function ProfileFallback() {
   return (
@@ -34,9 +34,14 @@ export function ProfileFallback() {
           </div>
 
           <div className="space-y-4 pt-4">
-            {/* "My Recipes" heading (text-xl) and Create Recipe button */}
-            <div className="flex items-center justify-between">
-              <SkeletonLine width="w-32" height="h-7" bar="h-5" />
+            {/* "My Recipes" heading (text-xl), subtitle, Create Recipe button */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-1">
+                <SkeletonLine width="w-32" height="h-7" bar="h-5" />
+                <p className="text-sm">
+                  <GhostText>Recipes you&apos;ve created.</GhostText>
+                </p>
+              </div>
               <Skeleton className="h-[38px] w-36 rounded-md" />
             </div>
             <RecipeCardSkeleton count={6} />
