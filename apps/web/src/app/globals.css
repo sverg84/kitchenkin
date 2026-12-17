@@ -1,6 +1,13 @@
 @import "tailwindcss";
 
 /*
+ * Dark mode is the `.dark` class KKDS's ThemeProvider/ThemeScript put on
+ * <html>. Point Tailwind's `dark:` variant at it; the default follows the OS
+ * and would ignore the user's Light/Dark choice.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
  * Colours, radius and font come from KKDS (@sverg84/kkds-react/styles.css,
  * imported in app/layout.tsx before this file). KKDS defines its tokens as
  * HSL triplets on :root / .dark (e.g. --background: 64 45.9% 92.7%), so the
