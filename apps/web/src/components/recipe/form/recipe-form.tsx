@@ -35,7 +35,6 @@ import {
   formatRecipeTagLabel,
   queryKeys,
   recipeFormSchema,
-  type IngredientInput,
   type RecipeDTO,
   type RecipeFormData,
   type RecipeTagLabel,
@@ -83,14 +82,6 @@ const FIELD_MESSAGES: Record<string, string> = {
 function fieldMessage(name: string, error: RhfFieldError | undefined) {
   if (!error) return undefined;
   return FIELD_MESSAGES[name] ?? error.message;
-}
-
-function toIngredientInput(item: IngredientEditorItem): IngredientInput {
-  return {
-    name: item.name,
-    amount: ingredientQuantity(item) ?? "",
-    unit: item.unit ?? "",
-  };
 }
 
 /** True when a react-hook-form dirtyFields entry has any dirty leaf. */
@@ -399,10 +390,9 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
             render={({ field }) => (
               <IngredientEditor
                 ingredients={field.value}
-                // New rows arrive as `quantity`; the schema wants `amount` only.
-                onIngredientsChange={(items) =>
-                  field.onChange(items.map(toIngredientInput))
-                }
+                // Rows keep the schema's `amount` field, new ones included.
+                quantityField="amount"
+                onIngredientsChange={field.onChange}
                 unitOptions={UNIT_OPTIONS}
                 description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2) or decimals."
                 getRowErrors={ingredientRowErrors}
