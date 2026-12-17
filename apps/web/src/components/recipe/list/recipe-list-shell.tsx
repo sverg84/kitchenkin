@@ -1,7 +1,15 @@
 "use client";
 
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { RotateCw, TriangleAlert } from "lucide-react";
 import {
+  Button,
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
   LoadMore,
   RecipeCardSkeleton,
   type RecipeCardHeadingLevel,
@@ -12,7 +20,13 @@ import { RecipeCard } from "./recipe-card";
 
 type RecipeInfiniteQueryResult = Pick<
   UseInfiniteQueryResult<InfiniteData<RecipeConnection>>,
-  "data" | "fetchNextPage" | "hasNextPage" | "isFetchingNextPage" | "isLoading"
+  | "data"
+  | "fetchNextPage"
+  | "hasNextPage"
+  | "isError"
+  | "isFetchingNextPage"
+  | "isLoading"
+  | "refetch"
 >;
 
 interface RecipeListShellProps extends RecipeInfiniteQueryResult {
@@ -25,13 +39,40 @@ export function RecipeListShell({
   data,
   fetchNextPage,
   hasNextPage,
+  isError,
   isFetchingNextPage,
   isLoading,
+  refetch,
   emptyState,
   headingLevel,
 }: Readonly<RecipeListShellProps>) {
   if (isLoading) {
     return <RecipeCardSkeleton count={6} />;
+  }
+
+  // Only when nothing loaded: a failed later page keeps the recipes shown.
+  // Without this, a failed request would read as "No recipes yet".
+  if (isError && !data) {
+    return (
+      <Empty className="border" role="alert">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <TriangleAlert aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle render={<h2 />}>Couldn&rsquo;t load recipes</EmptyTitle>
+          <EmptyDescription>
+            Something went wrong on our side. Try again in a moment.
+          </EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          {/* While it retries, the list is pending again and shows skeletons. */}
+          <Button variant="outline" onClick={() => void refetch()}>
+            <RotateCw aria-hidden="true" />
+            Try again
+          </Button>
+        </EmptyContent>
+      </Empty>
+    );
   }
 
   const pages = data?.pages ?? [];

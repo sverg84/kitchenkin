@@ -7,8 +7,6 @@ import {
   PutObjectCommand,
   type S3Client,
 } from "@aws-sdk/client-s3";
-import sharp from "sharp";
-
 import { getS3Client } from "./clients";
 import { getCloudFrontUrl, getS3Bucket } from "./env";
 
@@ -45,6 +43,10 @@ export async function convertToWebp(
   buffer: Buffer,
 ): Promise<{ id: string; key: string; body: Buffer }> {
   const id = hashImage(buffer);
+  // Loaded on first use: @kk/domain re-exports this package, so a top-level
+  // import would load sharp's native libvips in every route that reads
+  // recipes, and a sharp load failure would break them all (not just upload).
+  const { default: sharp } = await import("sharp");
   const body = await sharp(buffer).toFormat("webp").toBuffer();
   return { id, key: `${id}.webp`, body };
 }
