@@ -24,7 +24,10 @@ export function RecipeDetailFallback() {
       busy
       media={<Skeleton className="aspect-video w-full rounded-lg" />}
       actions={
-        showActions ? <Skeleton className="h-9 w-[7.5rem] rounded-md" /> : null
+        // The Favorite button is min-h-9 plus a 1px border: 38px.
+        showActions ? (
+          <Skeleton className="h-[38px] w-[7.5rem] rounded-md" />
+        ) : null
       }
     >
       {/* h1, text-3xl */}
