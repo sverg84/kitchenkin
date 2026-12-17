@@ -9,9 +9,9 @@ const fileTypes = [
   "image/jpeg",
   "image/png",
   "image/webp",
-  "image/heic",
-  "image/heif",
 ] as const;
+// HEIC/HEIF are converted to JPEG in the browser (apps/web/src/lib/heic-to-jpeg.ts):
+// prebuilt sharp cannot decode them.
 
 const validFileTypes = new Set<string>(fileTypes);
 
