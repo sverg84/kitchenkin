@@ -7,8 +7,8 @@ Authoritative contract for HTTP routes under `apps/web/src/app/api/`. Mobile and
 | Concern | Convention |
 | --- | --- |
 | Base path | `/api` (same origin on web; `{EXPO_PUBLIC_AUTH_ORIGIN}/api` on mobile) |
-| Auth | Session cookie from Better Auth (`/api/auth/*`). Route handlers use `auth()` from `apps/web/auth.ts`. |
-| Mobile headers | `Cookie` (Better Auth session) + `expo-origin` (same as Apollo today) |
+| Auth | Session cookie from Better Auth (`/api/auth/*`). Route handlers resolve the session with `requireUserId` / `getOptionalUserId` in `apps/web/src/lib/api/route-handler.ts`. |
+| Mobile headers | `Cookie` (Better Auth session) + `expo-origin` |
 | Errors | `{ "error": string, "code"?: string }` with HTTP 400/401/403/404/500 |
 | IDs | Prisma `id` (cuid) in all JSON — no `rawId` |
 | Pagination | `?first=24&after=<base64url-cursor>` |
@@ -141,12 +141,13 @@ Search updates `?search=` via Next.js router. TanStack `useInfiniteQuery` `query
 
 | Variable | App | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | web | Prisma |
-| `REDIS_URL` | web | Optional cache |
-| `BETTER_AUTH_*` | web | Auth |
+| `DATABASE_URL` | web | Prisma (PostgreSQL) |
+| `REDIS_URL` | web | Better Auth secondary storage (required at startup; failures degrade to the database) |
+| `AUTH_SECRET`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `BETTER_AUTH_URL` | web | Better Auth |
+| `AWS_*` | web | `@kk/aws`: Bedrock (allergens, tags) and S3 image delete |
+| `IMAGE_UPLOAD_ENDPOINT` | web | Image-upload Lambda Function URL |
 | `EXPO_PUBLIC_AUTH_ORIGIN` | mobile | Web origin for API + auth |
-| `IMAGE_UPLOAD_ENDPOINT` | web | Lambda |
-| `IMAGE_DELETE_ENDPOINT` | web | Lambda |
-| `DETECT_ALLERGENS_ENDPOINT` | web | Lambda |
+
+`IMAGE_DELETE_ENDPOINT` and `DETECT_ALLERGENS_ENDPOINT` are no longer read; that logic moved into `@kk/aws`.
 
 **Removed after migration:** `GRAPHQL_*`, `NEXT_PUBLIC_GRAPHQL_*`, `EXPO_PUBLIC_GRAPHQL_*`, `CORS_ALLOWED_ORIGINS` (api-only), `GRAPHQL_UPSTREAM_URL`

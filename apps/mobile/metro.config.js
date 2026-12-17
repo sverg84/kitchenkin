@@ -4,8 +4,9 @@ const { getDefaultConfig } = require("expo/metro-config");
 
 const config = getDefaultConfig(__dirname);
 
-// --- Apollo Client 4 + tslib interop ---
-// Apollo Client 4 ships dual CJS/ESM via `package.json#exports`. Its
+// --- tslib interop ---
+// Originally added for Apollo Client 4 (removed in the REST migration).
+// Kept until removal is verified on device. Apollo Client 4 ships dual CJS/ESM via `package.json#exports`. Its
 // compiled output requires `tslib` with the assumption that `tslib`
 // will resolve to its CJS variant (top-level `__importStar`,
 // `__extends`, etc on the exports object).
