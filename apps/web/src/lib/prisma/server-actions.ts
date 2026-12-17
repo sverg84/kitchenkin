@@ -12,7 +12,15 @@ import {
   updateRecipeForUser,
   deleteRecipeForUser,
 } from "@kk/domain";
-import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+
+/**
+ * Results are returned instead of redirecting so the client can confirm the
+ * change (toast) before it navigates.
+ */
+export type RecipeActionResult =
+  | { ok: true; id: string }
+  | { ok: false; error: string };
 
 async function authorizedInvariant(): Promise<string> {
   const session = await auth();
@@ -24,47 +32,44 @@ async function authorizedInvariant(): Promise<string> {
   return session.user.id;
 }
 
-export async function createRecipe(
-  _previousState: string | null,
-  data: unknown,
-) {
-  let recipeId: string | null = null;
+function toError(error: unknown): RecipeActionResult {
+  return {
+    ok: false,
+    error:
+      error instanceof Error ? error.message : "Something went wrong. Try again.",
+  };
+}
+
+export async function createRecipe(data: unknown): Promise<RecipeActionResult> {
   try {
     const userId = await authorizedInvariant();
     const input = createRecipeInputSchema.parse(data) satisfies CreateRecipeInput;
     const recipe = await createRecipeForUser(userId, input);
-    recipeId = recipe.id;
+    return { ok: true, id: recipe.id };
   } catch (error) {
-    if (error instanceof Error) {
-      return error.message;
-    }
+    return toError(error);
   }
-
-  redirect(`/recipe/${recipeId!}`);
 }
 
-export async function updateRecipe(
-  _previousState: string | null,
-  data: unknown,
-) {
-  let recipeId: string | null = null;
-
+export async function updateRecipe(data: unknown): Promise<RecipeActionResult> {
   try {
     const userId = await authorizedInvariant();
     const input = updateRecipeInputSchema.parse(data) satisfies UpdateRecipeInput;
     const recipe = await updateRecipeForUser(userId, input);
-    recipeId = recipe.id;
+    revalidatePath(`/recipe/${recipe.id}`);
+    return { ok: true, id: recipe.id };
   } catch (error) {
-    if (error instanceof Error) {
-      return error.message;
-    }
+    return toError(error);
   }
-
-  redirect(`/recipe/${recipeId!}`);
 }
 
-export async function deleteRecipe(id: string) {
-  const userId = await authorizedInvariant();
-  await deleteRecipeForUser(userId, id);
-  redirect("/");
+export async function deleteRecipe(id: string): Promise<RecipeActionResult> {
+  try {
+    const userId = await authorizedInvariant();
+    await deleteRecipeForUser(userId, id);
+    revalidatePath(`/recipe/${id}`);
+    return { ok: true, id };
+  } catch (error) {
+    return toError(error);
+  }
 }

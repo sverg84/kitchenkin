@@ -1,5 +1,6 @@
 "use client";
 
+import { ToastProvider } from "@sverg84/kkds-react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryKeys } from "@kk/shared";
 import { type ReactNode, useEffect } from "react";
@@ -34,8 +35,10 @@ export function Providers({
   return (
     <DemoModeProvider demoMode={demoMode}>
       <QueryClientProvider client={queryClient}>
-        <FavoriteSyncListener />
-        {children}
+        <ToastProvider>
+          <FavoriteSyncListener />
+          {children}
+        </ToastProvider>
       </QueryClientProvider>
     </DemoModeProvider>
   );

@@ -1,39 +1,51 @@
-import { Plus } from "lucide-react";
-import { Button } from "../ui/button";
-import { Card, CardContent } from "../ui/card";
-import Link from "next/link";
+import { ChefHat, Plus } from "lucide-react";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@sverg84/kkds-react";
+
 import MyRecipesList from "../recipe/list/my-recipes-list";
+import { ButtonLink } from "@/components/button-link";
 
 export default function ProfileRecipes() {
   return (
-    <>
+    <section aria-labelledby="my-recipes-heading" className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">My Recipes</h2>
-        <Button asChild={true}>
-          <Link href="/recipe/new">
-            <Plus className="mr-2 size-4" />
-            Create Recipe
-          </Link>
-        </Button>
+        <h2 id="my-recipes-heading" className="text-xl font-semibold">
+          My Recipes
+        </h2>
+        <ButtonLink href="/recipe/new">
+          <Plus aria-hidden="true" />
+          Create Recipe
+        </ButtonLink>
       </div>
 
       <MyRecipesList
+        headingLevel={3}
         emptyState={
-          <Card>
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <p className="mb-4 text-center text-muted-foreground">
+          <Empty className="border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ChefHat aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle render={<h3 />}>No recipes yet</EmptyTitle>
+              <EmptyDescription>
                 You haven&apos;t created any recipes yet.
-              </p>
-              <Button asChild={true}>
-                <Link href="/recipe/new">
-                  <Plus className="mr-2 size-4" />
-                  Create Your First Recipe
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <ButtonLink href="/recipe/new">
+                <Plus aria-hidden="true" />
+                Create your first recipe
+              </ButtonLink>
+            </EmptyContent>
+          </Empty>
         }
       />
-    </>
+    </section>
   );
 }

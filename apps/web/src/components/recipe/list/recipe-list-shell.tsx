@@ -1,10 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import {
+  LoadMore,
+  RecipeCardSkeleton,
+  type RecipeCardHeadingLevel,
+} from "@sverg84/kkds-react";
 import type { RecipeConnection } from "@kk/shared";
 
-import RecipeSkeletonList from "./recipe-skeleton-list";
 import { RecipeCard } from "./recipe-card";
 
 type RecipeInfiniteQueryResult = Pick<
@@ -14,6 +17,8 @@ type RecipeInfiniteQueryResult = Pick<
 
 interface RecipeListShellProps extends RecipeInfiniteQueryResult {
   emptyState?: React.ReactElement;
+  /** Heading level of each card title; match the page outline. */
+  headingLevel: RecipeCardHeadingLevel;
 }
 
 export function RecipeListShell({
@@ -23,57 +28,49 @@ export function RecipeListShell({
   isFetchingNextPage,
   isLoading,
   emptyState,
+  headingLevel,
 }: Readonly<RecipeListShellProps>) {
-  const loadMoreRef = useRef<HTMLDivElement | null>(null);
-
-  const recipes =
-    data?.pages.flatMap((page) => page.edges.map((edge) => edge.node)) ?? [];
-  const exists = data?.pages[0]?.exists ?? false;
-
-  const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-
-  useEffect(() => {
-    if (!hasNextPage || isFetchingNextPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          loadMore();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-
-    const element = loadMoreRef.current;
-    if (element) observer.observe(element);
-
-    return () => {
-      if (element) observer.unobserve(element);
-      observer.disconnect();
-    };
-  }, [hasNextPage, isFetchingNextPage, loadMore]);
-
   if (isLoading) {
-    return <RecipeSkeletonList />;
+    return <RecipeCardSkeleton count={6} />;
   }
+
+  const pages = data?.pages ?? [];
+  const recipes = pages.flatMap((page) => page.edges.map((edge) => edge.node));
+  const exists = pages[0]?.exists ?? false;
 
   if (!exists) {
     return emptyState ?? null;
   }
 
+  // Announce each page after the first; LoadMore owns the live region.
+  const lastPageSize = pages.at(-1)?.edges.length ?? 0;
+  const statusMessage =
+    pages.length > 1
+      ? `Loaded ${lastPageSize} more ${lastPageSize === 1 ? "recipe" : "recipes"}`
+      : undefined;
+
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {recipes.map((recipe) => (
-          <RecipeCard key={recipe.id} recipe={recipe} />
+          <li key={recipe.id}>
+            <RecipeCard recipe={recipe} headingLevel={headingLevel} />
+          </li>
         ))}
-      </div>
-      {isFetchingNextPage && <RecipeSkeletonList className="mt-6" />}
-      <div ref={loadMoreRef} className="h-10" />
+      </ul>
+      <LoadMore
+        className="mt-6"
+        autoLoad={true}
+        hasMore={Boolean(hasNextPage)}
+        loading={isFetchingNextPage}
+        onLoadMore={() => {
+          if (hasNextPage && !isFetchingNextPage) {
+            void fetchNextPage();
+          }
+        }}
+        statusMessage={statusMessage}
+        endMessage={pages.length > 1 ? "You've seen every recipe" : undefined}
+      />
     </>
   );
 }

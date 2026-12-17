@@ -1,43 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --foreground: oklch(42.08% 0.0704 53.92);
-  --radius: 0.625rem;
-}
-
+/*
+ * Colours, radius and font come from KKDS (@sverg84/kkds-react/styles.css,
+ * imported in app/layout.tsx before this file). KKDS defines its tokens as
+ * HSL triplets on :root / .dark (e.g. --background: 64 45.9% 92.7%), so the
+ * app's Tailwind theme maps onto them instead of redefining a second palette.
+ * That keeps app utilities such as `bg-muted` or `text-destructive` identical
+ * to the ones KKDS components compile against.
+ */
 @theme inline {
-  --color-background: oklch(96.48% 0.0224 109.54);
-  --color-foreground: var(--foreground);
-  --color-card: oklch(96.48% 0.0224 109.54);
-  --color-card-foreground: var(--foreground);
-  --color-popover: oklch(96.48% 0.0224 109.54);
-  --color-popover-foreground: var(--foreground);
-  --color-primary: oklch(72.98% 0.1702 37.21);
-  --color-primary-foreground: var(--foreground);
-  --color-secondary: oklch(78.06% 0.1269 57.86);
-  --color-secondary-foreground: oklch(42.08% 0.0704 53.92);
-  --color-muted: oklch(92.81% 0.0252 109.33);
-  --color-muted-foreground: oklch(59.02% 0.0497 55.67);
-  --color-accent: oklch(67.83% 0.1559 35.18);
-  --color-accent-foreground: var(--foreground);
-  --color-destructive: oklch(0.577 0.245 27.325);
-  --color-destructive-foreground: oklch(0.577 0.245 27.325);
-  --color-border: oklch(0.922 0 0);
-  --color-input: oklch(0.922 0 0);
-  --color-ring: oklch(0.708 0 0);
-  --color-chart-1: oklch(0.646 0.222 41.116);
-  --color-chart-2: oklch(0.6 0.118 184.704);
-  --color-chart-3: oklch(0.398 0.07 227.392);
-  --color-chart-4: oklch(0.828 0.189 84.429);
-  --color-chart-5: oklch(0.769 0.188 70.08);
-  --color-sidebar: oklch(0.985 0 0);
-  --color-sidebar-foreground: oklch(0.145 0 0);
-  --color-sidebar-primary: oklch(0.205 0 0);
-  --color-sidebar-primary-foreground: oklch(0.985 0 0);
-  --color-sidebar-accent: oklch(0.97 0 0);
-  --color-sidebar-accent-foreground: oklch(0.205 0 0);
-  --color-sidebar-border: oklch(0.922 0 0);
-  --color-sidebar-ring: oklch(0.708 0 0);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  /* Primary as text on the cream background (AA contrast). */
+  --color-primary-text: hsl(var(--primary-text));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  /* Destructive as text (error messages). */
+  --color-destructive-text: hsl(var(--destructive-text));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

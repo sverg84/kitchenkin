@@ -1,4 +1,4 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@sverg84/kkds-react";
 
 interface RecipeFormFallbackProps {
   heading: string;
@@ -8,7 +8,7 @@ export function RecipeFormFallback({
   heading,
 }: Readonly<RecipeFormFallbackProps>) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <main className="mx-auto max-w-7xl px-4 py-8" aria-busy="true">
       <h1 className="mb-6 text-3xl font-bold">{heading}</h1>
 
       <div className="space-y-6 rounded-lg border p-4 md:p-6">
@@ -66,6 +66,6 @@ export function RecipeFormFallback({
           <Skeleton className="h-10 w-full" />
         </div>
       </div>
-    </div>
+    </main>
   );
 }

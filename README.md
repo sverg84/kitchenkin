@@ -91,7 +91,7 @@ The repo is a Bun workspace:
 - **Web** is the primary, feature-complete client and is deployed at [kitchenkin.app](https://www.kitchenkin.app).
 - **Mobile** is an early client. It lists recipe titles with infinite scroll, signs in with Google or Reddit, and signs out. Recipe detail, creation, images, and favorites are not built yet, and an Expo template "Explore" tab is still present.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
-- **The KKDS design system is not adopted yet.** [KKDS](https://github.com/sverg84/kkds) was extracted from this app's visual language and is published to npm, but the app still uses its own in-repo shadcn components.
+- **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-react`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
 - No automated tests yet; pull requests run lint and typecheck ([`ci.yml`](.github/workflows/ci.yml)). The Lambda is deployed by hand ([lambda/README.md](lambda/README.md)).
 
 ## Running locally

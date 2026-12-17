@@ -1,30 +1,38 @@
 "use client";
 
-import Link from "next/link";
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  FavoriteButton as KkdsFavoriteButton,
+  cn,
+} from "@sverg84/kkds-react";
 
-import { Button } from "@/components/ui/button";
 import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
 import { useSetFavorite } from "@/lib/query/hooks/use-recipes";
-import { cn } from "@/lib/utils";
+import { ButtonLink } from "@/components/button-link";
 
 interface FavoriteButtonProps {
   recipeId: string;
+  recipeTitle: string;
   initialFavorited: boolean;
+  size?: "sm" | "default";
   className?: string;
-  /** Compact icon button for cards; default is labeled for detail. */
-  size?: "default" | "icon";
 }
 
+/**
+ * KKDS FavoriteButton wired to the optimistic favorite mutation. KKDS flips
+ * the heart at once, announces the outcome, and reverts if the returned
+ * promise rejects. Signed-out users get a sign-in link instead.
+ */
 export function FavoriteButton({
   recipeId,
+  recipeTitle,
   initialFavorited,
+  size = "sm",
   className,
-  size = "default",
-}: FavoriteButtonProps) {
+}: Readonly<FavoriteButtonProps>) {
   const { data: session, isPending } = authClient.useSession();
   const [favorited, setFavorited] = useState(initialFavorited);
   const [prevInitialFavorited, setPrevInitialFavorited] =
@@ -50,79 +58,34 @@ export function FavoriteButton({
     return null;
   }
 
-  if (isPending) {
+  if (!isPending && !session?.user) {
     return (
-      <Button
-        type="button"
+      <ButtonLink
+        href="/login"
         variant="outline"
-        size={size === "icon" ? "icon" : "default"}
-        className={className}
-        disabled={true}
-        aria-label="Favorite"
+        size={size === "sm" ? "sm" : "default"}
+        className={cn("bg-background", className)}
+        aria-label={`Sign in to save ${recipeTitle} to favorites`}
       >
-        <Heart className="size-4" />
-      </Button>
-    );
-  }
-
-  if (!session?.user) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        size={size === "icon" ? "icon" : "default"}
-        className={className}
-        asChild={true}
-      >
-        <Link
-          href="/login"
-          aria-label="Sign in to favorite"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <Heart className="size-4" />
-          {size === "default" ? <span>Favorite</span> : null}
-        </Link>
-      </Button>
+        <Heart aria-hidden="true" />
+      </ButtonLink>
     );
   }
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size={size === "icon" ? "icon" : "default"}
-      className={cn(className)}
-      disabled={setFavorite.isPending}
-      aria-pressed={favorited}
-      aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
-      onClick={(event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const previous = favorited;
-        const next = !previous;
-        setFavorited(next);
-        setFavorite.mutate(
-          { recipeId, favorited: next },
-          {
-            onSuccess: (result) => {
-              setFavorited(result.favorited);
-            },
-            onError: () => {
-              setFavorited(previous);
-            },
-          },
-        );
+    <KkdsFavoriteButton
+      recipeTitle={recipeTitle}
+      pressed={favorited}
+      size={size}
+      className={className}
+      disabled={isPending}
+      onPressedChange={async (next) => {
+        const result = await setFavorite.mutateAsync({
+          recipeId,
+          favorited: next,
+        });
+        setFavorited(result.favorited);
       }}
-    >
-      <Heart
-        className={cn(
-          "size-4",
-          favorited && "fill-red-500 text-red-500",
-        )}
-      />
-      {size === "default" ? (
-        <span>{favorited ? "Favorited" : "Favorite"}</span>
-      ) : null}
-    </Button>
+    />
   );
 }

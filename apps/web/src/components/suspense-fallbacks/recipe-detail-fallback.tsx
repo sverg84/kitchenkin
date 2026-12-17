@@ -1,17 +1,14 @@
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@sverg84/kkds-react";
+import { ButtonLink } from "@/components/button-link";
 
 export function RecipeDetailFallback() {
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
-      <Link href="/">
-        <Button variant="ghost" className="mb-4">
-          <ArrowLeft className="mr-2 size-4" />
-          Back to recipes
-        </Button>
-      </Link>
+    <main className="mx-auto max-w-7xl px-4 py-8" aria-busy="true">
+      <ButtonLink href="/" variant="ghost" className="mb-4">
+        <ArrowLeft aria-hidden="true" />
+        Back to recipes
+      </ButtonLink>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <div className="flex flex-col gap-y-8">

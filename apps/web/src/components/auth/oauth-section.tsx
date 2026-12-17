@@ -3,6 +3,8 @@
 import { useState, type TransitionStartFunction } from "react";
 import { FaGoogle, FaReddit } from "react-icons/fa6";
 
+import { Alert, AlertDescription } from "@sverg84/kkds-react";
+
 import { authClient } from "@/lib/auth/auth-client";
 
 import OAuthButton from "./oauth-button";
@@ -47,9 +49,9 @@ export default function OAuthSection({
   return (
     <div className="flex flex-col gap-y-4 mb-6">
       {error ? (
-        <p className="text-sm text-destructive text-center" role="alert">
-          {error}
-        </p>
+        <Alert variant="destructive" live="assertive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
       <OAuthButton
         disabled={isLoading}

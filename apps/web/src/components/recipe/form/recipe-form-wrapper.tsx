@@ -15,11 +15,11 @@ type Props = Readonly<CreateProps | EditProps>;
 
 export function RecipeFormWrapper({ formMode, initialRecipe }: Props) {
   return (
-    <div className="mx-auto px-4 py-8 max-w-7xl">
+    <main className="mx-auto px-4 py-8 max-w-7xl">
       <h1 className="mb-6 text-3xl font-bold">
         {formMode === "update" ? "Edit Recipe" : "Create New Recipe"}
       </h1>
       <RecipeForm initialRecipe={initialRecipe} type={formMode} />
-    </div>
+    </main>
   );
 }
