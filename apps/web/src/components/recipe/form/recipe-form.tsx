@@ -40,6 +40,7 @@ import {
   RECIPE_TAG_LABELS,
   apiErrorSchema,
   formatRecipeTagLabel,
+  isRecipeImage,
   queryKeys,
   recipeDraftSchema,
   recipeFormSchema,
@@ -209,6 +210,13 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const removingExistingImage =
     type === "update" && imageFile === null && !!initialRecipe?.image;
 
+  /** Drops a picked file the server wouldn't accept and says why. */
+  function rejectImage(message: string) {
+    setImageFile(undefined);
+    setValue("image", undefined, { shouldDirty: true });
+    setImageError(message);
+  }
+
   const onImageChange = async (picked: File | null) => {
     setImageError(undefined);
     if (!picked) {
@@ -222,9 +230,18 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
       // The server's sharp build can't decode HEIC, so convert it to JPEG here.
       file = await heicToJpeg(picked);
     } catch {
-      setImageError(
-        `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
-      );
+      rejectImage(`Couldn't read ${picked.name}. Try a JPEG or PNG instead.`);
+      return;
+    }
+    // The dropzone only checks the extension, so a renamed file gets this
+    // far. Check its real format before it can be uploaded or drafted.
+    const head = await file
+      .slice(0, 12)
+      .arrayBuffer()
+      .then((bytes) => new Uint8Array(bytes))
+      .catch(() => new Uint8Array());
+    if (!isRecipeImage(file.type, head)) {
+      rejectImage(`${picked.name} isn't a PNG, JPEG, WebP or HEIC photo.`);
       return;
     }
     if (file !== picked) setImageFile(file);

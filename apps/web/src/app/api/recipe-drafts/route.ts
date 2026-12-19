@@ -1,6 +1,6 @@
 import { PhotoDraftError, recipeDraftFromPhotoHandler } from "@kk/domain";
 import { checkRateLimit, getConnectedRedis } from "@kk/redis";
-import { apiErrorCodes } from "@kk/shared";
+import { apiErrorCodes, isRecipeImage, RECIPE_IMAGE_TYPES } from "@kk/shared";
 import { NextRequest } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 
@@ -26,6 +26,17 @@ export async function POST(req: NextRequest) {
       return jsonError("No image provided", 400, apiErrorCodes.BAD_REQUEST);
     }
 
+    // Checked before the limit, so a file that was never going to reach
+    // the model doesn't use up one of the user's drafts.
+    const buffer = Buffer.from(await image.arrayBuffer());
+    if (!isRecipeImage(image.type, buffer)) {
+      return jsonError(
+        `File must be an image of type: ${RECIPE_IMAGE_TYPES.join(", ")}`,
+        400,
+        apiErrorCodes.BAD_REQUEST,
+      );
+    }
+
     const limit = await checkRateLimit(await getConnectedRedis(), {
       name: "recipe-drafts",
       id: userId,
@@ -45,7 +56,7 @@ export async function POST(req: NextRequest) {
 
     const result = await recipeDraftFromPhotoHandler({
       fileType: image.type,
-      buffer: Buffer.from(await image.arrayBuffer()),
+      buffer,
     });
 
     if (!result.isFood) {

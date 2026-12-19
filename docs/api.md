@@ -115,7 +115,7 @@ Drafts a recipe from a photo of a finished dish, for the recipe form's **Fill in
 
 | Body | `multipart/form-data` with field `image` (file; same types as `/api/image-upload`) |
 | Response | `{ "draft": RecipeDraft }`: `title`, `description`, `servings`, `prepTime`, `cookTime`, `ingredients[{ name, amount, unit }]`, `instructions[]`, `tags[]`. An `amount`, `prepTime` or `cookTime` may be `""` when the model's value didn't fit the form's format |
-| Errors | **400** if `image` missing or not an allowed image type; **401** without session; **422** `NOT_FOOD` if the photo isn't a dish; **429** `RATE_LIMITED` after 20 drafts by the same user in the current clock hour, with a `Retry-After` header in seconds (counted in Redis; if Redis is unreachable the limit is skipped); **502** if the model call or its output failed (the client should let the user fill in the form by hand) |
+| Errors | **400** if `image` missing, not an allowed image type, or its bytes aren't that format (checked before the rate limit, so it doesn't count); **401** without session; **422** `NOT_FOOD` if the photo isn't a dish; **429** `RATE_LIMITED` after 20 drafts by the same user in the current clock hour, with a `Retry-After` header in seconds (counted in Redis; if Redis is unreachable the limit is skipped); **502** if the model call or its output failed (the client should let the user fill in the form by hand) |
 
 ## Types
 
