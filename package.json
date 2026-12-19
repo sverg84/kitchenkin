@@ -11,7 +11,7 @@
     "dev:web": "bun run --filter @kk/web dev",
     "build": "bun run --filter @kk/web build",
     "lint": "bun run --filter @kk/web lint",
-    "test": "bun run --filter @kk/domain --filter @kk/aws test",
+    "test": "bun run --filter @kk/domain --filter @kk/aws --filter @kk/redis test",
     "typecheck": "bun run --filter @kk/db prisma:generate && cd apps/web && bunx tsc --noEmit -p .",
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
     "review-packet": "bun run --filter @kk/web review-packet",

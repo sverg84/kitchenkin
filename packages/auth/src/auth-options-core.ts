@@ -2,9 +2,8 @@ import { expo } from "@better-auth/expo";
 import { redisStorage } from "@better-auth/redis-storage";
 import type { BetterAuthOptions } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
-import Redis from "ioredis";
-
 import { prisma } from "@kk/db";
+import { getRedis } from "@kk/redis";
 import { isDemoMode } from "@kk/shared";
 
 import { envStr, requireEnv } from "./auth-env";
@@ -14,17 +13,10 @@ import { resilientSecondaryStorage } from "./resilient-secondary-storage";
 const demoMode = isDemoMode();
 
 function createSecondaryStorage() {
-  const redis = new Redis(requireEnv(["REDIS_URL"]), {
-    lazyConnect: true,
-    enableOfflineQueue: false,
-    maxRetriesPerRequest: 1,
-    connectTimeout: 3_000,
-  });
-  redis.on("error", (err) => console.warn("[redis]", err));
-
+  requireEnv(["REDIS_URL"]);
   return resilientSecondaryStorage(
     redisStorage({
-      client: redis,
+      client: getRedis()!,
       keyPrefix: "kk-auth:",
     }),
   );

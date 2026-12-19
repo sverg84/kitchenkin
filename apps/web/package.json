@@ -17,6 +17,7 @@
     "@kk/auth": "workspace:*",
     "@kk/db": "workspace:*",
     "@kk/domain": "workspace:*",
+    "@kk/redis": "workspace:*",
     "@kk/shared": "workspace:*",
     "@sverg84/kkds-react": "^0.7.0",
     "@tanstack/react-query": "^5.90.2",
