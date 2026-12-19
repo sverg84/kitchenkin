@@ -17,11 +17,17 @@ export const authorDtoSchema = z.object({
 
 export type AuthorDTO = z.infer<typeof authorDtoSchema>;
 
+/** One ingredient row. `ingredients` arrays are in display order. */
 export const ingredientDtoSchema = z.object({
   id: z.string(),
+  /** Group heading; `null` for rows before the first heading. A section's rows are consecutive. */
+  section: z.string().nullable(),
   name: z.string(),
-  amount: z.string(),
-  unit: z.string(),
+  /** As written: "2", "1/2", "2 1/2", "1.25", or a range like "2-3". */
+  amount: z.string().nullable(),
+  unit: z.string().nullable(),
+  note: z.string().nullable(),
+  optional: z.boolean(),
 });
 
 export type IngredientDTO = z.infer<typeof ingredientDtoSchema>;
@@ -31,9 +37,12 @@ export const recipeDtoSchema = z.object({
   id: z.string(),
   title: z.string(),
   description: z.string(),
-  prepTime: z.string(),
-  cookTime: z.string(),
+  prepMinutes: z.number().int(),
+  /** 0 means no cooking. */
+  cookMinutes: z.number().int(),
   servings: z.number().int(),
+  /** What the recipe makes, e.g. "24 cookies"; `null` when not set. */
+  yieldLabel: z.string().nullable(),
   instructions: z.array(z.string()),
   tags: z.array(recipeTagSchema),
   image: imageDtoSchema.nullable().optional(),
@@ -51,8 +60,9 @@ export const recipeListItemDtoSchema = recipeDtoSchema.pick({
   id: true,
   title: true,
   description: true,
-  prepTime: true,
-  cookTime: true,
+  prepMinutes: true,
+  cookMinutes: true,
+  yieldLabel: true,
   tags: true,
   image: true,
   isFavorited: true,

@@ -77,13 +77,19 @@ Create recipe (mobile). **401** if no session.
 
 **Body:** `CreateRecipeInput` (Zod `createRecipeInputSchema` in `@kk/shared`). Includes `tags: RecipeTag[]` (default `[]`). When `tags` is empty on create, the server AI-fills from the closed allowlist.
 
+- `prepMinutes`, `cookMinutes`: whole minutes from 0 to 10080. `yieldLabel` (optional): up to 40 characters.
+- `ingredients`: at least one, in display order (the array index is the position). Each is `{ section?, name, amount?, unit?, note?, optional? }`. Blank strings become `null`.
+  - `amount` is a number, fraction, mixed number or decimal (up to 2 places), or a range of two joined by `-`, `–` or `to`.
+  - A `unit` needs an `amount`.
+  - A section's rows must be consecutive, and rows without a section come before the first one.
+
 **Response:** `{ "id": "<cuid>" }` with **201**
 
 ### `PATCH /api/recipes/:id`
 
 Update recipe (mobile). **401** / **403** if not author.
 
-**Body:** `UpdateRecipeInput` (partial; `id` required). If `tags` is omitted, existing tags are unchanged. If `tags` is `[]`, the server AI-fills. If `tags` is non-empty, those values are persisted as-is. If `image` is omitted, the photo is unchanged; `image: { id, src }` (from `POST /api/image-upload`) replaces it; `image: null` removes it. A replaced or removed photo is deleted from S3 unless another recipe still uses the same file.
+**Body:** `UpdateRecipeInput` (partial; `id` required). `ingredients`, when sent, replaces all of the recipe's rows. `yieldLabel: null` or `""` clears it. If `tags` is omitted, existing tags are unchanged. If `tags` is `[]`, the server AI-fills. If `tags` is non-empty, those values are persisted as-is. If `image` is omitted, the photo is unchanged; `image: { id, src }` (from `POST /api/image-upload`) replaces it; `image: null` removes it. A replaced or removed photo is deleted from S3 unless another recipe still uses the same file.
 
 **Response:** `{ "id": "<cuid>" }`
 
@@ -114,14 +120,14 @@ Recipe form image upload. **401** if no session. The server converts the image t
 Drafts a recipe from a photo of a finished dish, for the recipe form's **Fill in from photo**. **401** if no session. The server shrinks the photo (long edge 1568 px, JPEG, EXIF removed) and asks Claude on Amazon Bedrock for a draft using structured outputs, then validates it with `recipeDraftResponseSchema`. Nothing is stored.
 
 | Body | `multipart/form-data` with field `image` (file; same types as `/api/image-upload`) |
-| Response | `{ "draft": RecipeDraft }`: `title`, `description`, `servings`, `prepTime`, `cookTime`, `ingredients[{ name, amount, unit }]`, `instructions[]`, `tags[]`. An `amount`, `prepTime` or `cookTime` may be `""` when the model's value didn't fit the form's format |
+| Response | `{ "draft": RecipeDraft }`: `title`, `description`, `servings`, `prepMinutes`, `cookMinutes`, `ingredients[{ name, amount, unit, note, optional }]`, `instructions[]`, `tags[]`. Ingredient `amount`, `unit` and `note` may be `""` (counted items have no unit; "to taste" has no amount), and an `amount` that didn't fit the format is also `""`. `prepMinutes` or `cookMinutes` is `null` when the model gave no usable number. Drafts have no ingredient sections |
 | Errors | **400** if `image` missing, not an allowed image type, or its bytes aren't that format (checked before the rate limit, so it doesn't count); **401** without session; **422** `NOT_FOOD` if the photo isn't a dish; **429** `RATE_LIMITED` after 20 drafts by the same user in the current clock hour, with a `Retry-After` header in seconds (counted in Redis; if Redis is unreachable the limit is skipped); **502** if the model call or its output failed (the client should let the user fill in the form by hand) |
 
 ## Types
 
 Zod schemas and inferred TypeScript types live in `packages/shared/src/api/`. Key exports:
 
-- `RecipeDTO` — list card + detail fields (includes `tags: RecipeTag[]`, `isFavorited: boolean`)
+- `RecipeDTO` — list card + detail fields (includes `tags: RecipeTag[]`, `isFavorited: boolean`). Times are whole minutes, `prepMinutes` and `cookMinutes` (`0` = no cooking), and `yieldLabel` is what the recipe makes ("24 cookies") or `null`. `ingredients` are in display order, each `{ id, section, name, amount, unit, note, optional }` with `section`, `amount`, `unit` and `note` nullable. `section` is the group heading; rows with the same section are consecutive, and rows with `section: null` come before the first one. `amount` is text as written (`"1/2"`, `"2 1/2"`, `"2-3"`)
 - `RecipeConnection`
 - `setFavoriteBodySchema` / `setFavoriteResponseSchema`
 - `paginationQuerySchema`

@@ -43,20 +43,24 @@ model Recipe {
   id           String       @id @default(cuid())
   title        String
   description  String
-  prepTime     String
-  cookTime     String
+  /// Whole minutes, >= 0 (CHECK constraint in the migration).
+  prepMinutes  Int
+  /// Whole minutes, >= 0; 0 means no cooking.
+  cookMinutes  Int
   servings     Int
+  /// What the recipe makes, e.g. "24 cookies" or "1 loaf". (`yield` is reserved in JS.)
+  yieldLabel   String?
   instructions String[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-  ingredients  Ingredient[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  ingredients  RecipeIngredient[]
   allergens    Allergen[]
   tags         RecipeTag[]
-  author       User         @relation(name: "AuthoredRecipes", fields: [authorId], references: [id])
+  author       User               @relation(name: "AuthoredRecipes", fields: [authorId], references: [id])
   authorId     String
-  favoritedBy  User[]       @relation(name: "FavoritedRecipes")
+  favoritedBy  User[]             @relation(name: "FavoritedRecipes")
   image        Image?
-  imageId      String?      @unique
+  imageId      String?            @unique
 
   @@index([authorId])
   @@index([createdAt, id])
@@ -69,14 +73,25 @@ model Image {
   recipe    Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 }
 
-model Ingredient {
-  id      String   @id @default(cuid())
-  name    String
-  amount  String
-  unit    String
-  recipes Recipe[]
+/// One ingredient line of one recipe. Rows are listed in `position` order.
+model RecipeIngredient {
+  id       String  @id @default(cuid())
+  recipeId String
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  /// 0-based list order within the recipe.
+  position Int
+  /// Group heading ("For the sauce"); null for rows before the first heading.
+  section  String?
+  name     String
+  /// As written: "2", "1/2", "2 1/2", "1.25", "2-3".
+  amount   String?
+  unit     String?
+  /// "finely chopped", "to taste".
+  note     String?
+  optional Boolean @default(false)
 
-  @@unique([name, amount, unit])
+  // Also serves as the recipeId index.
+  @@unique([recipeId, position])
 }
 
 /// Better Auth — OAuth / credential linkage (Auth.js-era Account replaced).

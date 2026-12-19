@@ -13,18 +13,9 @@ import { detectAllergens, detectTags, deleteImageInS3 } from "@kk/aws";
 import { ForbiddenError } from "../auth/errors";
 import { assertWritable } from "../demo-mode";
 
-const ingredientsInputToDbOperation = (ingredients: IngredientInput[]) => ({
-  connectOrCreate: ingredients.map((ingredient) => ({
-    where: {
-      name_amount_unit: {
-        name: ingredient.name,
-        amount: ingredient.amount,
-        unit: ingredient.unit,
-      },
-    },
-    create: ingredient,
-  })),
-});
+/** Ingredient rows for a nested create; the array index is the position. */
+const ingredientRows = (ingredients: IngredientInput[]) =>
+  ingredients.map((ingredient, position) => ({ ...ingredient, position }));
 
 async function assertRecipeAuthor(
   recipeId: string,
@@ -67,7 +58,7 @@ export async function createRecipeForUser(
       allergens,
       tags: tags ?? [],
       author: { connect: { id: userId } },
-      ingredients: ingredientsInputToDbOperation(ingredients),
+      ingredients: { create: ingredientRows(ingredients) },
       image: imageData ? { create: imageData } : undefined,
     },
     select: { id: true },
@@ -119,7 +110,15 @@ export async function updateRecipeForUser(
         title: true,
         description: true,
         ingredients: {
-          select: { name: true, amount: true, unit: true },
+          select: {
+            section: true,
+            name: true,
+            amount: true,
+            unit: true,
+            note: true,
+            optional: true,
+          },
+          orderBy: { position: "asc" },
         },
       },
     });
@@ -146,6 +145,11 @@ export async function updateRecipeForUser(
     if (imageInput === null || imageInput) {
       await client.image.deleteMany({ where: { recipeId: id } });
     }
+    // Replace the rows wholesale, deleting first so the new positions never
+    // collide with the old ones on (recipeId, position).
+    if (ingredients) {
+      await client.recipeIngredient.deleteMany({ where: { recipeId: id } });
+    }
 
     return client.recipe.update({
       where: { id },
@@ -154,10 +158,7 @@ export async function updateRecipeForUser(
         allergens,
         tags,
         ingredients: ingredients
-          ? {
-              set: [],
-              ...ingredientsInputToDbOperation(ingredients),
-            }
+          ? { create: ingredientRows(ingredients) }
           : undefined,
         image: imageInput ? { create: imageInput } : undefined,
       },

@@ -2,13 +2,23 @@ import { z } from "zod";
 
 import { recipeTagsInputSchema } from "./tags";
 
-// Recipe prep/cook time is stored as "<n> min" or "<n> minutes".
-export const recipeTimePattern = /^\d+\s?(min|minutes)$/;
+/** Longest prep or cook time a recipe can have: one week, in minutes. */
+export const RECIPE_MAX_MINUTES = 10_080;
 
-// Ingredient amount accepts whole numbers ("2"), fractions ("1/2"),
-// mixed numbers ("2 1/2"), or decimals with up to 2 places ("1.25").
-export const ingredientAmountPattern =
-  /^\d+(?: \d+\/\d+)?$|^\d+\/\d+$|^\d*(?:\.\d{1,2})?$/;
+/** Longest yield label ("24 cookies", "1 loaf"). */
+export const RECIPE_YIELD_LABEL_MAX_LENGTH = 40;
+
+// One quantity: a whole number ("2"), a fraction ("1/2"), a mixed number
+// ("2 1/2"), or a decimal with up to 2 places ("1.25", ".5").
+const quantity = String.raw`(?:\d+(?: \d+\/\d+)?|\d+\/\d+|\d*\.\d{1,2})`;
+
+/**
+ * Ingredient amount: one quantity, or a range of two joined by "-", "–" or
+ * "to" ("2-3", "2–3", "2 to 3", "1/2 - 1").
+ */
+export const ingredientAmountPattern = new RegExp(
+  String.raw`^${quantity}(?:\s*[-–]\s*${quantity}|\s+to\s+${quantity})?$`,
+);
 
 /** Units offered as autocomplete on each ingredient row, and suggested to the photo-draft model. */
 export const INGREDIENT_UNIT_OPTIONS = [
@@ -27,18 +37,110 @@ export const INGREDIENT_UNIT_OPTIONS = [
   "lb",
 ] as const;
 
-export const ingredientInputSchema = z.strictObject({
-  name: z.string().trim().nonempty(),
-  amount: z
-    .string()
-    .trim()
-    .regex(
-      ingredientAmountPattern,
-      "Amount must be a whole number, a fraction, a mixed number, or a decimal with up to 2 decimal points (e.g., '2' or '1/2')",
-    )
-    .nonempty(),
-  unit: z.string().trim().nonempty("Please select a unit"),
+/** Trimmed text where blank or missing becomes `null`. */
+const optionalText = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((value) => value || null);
+
+/**
+ * One ingredient row's fields, without the row-level rules of
+ * {@link ingredientInputSchema}. For building other row shapes (such as the
+ * form's editor items) that add their own refinements.
+ */
+export const ingredientFieldsSchema = z.strictObject({
+  /** Group heading ("For the sauce"); `null` for rows before the first heading. */
+  section: optionalText,
+  name: z.string().trim().nonempty("Enter an ingredient."),
+  /** As written, so "1/3" comes back as "1/3": a quantity or a range. */
+  amount: optionalText.refine(
+    (value) => value === null || ingredientAmountPattern.test(value),
+    "Use a number, fraction or decimal (2, 1/2, 1 1/2, 0.25), or a range like 2-3.",
+  ),
+  unit: optionalText,
+  /** "finely chopped", "to taste". */
+  note: optionalText,
+  optional: z.boolean().default(false),
 });
+
+/** One ingredient row. A unit needs an amount ("cup" alone means nothing). */
+export const ingredientInputSchema = ingredientFieldsSchema.superRefine(
+  (row, ctx) => {
+    if (row.unit !== null && row.amount === null) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["unit"],
+        message: "Add an amount, or clear the unit.",
+      });
+    }
+  },
+);
+
+/**
+ * Index of each row whose section was already closed by an earlier one:
+ * rows of one section must be consecutive, and ungrouped rows (`null`) come
+ * before the first section.
+ */
+export function findNonContiguousSections(
+  rows: ReadonlyArray<{ section?: string | null }>,
+): number[] {
+  const closed = new Set<string | null>();
+  const bad: number[] = [];
+  // The list starts in the ungrouped group, so it closes as soon as a section starts.
+  let current: string | null = null;
+  rows.forEach((row, index) => {
+    const section = row.section ?? null;
+    if (section === current) return;
+    closed.add(current);
+    if (closed.has(section)) bad.push(index);
+    current = section;
+  });
+  return bad;
+}
+
+/** A recipe's ingredient rows, in display order (the array index is the position). */
+export const ingredientsInputSchema = ingredientInputSchema
+  .array()
+  .min(1, "Add at least one ingredient.")
+  .superRefine((rows, ctx) => {
+    for (const index of findNonContiguousSections(rows)) {
+      const section = rows[index].section;
+      ctx.addIssue({
+        code: "custom",
+        path: [index, "section"],
+        message:
+          section === null
+            ? "Ingredients without a section go before the first section."
+            : `Keep the ingredients for "${section}" together.`,
+      });
+    }
+  });
+
+/**
+ * One ingredient as a single line of text, for model prompts and plain-text
+ * output: "2 cup flour, sifted (optional)". Missing parts are left out.
+ */
+export function formatIngredientLine(ingredient: {
+  name: string;
+  amount?: string | null;
+  unit?: string | null;
+  note?: string | null;
+  optional?: boolean | null;
+}): string {
+  const main = [ingredient.amount, ingredient.unit, ingredient.name]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ");
+  const note = ingredient.note?.trim();
+  return `${main}${note ? `, ${note}` : ""}${ingredient.optional ? " (optional)" : ""}`;
+}
+
+const minutesSchema = z.coerce
+  .number()
+  .int("Use whole minutes.")
+  .min(0, "Can't be negative.")
+  .max(RECIPE_MAX_MINUTES, "Must be at most a week (10080 minutes).");
 
 /**
  * Client-side image payload captured by the recipe form: a base64-encoded
@@ -69,13 +171,24 @@ export const imageInputSchema = z.strictObject({
 export const recipeInputBaseSchema = z.strictObject({
   title: z.string().trim().nonempty(),
   description: z.string().trim().nonempty(),
-  prepTime: z.string().trim().regex(recipeTimePattern),
-  cookTime: z.string().trim().regex(recipeTimePattern),
+  prepMinutes: minutesSchema,
+  /** 0 means no cooking. */
+  cookMinutes: minutesSchema,
   servings: z.coerce.number().int().gt(0),
+  /**
+   * What the recipe makes ("24 cookies"). Omit to leave it unchanged on
+   * update; blank or `null` clears it.
+   */
+  yieldLabel: z
+    .string()
+    .trim()
+    .max(RECIPE_YIELD_LABEL_MAX_LENGTH)
+    .nullish()
+    .transform((value) => (value === "" ? null : value)),
   tags: recipeTagsInputSchema,
   instructions: z.array(z.string().trim().nonempty()),
   image: imageInputSchema.optional(),
-  ingredients: ingredientInputSchema.array(),
+  ingredients: ingredientsInputSchema,
 });
 
 /** Server-action payload for creating a recipe (no `type` discriminator). */
