@@ -6,7 +6,7 @@ import { RecipeFormFallback } from "@/components/suspense-fallbacks/recipe-form-
 
 export default function NewRecipePage() {
   return (
-    <Suspense fallback={<RecipeFormFallback heading="Create New Recipe" />}>
+    <Suspense fallback={<RecipeFormFallback formMode="create" />}>
       <NewRecipePageContent />
     </Suspense>
   );

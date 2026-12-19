@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 // The /server entry has no "use client", so helpers and render props work here.
@@ -16,10 +16,12 @@ import {
   isDietaryTag,
 } from "@sverg84/kkds-react/server";
 import { getRecipeById } from "@kk/domain";
+import { isDemoMode } from "@kk/shared";
 
 import { auth } from "@/auth";
 import { DeleteRecipeButton } from "@/components/recipe/delete-recipe-button";
 import { FavoriteButton } from "@/components/recipe/favorite-button";
+import { RecipeDetailLayout } from "@/components/recipe/detail/recipe-detail-layout";
 import { renderNextImage } from "@/components/recipe/recipe-image";
 import { RecipeDetailFallback } from "@/components/suspense-fallbacks/recipe-detail-fallback";
 
@@ -57,21 +59,20 @@ async function RecipePageContent({
   const isAuthor = session?.user?.id === recipe.author.id;
 
   return (
-    <main className="mx-auto px-4 py-8 max-w-7xl">
-      <ButtonLink render={<Link href="/" />} variant="ghost" className="mb-4">
-        <ArrowLeft aria-hidden="true" />
-        Back to recipes
-      </ButtonLink>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <div className="flex flex-col gap-y-8">
-          <RecipeImage
-            src={recipe.image?.src}
-            alt={recipe.title}
-            priority={true}
-            className="rounded-lg"
-            renderImage={renderNextImage}
-          />
-          <div className="self-center flex gap-x-2">
+    <RecipeDetailLayout
+      media={
+        <RecipeImage
+          src={recipe.image?.src}
+          alt={recipe.title}
+          priority={true}
+          className="rounded-lg"
+          renderImage={renderNextImage}
+        />
+      }
+      // FavoriteButton renders nothing in demo mode; skip the empty row.
+      actions={
+        isDemoMode() ? null : (
+          <>
             <FavoriteButton
               recipeId={recipe.id}
               recipeTitle={recipe.title}
@@ -94,51 +95,52 @@ async function RecipePageContent({
                 />
               </>
             ) : null}
-          </div>
-        </div>
-        <div className="flex flex-col gap-4">
-          <h1 className="text-3xl font-bold">{recipe.title}</h1>
-          <RecipeAuthor name={recipe.author.name} size="sm" />
-          <p className="text-muted-foreground">{recipe.description}</p>
-          {recipe.tags.length > 0 ? (
-            <ul aria-label="Tags" className="flex flex-wrap gap-2">
-              {recipe.tags.map((tag) => (
-                <li key={tag}>
-                  {isDietaryTag(tag) ? (
-                    <DietaryBadge tag={tag} />
-                  ) : (
-                    <CategoryBadge label={tag} />
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <RecipeMetadata
-            prepTime={recipe.prepTime}
-            cookTime={recipe.cookTime}
-            servings={recipe.servings}
-            prepDateTime={toIsoDuration(recipe.prepTime)}
-            cookDateTime={toIsoDuration(recipe.cookTime)}
-          />
-          <AllergenList
-            allergens={recipe.allergens}
-            headingLevel={2}
-            emptyText="No major allergens detected"
-          />
-          <hr className="my-2 border-border" />
-          <IngredientList
-            ingredients={recipe.ingredients}
-            title="Ingredients"
-            headingLevel={2}
-          />
-          <RecipeSteps
-            steps={recipe.instructions}
-            title="Instructions"
-            headingLevel={2}
-            className="mt-4"
-          />
-        </div>
-      </div>
-    </main>
+          </>
+        )
+      }
+    >
+      <h1 className="text-3xl font-bold">{recipe.title}</h1>
+      <RecipeAuthor name={recipe.author.name} size="sm" />
+      <p className="text-muted-foreground">{recipe.description}</p>
+      {recipe.tags.length > 0 ? (
+        <ul aria-label="Tags" className="flex flex-wrap gap-2">
+          {recipe.tags.map((tag) => (
+            // flex: inline badges sit on the text baseline, which the leaf
+            // icon in DietaryBadge moves, so mixed badges sat at two heights.
+            <li key={tag} className="flex">
+              {isDietaryTag(tag) ? (
+                <DietaryBadge tag={tag} />
+              ) : (
+                <CategoryBadge label={tag} />
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <RecipeMetadata
+        prepTime={recipe.prepTime}
+        cookTime={recipe.cookTime}
+        servings={recipe.servings}
+        prepDateTime={toIsoDuration(recipe.prepTime)}
+        cookDateTime={toIsoDuration(recipe.cookTime)}
+      />
+      <AllergenList
+        allergens={recipe.allergens}
+        headingLevel={2}
+        emptyText="No major allergens detected"
+      />
+      <hr className="my-2 border-border" />
+      <IngredientList
+        ingredients={recipe.ingredients}
+        title="Ingredients"
+        headingLevel={2}
+      />
+      <RecipeSteps
+        steps={recipe.instructions}
+        title="Instructions"
+        headingLevel={2}
+        className="mt-4"
+      />
+    </RecipeDetailLayout>
   );
 }

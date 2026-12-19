@@ -11,7 +11,7 @@ export default function EditRecipePage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    <Suspense fallback={<RecipeFormFallback heading="Edit Recipe" />}>
+    <Suspense fallback={<RecipeFormFallback formMode="update" />}>
       <EditRecipePageContent params={params} />
     </Suspense>
   );
