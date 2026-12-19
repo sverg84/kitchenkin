@@ -68,6 +68,7 @@ The repo is a Bun workspace:
 | [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys. Used by web, mobile, and server. |
 | [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
 | [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
+| [`packages/redis`](packages/redis) | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts) |
 | [`packages/db`](packages/db) | Prisma schema, migrations, generated client |
 
 ### Design decisions

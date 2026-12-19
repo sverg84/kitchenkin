@@ -2,6 +2,7 @@ export * from "./allergens";
 export * from "./tags";
 export * from "./recipe-schemas";
 export * from "./recipe-draft";
+export * from "./recipe-image";
 export * from "./api";
 export * from "./api-client";
 export * from "./auth";

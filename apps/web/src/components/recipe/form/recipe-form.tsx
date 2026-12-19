@@ -40,6 +40,7 @@ import {
   RECIPE_TAG_LABELS,
   apiErrorSchema,
   formatRecipeTagLabel,
+  isRecipeImage,
   queryKeys,
   recipeDraftSchema,
   recipeFormSchema,
@@ -226,6 +227,13 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
     setPreparingImage(value);
   }
 
+  /** Drops a picked file the server wouldn't accept and says why. */
+  function rejectImage(message: string) {
+    setImageFile(undefined);
+    setValue("image", undefined, { shouldDirty: true });
+    setImageError(message);
+  }
+
   const onImageChange = async (picked: File | null) => {
     const version = ++imageVersion.current;
     setImageError(undefined);
@@ -247,13 +255,25 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
         file = await heicToJpeg(picked);
       } catch {
         if (isCurrent()) {
-          setImageError(
+          rejectImage(
             `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
           );
         }
         return;
       }
       if (!isCurrent()) return;
+      // The dropzone checks the contents too (KKDS 0.7.0), but this also
+      // narrows to the types the server takes, after HEIC conversion.
+      const head = await file
+        .slice(0, 12)
+        .arrayBuffer()
+        .then((bytes) => new Uint8Array(bytes))
+        .catch(() => new Uint8Array());
+      if (!isCurrent()) return;
+      if (!isRecipeImage(file.type, head)) {
+        rejectImage(`${picked.name} isn't a PNG, JPEG, WebP or HEIC photo.`);
+        return;
+      }
       if (file !== picked) setImageFile(file);
       try {
         const encoded = await readFileAsBase64(file);
