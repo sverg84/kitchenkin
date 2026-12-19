@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Controller,
@@ -169,12 +169,24 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null | undefined>();
   const [imageError, setImageError] = useState<string | undefined>();
+  /** True while a picked photo is being converted and encoded. */
+  const [preparingImage, setPreparingImage] = useState(false);
   const [drafting, setDrafting] = useState(false);
-  /** Field values from just before the last photo draft, for Undo. */
-  const [preDraftValues, setPreDraftValues] = useState<Pick<
-    RecipeFormData,
-    (typeof DRAFT_FIELDS)[number]
-  > | null>(null);
+  /** Whether the fields hold a photo draft, so the estimates notice shows. */
+  const [showsDraft, setShowsDraft] = useState(false);
+  /** Fields (and notice state) from just before the last photo draft, for Undo. */
+  const [undoSnapshot, setUndoSnapshot] = useState<{
+    values: Pick<RecipeFormData, (typeof DRAFT_FIELDS)[number]>;
+    showsDraft: boolean;
+  } | null>(null);
+  /**
+   * Bumped on every photo pick, so a conversion or draft request that
+   * finishes after the user picked another photo is ignored.
+   */
+  const imageVersion = useRef(0);
+  /** Set synchronously, so a submit can't start between renders. */
+  const draftingRef = useRef(false);
+  const preparingImageRef = useRef(false);
 
   const form = useForm({
     resolver: zodResolver(recipeFormSchema),
@@ -210,6 +222,11 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const removingExistingImage =
     type === "update" && imageFile === null && !!initialRecipe?.image;
 
+  function setPreparing(value: boolean) {
+    preparingImageRef.current = value;
+    setPreparingImage(value);
+  }
+
   /** Drops a picked file the server wouldn't accept and says why. */
   function rejectImage(message: string) {
     setImageFile(undefined);
@@ -218,45 +235,61 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   }
 
   const onImageChange = async (picked: File | null) => {
+    const version = ++imageVersion.current;
     setImageError(undefined);
+    // Drop the previous photo's data at once, so neither the draft request
+    // nor a save can send it while the new photo is shown.
+    setValue("image", undefined, { shouldDirty: true });
     if (!picked) {
       setImageFile(null);
-      setValue("image", undefined, { shouldDirty: true });
+      setPreparing(false);
       return;
     }
     setImageFile(picked);
-    let file: File;
+    setPreparing(true);
+    const isCurrent = () => version === imageVersion.current;
     try {
-      // The server's sharp build can't decode HEIC, so convert it to JPEG here.
-      file = await heicToJpeg(picked);
-    } catch {
-      rejectImage(`Couldn't read ${picked.name}. Try a JPEG or PNG instead.`);
-      return;
-    }
-    // The dropzone only checks the extension, so a renamed file gets this
-    // far. Check its real format before it can be uploaded or drafted.
-    const head = await file
-      .slice(0, 12)
-      .arrayBuffer()
-      .then((bytes) => new Uint8Array(bytes))
-      .catch(() => new Uint8Array());
-    if (!isRecipeImage(file.type, head)) {
-      rejectImage(`${picked.name} isn't a PNG, JPEG, WebP or HEIC photo.`);
-      return;
-    }
-    if (file !== picked) setImageFile(file);
-    try {
-      setValue(
-        "image",
-        {
-          fileName: file.name,
-          fileType: file.type,
-          encoded: await readFileAsBase64(file),
-        },
-        { shouldDirty: true },
-      );
-    } catch {
-      setImageError(`Couldn't read ${file.name}. Choose another photo.`);
+      let file: File;
+      try {
+        // The server's sharp build can't decode HEIC, so convert it to JPEG here.
+        file = await heicToJpeg(picked);
+      } catch {
+        if (isCurrent()) {
+          rejectImage(
+            `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
+          );
+        }
+        return;
+      }
+      if (!isCurrent()) return;
+      // The dropzone checks the contents too (KKDS 0.7.0), but this also
+      // narrows to the types the server takes, after HEIC conversion.
+      const head = await file
+        .slice(0, 12)
+        .arrayBuffer()
+        .then((bytes) => new Uint8Array(bytes))
+        .catch(() => new Uint8Array());
+      if (!isCurrent()) return;
+      if (!isRecipeImage(file.type, head)) {
+        rejectImage(`${picked.name} isn't a PNG, JPEG, WebP or HEIC photo.`);
+        return;
+      }
+      if (file !== picked) setImageFile(file);
+      try {
+        const encoded = await readFileAsBase64(file);
+        if (!isCurrent()) return;
+        setValue(
+          "image",
+          { fileName: file.name, fileType: file.type, encoded },
+          { shouldDirty: true },
+        );
+      } catch {
+        if (isCurrent()) {
+          setImageError(`Couldn't read ${file.name}. Choose another photo.`);
+        }
+      }
+    } finally {
+      if (isCurrent()) setPreparing(false);
     }
   };
 
@@ -279,19 +312,25 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
 
   async function fillFromPhoto() {
     const image = getValues("image");
-    if (!image) return;
+    if (!image || preparingImageRef.current || draftingRef.current) return;
+    const version = imageVersion.current;
     setImageError(undefined);
+    draftingRef.current = true;
     setDrafting(true);
     try {
       const draft = await fetchRecipeDraft(image);
+      // The user picked another photo meanwhile: this draft isn't for it.
+      if (version !== imageVersion.current) return;
       // Taken now, not before the request, so Undo also keeps anything
       // typed while the photo was being read.
       const current = getValues();
-      setPreDraftValues(
-        Object.fromEntries(
+      setUndoSnapshot({
+        values: Object.fromEntries(
           DRAFT_FIELDS.map((name) => [name, current[name]]),
-        ) as NonNullable<typeof preDraftValues>,
-      );
+        ) as NonNullable<typeof undoSnapshot>["values"],
+        showsDraft,
+      });
+      setShowsDraft(true);
       const values: RecipeDraft = {
         ...draft,
         ingredients: draft.ingredients.length
@@ -305,21 +344,25 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
       // Show blank amounts and times as errors now, not only on submit.
       void trigger([...DRAFT_FIELDS]);
     } catch (error) {
+      if (version !== imageVersion.current) return;
       setImageError(
         error instanceof Error ? error.message : "Couldn't read the photo.",
       );
     } finally {
+      draftingRef.current = false;
       setDrafting(false);
     }
   }
 
   function undoPhotoDraft() {
-    if (!preDraftValues) return;
+    if (!undoSnapshot) return;
     form.clearErrors([...DRAFT_FIELDS]);
     for (const name of DRAFT_FIELDS) {
-      setValue(name, preDraftValues[name], { shouldDirty: true });
+      setValue(name, undoSnapshot.values[name], { shouldDirty: true });
     }
-    setPreDraftValues(null);
+    // Restoring an earlier draft keeps its estimates notice.
+    setShowsDraft(undoSnapshot.showsDraft);
+    setUndoSnapshot(null);
   }
 
   async function uploadImage(image: NonNullable<RecipeFormData["image"]>) {
@@ -400,7 +443,19 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   return (
     <Card>
       <CardContent>
-        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            // Don't save while a draft could still overwrite the fields, or
+            // before a newly picked photo is ready to upload.
+            if (draftingRef.current || preparingImageRef.current) {
+              event.preventDefault();
+              return;
+            }
+            void onSubmit(event);
+          }}
+          className="flex flex-col gap-8"
+        >
           <ImageDropzone
             value={imageFile}
             onValueChange={(file) => void onImageChange(file)}
@@ -420,7 +475,7 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                 onClick={() => void fillFromPhoto()}
                 loading={drafting}
                 loadingText="Reading your photo…"
-                disabled={busy}
+                disabled={busy || preparingImage}
                 focusableWhenDisabled={true}
               >
                 <Sparkles aria-hidden="true" />
@@ -433,7 +488,7 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
             </div>
           ) : null}
 
-          {preDraftValues ? (
+          {showsDraft ? (
             <Alert live="polite">
               <Sparkles aria-hidden="true" />
               <AlertTitle>Filled in from your photo</AlertTitle>
@@ -442,16 +497,18 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                   Amounts, times and steps are estimates. Check them before you
                   save.
                 </p>
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="h-auto px-0"
-                  onClick={undoPhotoDraft}
-                  disabled={busy || drafting}
-                >
-                  Undo
-                </Button>
+                {undoSnapshot ? (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0"
+                    onClick={undoPhotoDraft}
+                    disabled={busy || drafting}
+                  >
+                    Undo
+                  </Button>
+                ) : null}
               </AlertDescription>
             </Alert>
           ) : null}
@@ -602,9 +659,11 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
               loading={busy}
               loadingText={type === "create" ? "Creating…" : "Saving…"}
               disabled={
-                type === "update" &&
-                !formState.isDirty &&
-                !removingExistingImage
+                drafting ||
+                preparingImage ||
+                (type === "update" &&
+                  !formState.isDirty &&
+                  !removingExistingImage)
               }
               focusableWhenDisabled={true}
             >
