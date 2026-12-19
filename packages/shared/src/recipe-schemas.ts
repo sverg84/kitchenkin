@@ -10,6 +10,23 @@ export const recipeTimePattern = /^\d+\s?(min|minutes)$/;
 export const ingredientAmountPattern =
   /^\d+(?: \d+\/\d+)?$|^\d+\/\d+$|^\d*(?:\.\d{1,2})?$/;
 
+/** Units offered as autocomplete on each ingredient row, and suggested to the photo-draft model. */
+export const INGREDIENT_UNIT_OPTIONS = [
+  // Capacity
+  "cup",
+  "fl oz",
+  "L",
+  "mL",
+  "tbsp",
+  "tsp",
+  // Mass
+  "g",
+  "kg",
+  "mg",
+  "oz",
+  "lb",
+] as const;
+
 export const ingredientInputSchema = z.strictObject({
   name: z.string().trim().nonempty(),
   amount: z

@@ -12,6 +12,10 @@ export {
 export { setFavorite } from "./recipes/set-favorite";
 export { imageCreateHandler } from "./integrations/image-upload";
 export {
+  recipeDraftFromPhotoHandler,
+  PhotoDraftError,
+} from "./integrations/recipe-draft";
+export {
   UnauthorizedError,
   ForbiddenError,
   NotFoundError,

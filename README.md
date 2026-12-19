@@ -20,6 +20,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 - **Browse and search** recipes with infinite scroll, using cursor pagination over `(createdAt, id)`.
 - **Create, edit, and delete** your own recipes: ingredients, steps, prep and cook times, servings, and a photo.
 - **AI tags and allergen detection.** On save, Claude Haiku 4.5 on Amazon Bedrock picks tags from a closed list (Weeknight, One Pot, Vegan, …). It also flags nine major allergen categories, and the response is validated before anything is stored.
+- **Recipe from a photo.** On a new recipe, add a photo of the finished dish and choose **Fill in from photo**. Claude on Amazon Bedrock drafts the title, description, ingredients with estimated amounts, steps, times, servings and tags. The draft uses structured outputs, is validated against the form's schema, and stays editable; amounts it can't express in the form's format are left blank for you to fill in, and **Undo** restores what you had.
 - **Image pipeline.** Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
 - **Favorites and profiles.** Favorite any recipe, and see your own recipes and favorites on your profile.
 - **Sign-in** with Google or Reddit via Better Auth, on web and mobile.
@@ -112,6 +113,7 @@ bun run dev                  # http://localhost:3000
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development) |
 | `AWS_CLOUDFRONT_URL` | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development) |
 | `AWS_BEDROCK_MODEL_ID` (optional) | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0` |
+| `AWS_BEDROCK_VISION_MODEL_ID` (optional) | Bedrock model or inference-profile ID for **Fill in from photo**. Falls back to `AWS_BEDROCK_MODEL_ID`. Recommended: the Claude Haiku 5.5 global inference profile (look up its ID with `aws bedrock list-inference-profiles`) |
 | `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional) | Defaults `us-west-2` and `us-west-1` |
 
 To explore the UI without any of those services, run the [read-only demo mode](docs/demo.md) against a local database seeded with `bun run demo:seed`.
@@ -124,7 +126,7 @@ Checks: `bun run lint` and `bun run typecheck`.
 
 - **Production:** one Vercel project with Root Directory `apps/web`. The build runs `prisma migrate deploy` before `next build`.
 - **Demo:** [demo.kitchenkin.app](https://demo.kitchenkin.app), a second Vercel project from the same branch with its own database and no AWS, OAuth, or Redis credentials. Setup and isolation checks are in [docs/demo.md](docs/demo.md).
-- **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the configured inference profile (Claude Haiku 4.5 global by default), plus `s3:ListBucket` on the bucket and `s3:PutObject` / `s3:DeleteObject` on its objects.
+- **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the configured inference profiles (Claude Haiku 4.5 global by default, and the vision model's profile if `AWS_BEDROCK_VISION_MODEL_ID` names another one). A global profile also needs `InvokeModel` on its foundation model ARNs (`arn:aws:bedrock:*::foundation-model/…` and the region-less `arn:aws:bedrock:::foundation-model/…`), and the first call to a new model needs `aws-marketplace:ViewSubscriptions` and `aws-marketplace:Subscribe`. It also needs `s3:ListBucket` on the bucket and `s3:PutObject` / `s3:DeleteObject` on its objects.
 
 ## Related
 

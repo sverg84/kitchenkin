@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Controller, useForm, type FieldError as RhfFieldError } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldError as RhfFieldError,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Sparkles } from "lucide-react";
 import {
   Alert,
   AlertDescription,
@@ -31,34 +36,21 @@ import {
   type IngredientEditorItem,
 } from "@sverg84/kkds-react";
 import {
+  INGREDIENT_UNIT_OPTIONS,
   RECIPE_TAG_LABELS,
+  apiErrorSchema,
   formatRecipeTagLabel,
   queryKeys,
+  recipeDraftSchema,
   recipeFormSchema,
   type RecipeDTO,
+  type RecipeDraft,
   type RecipeFormData,
   type RecipeTagLabel,
 } from "@kk/shared";
 import { heicToJpeg } from "@/lib/heic-to-jpeg";
 
 import { createRecipe, updateRecipe } from "@/lib/prisma/server-actions";
-
-/** Offered as autocomplete on each ingredient's Unit field. */
-const UNIT_OPTIONS = [
-  // Capacity
-  "cup",
-  "fl oz",
-  "L",
-  "mL",
-  "tbsp",
-  "tsp",
-  // Mass
-  "g",
-  "kg",
-  "mg",
-  "oz",
-  "lb",
-] as const;
 
 const TAG_OPTIONS = RECIPE_TAG_LABELS.map((tag) => ({
   value: tag,
@@ -106,6 +98,63 @@ function readFileAsBase64(file: File): Promise<string> {
   });
 }
 
+/** Form fields a photo draft fills in, in the order they're set. */
+const DRAFT_FIELDS = [
+  "title",
+  "description",
+  "servings",
+  "prepTime",
+  "cookTime",
+  "tags",
+  "ingredients",
+  "instructions",
+] as const satisfies readonly (keyof RecipeDraft)[];
+
+/** Rebuilds the form's base64 image as multipart form data for an API route. */
+function encodedImageToFormData(
+  image: NonNullable<RecipeFormData["image"]>,
+): FormData {
+  const bytes = Uint8Array.from(atob(image.encoded), (c) => c.charCodeAt(0));
+  const body = new FormData();
+  body.append(
+    "image",
+    new Blob([bytes], { type: image.fileType }),
+    image.fileName,
+  );
+  return body;
+}
+
+/** Asks the server to draft a recipe from the photo. Throws with a message the user can read. */
+async function fetchRecipeDraft(
+  image: NonNullable<RecipeFormData["image"]>,
+): Promise<RecipeDraft> {
+  let resp: Response;
+  try {
+    resp = await fetch("/api/recipe-drafts", {
+      method: "POST",
+      body: encodedImageToFormData(image),
+    });
+  } catch {
+    throw new Error("Couldn't reach KitchenKin. Check your connection and try again.");
+  }
+  const json: unknown = await resp.json().catch(() => null);
+  if (!resp.ok) {
+    const apiError = apiErrorSchema.safeParse(json);
+    throw new Error(
+      apiError.success
+        ? apiError.data.error
+        : `Couldn't read the photo (${resp.status}). Try again.`,
+    );
+  }
+  const parsed = recipeDraftSchema.safeParse(
+    (json as { draft?: unknown } | null)?.draft,
+  );
+  if (!parsed.success) {
+    throw new Error("Couldn't read the photo. Try again, or fill in the recipe yourself.");
+  }
+  return parsed.data;
+}
+
 interface RecipeFormProps {
   initialRecipe: RecipeDTO | undefined;
   type: "create" | "update";
@@ -119,6 +168,24 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null | undefined>();
   const [imageError, setImageError] = useState<string | undefined>();
+  /** True while a picked photo is being converted and encoded. */
+  const [preparingImage, setPreparingImage] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  /** Whether the fields hold a photo draft, so the estimates notice shows. */
+  const [showsDraft, setShowsDraft] = useState(false);
+  /** Fields (and notice state) from just before the last photo draft, for Undo. */
+  const [undoSnapshot, setUndoSnapshot] = useState<{
+    values: Pick<RecipeFormData, (typeof DRAFT_FIELDS)[number]>;
+    showsDraft: boolean;
+  } | null>(null);
+  /**
+   * Bumped on every photo pick, so a conversion or draft request that
+   * finishes after the user picked another photo is ignored.
+   */
+  const imageVersion = useRef(0);
+  /** Set synchronously, so a submit can't start between renders. */
+  const draftingRef = useRef(false);
+  const preparingImageRef = useRef(false);
 
   const form = useForm({
     resolver: zodResolver(recipeFormSchema),
@@ -145,44 +212,64 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
         : [{ name: "", amount: "", unit: "" }],
     },
   });
-  const { control, handleSubmit, getValues, setValue, formState } = form;
+  const { control, handleSubmit, getValues, setValue, trigger, formState } =
+    form;
   const busy = formState.isSubmitting;
+  const pickedImage = useWatch({ control, name: "image" });
   // The dropzone's `null` value means "no photo": on update, that removes
   // the recipe's existing photo, which the form fields can't express.
   const removingExistingImage =
     type === "update" && imageFile === null && !!initialRecipe?.image;
 
+  function setPreparing(value: boolean) {
+    preparingImageRef.current = value;
+    setPreparingImage(value);
+  }
+
   const onImageChange = async (picked: File | null) => {
+    const version = ++imageVersion.current;
     setImageError(undefined);
+    // Drop the previous photo's data at once, so neither the draft request
+    // nor a save can send it while the new photo is shown.
+    setValue("image", undefined, { shouldDirty: true });
     if (!picked) {
       setImageFile(null);
-      setValue("image", undefined, { shouldDirty: true });
+      setPreparing(false);
       return;
     }
     setImageFile(picked);
-    let file: File;
+    setPreparing(true);
+    const isCurrent = () => version === imageVersion.current;
     try {
-      // The server's sharp build can't decode HEIC, so convert it to JPEG here.
-      file = await heicToJpeg(picked);
-    } catch {
-      setImageError(
-        `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
-      );
-      return;
-    }
-    if (file !== picked) setImageFile(file);
-    try {
-      setValue(
-        "image",
-        {
-          fileName: file.name,
-          fileType: file.type,
-          encoded: await readFileAsBase64(file),
-        },
-        { shouldDirty: true },
-      );
-    } catch {
-      setImageError(`Couldn't read ${file.name}. Choose another photo.`);
+      let file: File;
+      try {
+        // The server's sharp build can't decode HEIC, so convert it to JPEG here.
+        file = await heicToJpeg(picked);
+      } catch {
+        if (isCurrent()) {
+          setImageError(
+            `Couldn't read ${picked.name}. Try a JPEG or PNG instead.`,
+          );
+        }
+        return;
+      }
+      if (!isCurrent()) return;
+      if (file !== picked) setImageFile(file);
+      try {
+        const encoded = await readFileAsBase64(file);
+        if (!isCurrent()) return;
+        setValue(
+          "image",
+          { fileName: file.name, fileType: file.type, encoded },
+          { shouldDirty: true },
+        );
+      } catch {
+        if (isCurrent()) {
+          setImageError(`Couldn't read ${file.name}. Choose another photo.`);
+        }
+      }
+    } finally {
+      if (isCurrent()) setPreparing(false);
     }
   };
 
@@ -203,12 +290,66 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
     return dirty;
   }
 
-  async function uploadImage(image: NonNullable<RecipeFormData["image"]>) {
-    const bytes = Uint8Array.from(atob(image.encoded), (c) => c.charCodeAt(0));
-    const body = new FormData();
-    body.append("image", new Blob([bytes], { type: image.fileType }), image.fileName);
+  async function fillFromPhoto() {
+    const image = getValues("image");
+    if (!image || preparingImageRef.current || draftingRef.current) return;
+    const version = imageVersion.current;
+    setImageError(undefined);
+    draftingRef.current = true;
+    setDrafting(true);
+    try {
+      const draft = await fetchRecipeDraft(image);
+      // The user picked another photo meanwhile: this draft isn't for it.
+      if (version !== imageVersion.current) return;
+      // Taken now, not before the request, so Undo also keeps anything
+      // typed while the photo was being read.
+      const current = getValues();
+      setUndoSnapshot({
+        values: Object.fromEntries(
+          DRAFT_FIELDS.map((name) => [name, current[name]]),
+        ) as NonNullable<typeof undoSnapshot>["values"],
+        showsDraft,
+      });
+      setShowsDraft(true);
+      const values: RecipeDraft = {
+        ...draft,
+        ingredients: draft.ingredients.length
+          ? draft.ingredients
+          : [{ name: "", amount: "", unit: "" }],
+        instructions: draft.instructions.length ? draft.instructions : [""],
+      };
+      for (const name of DRAFT_FIELDS) {
+        setValue(name, values[name], { shouldDirty: true });
+      }
+      // Show blank amounts and times as errors now, not only on submit.
+      void trigger([...DRAFT_FIELDS]);
+    } catch (error) {
+      if (version !== imageVersion.current) return;
+      setImageError(
+        error instanceof Error ? error.message : "Couldn't read the photo.",
+      );
+    } finally {
+      draftingRef.current = false;
+      setDrafting(false);
+    }
+  }
 
-    const resp = await fetch("/api/image-upload", { method: "POST", body });
+  function undoPhotoDraft() {
+    if (!undoSnapshot) return;
+    form.clearErrors([...DRAFT_FIELDS]);
+    for (const name of DRAFT_FIELDS) {
+      setValue(name, undoSnapshot.values[name], { shouldDirty: true });
+    }
+    // Restoring an earlier draft keeps its estimates notice.
+    setShowsDraft(undoSnapshot.showsDraft);
+    setUndoSnapshot(null);
+  }
+
+  async function uploadImage(image: NonNullable<RecipeFormData["image"]>) {
+    const resp = await fetch("/api/image-upload", {
+      method: "POST",
+      body: encodedImageToFormData(image),
+    });
     if (!resp.ok) {
       throw new Error(`Photo upload failed (${resp.status}). Try again.`);
     }
@@ -282,7 +423,19 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   return (
     <Card>
       <CardContent>
-        <form noValidate onSubmit={onSubmit} className="flex flex-col gap-8">
+        <form
+          noValidate
+          onSubmit={(event) => {
+            // Don't save while a draft could still overwrite the fields, or
+            // before a newly picked photo is ready to upload.
+            if (draftingRef.current || preparingImageRef.current) {
+              event.preventDefault();
+              return;
+            }
+            void onSubmit(event);
+          }}
+          className="flex flex-col gap-8"
+        >
           <ImageDropzone
             value={imageFile}
             onValueChange={(file) => void onImageChange(file)}
@@ -291,8 +444,54 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
             maxSizeMb={IMAGE_MAX_MB}
             description={`PNG, JPG, WebP or HEIC, up to ${IMAGE_MAX_MB} MB.`}
             error={imageError}
-            disabled={busy}
+            disabled={busy || drafting}
           />
+
+          {type === "create" && pickedImage ? (
+            <div className="flex flex-col items-start gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void fillFromPhoto()}
+                loading={drafting}
+                loadingText="Reading your photo…"
+                disabled={busy || preparingImage}
+                focusableWhenDisabled={true}
+              >
+                <Sparkles aria-hidden="true" />
+                Fill in from photo
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                KitchenKin drafts the recipe from your photo. You can change
+                anything.
+              </p>
+            </div>
+          ) : null}
+
+          {showsDraft ? (
+            <Alert live="polite">
+              <Sparkles aria-hidden="true" />
+              <AlertTitle>Filled in from your photo</AlertTitle>
+              <AlertDescription>
+                <p>
+                  Amounts, times and steps are estimates. Check them before you
+                  save.
+                </p>
+                {undoSnapshot ? (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    className="h-auto px-0"
+                    onClick={undoPhotoDraft}
+                    disabled={busy || drafting}
+                  >
+                    Undo
+                  </Button>
+                ) : null}
+              </AlertDescription>
+            </Alert>
+          ) : null}
 
           <Controller
             control={control}
@@ -393,7 +592,7 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                 // Rows keep the schema's `amount` field, new ones included.
                 quantityField="amount"
                 onIngredientsChange={field.onChange}
-                unitOptions={UNIT_OPTIONS}
+                unitOptions={INGREDIENT_UNIT_OPTIONS}
                 description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2) or decimals."
                 getRowErrors={ingredientRowErrors}
               />
@@ -440,9 +639,11 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
               loading={busy}
               loadingText={type === "create" ? "Creating…" : "Saving…"}
               disabled={
-                type === "update" &&
-                !formState.isDirty &&
-                !removingExistingImage
+                drafting ||
+                preparingImage ||
+                (type === "update" &&
+                  !formState.isDirty &&
+                  !removingExistingImage)
               }
               focusableWhenDisabled={true}
             >

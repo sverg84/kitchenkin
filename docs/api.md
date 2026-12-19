@@ -109,6 +109,14 @@ Recipe form image upload. **401** if no session. The server converts the image t
 | Response | `{ "id": string, "src": string }` (content hash + CloudFront URL) |
 | Errors | **400** if `image` missing or not an allowed image type; **401** without session |
 
+### `POST /api/recipe-drafts`
+
+Drafts a recipe from a photo of a finished dish, for the recipe form's **Fill in from photo**. **401** if no session. The server shrinks the photo (long edge 1568 px, JPEG, EXIF removed) and asks Claude on Amazon Bedrock for a draft using structured outputs, then validates it with `recipeDraftResponseSchema`. Nothing is stored.
+
+| Body | `multipart/form-data` with field `image` (file; same types as `/api/image-upload`) |
+| Response | `{ "draft": RecipeDraft }`: `title`, `description`, `servings`, `prepTime`, `cookTime`, `ingredients[{ name, amount, unit }]`, `instructions[]`, `tags[]`. An `amount`, `prepTime` or `cookTime` may be `""` when the model's value didn't fit the form's format |
+| Errors | **400** if `image` missing or not an allowed image type; **401** without session; **422** `NOT_FOOD` if the photo isn't a dish; **502** if the model call or its output failed (the client should let the user fill in the form by hand) |
+
 ## Types
 
 Zod schemas and inferred TypeScript types live in `packages/shared/src/api/`. Key exports:
@@ -118,6 +126,7 @@ Zod schemas and inferred TypeScript types live in `packages/shared/src/api/`. Ke
 - `setFavoriteBodySchema` / `setFavoriteResponseSchema`
 - `paginationQuerySchema`
 - `recipeTagSchema` / `RECIPE_TAG_LABELS` — closed tag allowlist
+- `recipeDraftSchema` / `RecipeDraft` — photo draft in the recipe form's shape (`packages/shared/src/recipe-draft.ts`)
 
 ## Client patterns
 
