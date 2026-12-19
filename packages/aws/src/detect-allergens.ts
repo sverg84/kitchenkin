@@ -8,6 +8,7 @@ import {
   type UpdateRecipeInput,
 } from "@kk/shared";
 
+import { stripMarkdownFences } from "./bedrock-json";
 import { getBedrockClient } from "./clients";
 import { getBedrockModelId } from "./env";
 
@@ -22,19 +23,6 @@ Rules:
 - If none apply, use "allergens": [].
 - Include each allowed value at most once. Sort the array alphabetically (A–Z) by string value.
 - Output raw JSON only: no markdown, no code fences, no text before or after the JSON.`;
-
-/**
- * Removes an optional Markdown code fence from text and trims the result.
- *
- * @param text - The text that may be wrapped in a JSON or generic Markdown code fence
- * @returns The trimmed inner text or the trimmed original text
- */
-function stripMarkdownFences(text: string): string {
-  const trimmed = text.trim();
-  const fence = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/;
-  const m = trimmed.match(fence);
-  return m ? m[1].trim() : trimmed;
-}
 
 /**
  * Detects the allergen categories present in a recipe using AWS Bedrock.

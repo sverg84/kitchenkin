@@ -8,6 +8,7 @@ import {
   type UpdateRecipeInput,
 } from "@kk/shared";
 
+import { stripMarkdownFences } from "./bedrock-json";
 import { getBedrockClient } from "./clients";
 import { getBedrockModelId } from "./env";
 
@@ -23,13 +24,6 @@ Rules:
 - Include each allowed value at most once. Sort the array alphabetically (A–Z) by string value.
 - Prefer a small set (typically 1–5 tags) that best describe the recipe.
 - Output raw JSON only: no markdown, no code fences, no text before or after the JSON.`;
-
-function stripMarkdownFences(text: string): string {
-  const trimmed = text.trim();
-  const fence = /^```(?:json)?\s*\n?([\s\S]*?)\n?```$/;
-  const m = trimmed.match(fence);
-  return m ? m[1].trim() : trimmed;
-}
 
 /**
  * Suggests closed-allowlist recipe tags via AWS Bedrock.

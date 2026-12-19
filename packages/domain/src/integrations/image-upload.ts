@@ -4,7 +4,7 @@ import { uploadRecipeImage, type UploadedImage } from "@kk/aws";
 
 import { assertWritable } from "../demo-mode";
 
-const fileTypes = [
+export const fileTypes = [
   "image/jpg",
   "image/jpeg",
   "image/png",
@@ -13,7 +13,7 @@ const fileTypes = [
 // HEIC/HEIF are converted to JPEG in the browser (apps/web/src/lib/heic-to-jpeg.ts):
 // prebuilt sharp cannot decode them.
 
-const validFileTypes = new Set<string>(fileTypes);
+export const validFileTypes = new Set<string>(fileTypes);
 
 type ImageHandlerInput = {
   fileType: string;

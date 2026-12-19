@@ -13,4 +13,5 @@ export const apiErrorCodes = {
   FORBIDDEN: "FORBIDDEN",
   BAD_REQUEST: "BAD_REQUEST",
   INVALID_REQUEST_BODY: "INVALID_REQUEST_BODY",
+  NOT_FOOD: "NOT_FOOD",
 } as const;

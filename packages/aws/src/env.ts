@@ -52,6 +52,15 @@ export function getBedrockModelId(): string {
 }
 
 /**
+ * Gets the Bedrock model or inference-profile ID for reading meal photos.
+ *
+ * @returns `AWS_BEDROCK_VISION_MODEL_ID`, or {@link getBedrockModelId} when it is empty or unset.
+ */
+export function getBedrockVisionModelId(): string {
+  return envStr(["AWS_BEDROCK_VISION_MODEL_ID"]) || getBedrockModelId();
+}
+
+/**
  * Resolves the AWS S3 region from the environment.
  *
  * @returns The configured `AWS_S3_REGION` value, or `"us-west-1"` when it is unset or empty.
