@@ -130,6 +130,14 @@ describe("draftRecipeFromPhoto", () => {
     );
   });
 
+  test("throws PhotoDraftError when the photo can't be decoded", async () => {
+    const { target, calls } = stubBedrock([textBlock(modelDraft)]);
+    await expect(
+      draftRecipeFromPhoto({ buffer: Buffer.from("not an image") }, target),
+    ).rejects.toBeInstanceOf(PhotoDraftError);
+    expect(calls).toHaveLength(0);
+  });
+
   test("throws PhotoDraftError on a refusal", async () => {
     const { target } = stubBedrock([], { stop_reason: "refusal" });
     await expect(draftRecipeFromPhoto({ buffer: photo }, target)).rejects.toBeInstanceOf(

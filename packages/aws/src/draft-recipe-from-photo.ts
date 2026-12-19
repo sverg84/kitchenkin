@@ -19,7 +19,12 @@ import { getBedrockVisionModelId } from "./env";
 
 /** Claude scales larger images down to about this long edge anyway. */
 const MAX_IMAGE_EDGE_PX = 1568;
-const TIMEOUT_MS = 30_000;
+/**
+ * Bedrock compiles a new structured-output schema on first use (AWS
+ * documents up to ~90 s, and recommends a read timeout of at least 120 s);
+ * after that the compiled schema is cached.
+ */
+const TIMEOUT_MS = 120_000;
 
 /** The model call or its output failed; the caller should let the user fill the form in by hand. */
 export class PhotoDraftError extends Error {
@@ -93,7 +98,14 @@ export async function draftRecipeFromPhoto(
     modelId: getBedrockVisionModelId(),
   };
 
-  const imageData = await prepareImage(buffer);
+  let imageData: string;
+  try {
+    imageData = await prepareImage(buffer);
+  } catch (err) {
+    // sharp failed to load or couldn't decode the photo.
+    const message = err instanceof Error ? err.message : "Image processing failed";
+    throw new PhotoDraftError(`Couldn't prepare the photo: ${message}`);
+  }
 
   // No temperature, thinking or forced tool_choice: newer Claude models
   // reject them, and AWS_BEDROCK_VISION_MODEL_ID may name any of them.

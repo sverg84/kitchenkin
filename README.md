@@ -21,7 +21,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 - **Create, edit, and delete** your own recipes: ingredients, steps, prep and cook times, servings, and a photo.
 - **AI tags and allergen detection.** On save, Claude Haiku 4.5 on Amazon Bedrock picks tags from a closed list (Weeknight, One Pot, Vegan, …). It also flags nine major allergen categories, and the response is validated before anything is stored.
 - **Recipe from a photo.** On a new recipe, add a photo of the finished dish and choose **Fill in from photo**. Claude on Amazon Bedrock drafts the title, description, ingredients with estimated amounts, steps, times, servings and tags. The draft uses structured outputs, is validated against the form's schema, and stays editable; amounts it can't express in the form's format are left blank for you to fill in, and **Undo** restores what you had.
-- **Image pipeline. Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
+- **Image pipeline.** Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
 - **Favorites and profiles.** Favorite any recipe, and see your own recipes and favorites on your profile.
 - **Sign-in** with Google or Reddit via Better Auth, on web and mobile.
 - **Mobile app (early).** An Expo app shares the API client, schemas, and auth. Details under [Status](#status-and-limitations).
