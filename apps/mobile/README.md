@@ -23,6 +23,7 @@ bun run dev:mobile                      # Metro; press i for the iOS simulator
 | --- | --- |
 | `EXPO_PUBLIC_AUTH_ORIGIN` | The web app: `http://127.0.0.1:3000` for the simulator; see below for a phone |
 | `EXPO_PUBLIC_KITCHENKIN_DEMO_MODE` | `true` hides sign-in and editing, like the web demo |
+| `EXPO_PUBLIC_E2E_AUTH` | `1` shows the local test account's email sign-in (E2E only) |
 
 ### On your phone (Expo Go)
 
@@ -43,7 +44,26 @@ bunx tsc --noEmit -p .
 cd ../.. && bun run check:expo-go
 ```
 
-Creating a recipe and Fill in from photo call Bedrock and S3, so they're checked by hand on a device against a Preview deployment.
+### End to end on the iOS simulator (Maestro)
+
+Flows in [`e2e/`](e2e) drive Expo Go on the booted simulator: browse and search, recipe detail, the Appearance setting, and, signed in with a local test account, favorites, edit and delete. They need Maestro (`brew install mobile-dev-inc/tap/maestro`) and a local stack:
+
+```bash
+createdb -T template0 kitchenkin_e2e
+export E2E_DATABASE_URL=postgresql://localhost:5432/kitchenkin_e2e
+bun run e2e:prepare        # demo recipes + the test account (scripts/e2e/test-account.ts)
+
+# web, in E2E mode: email sign-in for the test account, no OAuth or Redis needed
+cd apps/web && DATABASE_URL=$E2E_DATABASE_URL KK_E2E_AUTH=1 AUTH_SECRET=local-e2e \
+  BETTER_AUTH_URL=http://127.0.0.1:3000 bun run dev
+
+# Metro
+cd apps/mobile && EXPO_PUBLIC_AUTH_ORIGIN=http://127.0.0.1:3000 EXPO_PUBLIC_E2E_AUTH=1 bunx expo start --localhost
+
+bun run e2e:mobile         # or: bun run e2e:mobile 01-browse
+```
+
+`KK_E2E_AUTH` is ignored when `NODE_ENV` is `production` (every Vercel build) and in demo mode. Creating a recipe and Fill in from photo call Bedrock and S3, so they're checked by hand on a device against a Preview deployment.
 
 ## Release
 

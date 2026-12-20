@@ -1,12 +1,19 @@
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Button, Text } from "@sverg84/kkds-mobile";
+import { Alert, Button, Text, TextField } from "@sverg84/kkds-mobile";
 import { queryKeys } from "@kk/shared";
 
 import { authClient } from "@/lib/auth/auth-client";
 import { useSocialSignIn } from "@/lib/auth/social-sign-in";
 
-/** Google and Reddit sign-in. */
+/**
+ * Local end-to-end tests only: email sign-in for a seeded test account.
+ * The server accepts it only with KK_E2E_AUTH=1 outside production.
+ */
+const E2E_AUTH = process.env.EXPO_PUBLIC_E2E_AUTH === "1";
+
+/** Google and Reddit sign-in (and the test-only email form in E2E builds). */
 export function SignInPanel({ onSignedIn }: { onSignedIn?: () => void }) {
   const queryClient = useQueryClient();
   const google = useSocialSignIn("google");
@@ -44,6 +51,42 @@ export function SignInPanel({ onSignedIn }: { onSignedIn?: () => void }) {
           {`Continue with ${provider.label}`}
         </Button>
       ))}
+      {error ? <Alert variant="destructive" title="Couldn't sign in" description={error} /> : null}
+      {E2E_AUTH ? <TestSignIn onSignedIn={finish} /> : null}
+    </View>
+  );
+}
+
+function TestSignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <View style={styles.panel}>
+      <Text size="sm" weight="semibold">
+        Test account (local E2E only)
+      </Text>
+      <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+      <Button
+        loading={busy}
+        onPress={async () => {
+          setBusy(true);
+          setError(null);
+          try {
+            const result = await authClient.signIn.email({ email, password });
+            if (result.error) setError(result.error.message ?? "Couldn't sign in");
+            else await onSignedIn();
+          } catch {
+            setError("Couldn't reach KitchenKin. Check your connection and try again.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        Sign in with email
+      </Button>
       {error ? <Alert variant="destructive" title="Couldn't sign in" description={error} /> : null}
     </View>
   );

@@ -12,6 +12,43 @@ import { resilientSecondaryStorage } from "./resilient-secondary-storage";
 /** Read-only demo: no sign-in providers, so no sessions and no Redis. */
 const demoMode = isDemoMode();
 
+/**
+ * Local end-to-end tests (apps/mobile/e2e): email + password sign-in for a
+ * seeded test account, so simulator flows can sign in without OAuth. Off in
+ * every production build (Vercel builds Preview deployments with
+ * NODE_ENV=production too) and in the demo; OAuth and Redis become optional.
+ */
+export const e2eAuth =
+  process.env.KK_E2E_AUTH === "1" &&
+  process.env.NODE_ENV !== "production" &&
+  !demoMode;
+
+function socialProviders() {
+  if (demoMode) return {};
+  const configured = (id: string, secret: string) =>
+    Boolean(envStr([id]) && envStr([secret]));
+  // In E2E mode a provider without credentials is left out instead of failing startup.
+  const include = (id: string, secret: string) => !e2eAuth || configured(id, secret);
+  return {
+    ...(include("AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET")
+      ? {
+          google: {
+            clientId: requireEnv(["AUTH_GOOGLE_ID"]),
+            clientSecret: requireEnv(["AUTH_GOOGLE_SECRET"]),
+          },
+        }
+      : {}),
+    ...(include("AUTH_REDDIT_ID", "AUTH_REDDIT_SECRET")
+      ? {
+          reddit: {
+            clientId: requireEnv(["AUTH_REDDIT_ID"]),
+            clientSecret: requireEnv(["AUTH_REDDIT_SECRET"]),
+          },
+        }
+      : {}),
+  };
+}
+
 function createSecondaryStorage() {
   requireEnv(["REDIS_URL"]);
   return resilientSecondaryStorage(
@@ -66,26 +103,18 @@ export const kitchenKinBetterAuthOptions = {
   secret: requireEnv(["AUTH_SECRET"]),
   trustedOrigins: trustedOrigins(),
   database: prismaAdapter(prisma, { provider: "postgresql" }),
-  emailAndPassword: { enabled: false },
-  socialProviders: demoMode
-    ? {}
-    : {
-        google: {
-          clientId: requireEnv(["AUTH_GOOGLE_ID"]),
-          clientSecret: requireEnv(["AUTH_GOOGLE_SECRET"]),
-        },
-        reddit: {
-          clientId: requireEnv(["AUTH_REDDIT_ID"]),
-          clientSecret: requireEnv(["AUTH_REDDIT_SECRET"]),
-        },
-      },
+  emailAndPassword: { enabled: e2eAuth },
+  socialProviders: socialProviders(),
   account: {
     accountLinking: {
       enabled: true,
       trustedProviders: ["google", "reddit"],
     },
   },
-  secondaryStorage: demoMode ? undefined : createSecondaryStorage(),
+  secondaryStorage:
+    demoMode || (e2eAuth && !envStr(["REDIS_URL"]))
+      ? undefined
+      : createSecondaryStorage(),
   verification: {
     storeInDatabase: true,
   },
