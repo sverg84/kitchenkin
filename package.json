@@ -13,6 +13,7 @@
     "lint": "bun run --filter @kk/web lint",
     "test": "bun run --filter @kk/domain --filter @kk/aws --filter @kk/redis --filter @kk/shared test",
     "typecheck": "bun run --filter @kk/db prisma:generate && cd apps/web && bunx tsc --noEmit -p .",
+    "check:expo-go": "bun scripts/check-expo-go.ts",
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
     "review-packet": "bun run --filter @kk/web review-packet",
     "demo:seed": "bun scripts/demo/seed-demo.ts",
@@ -25,8 +26,8 @@
     "prisma"
   ],
   "resolutions": {
-    "react": "19.2.0",
-    "react-dom": "19.2.0"
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "overrides": {
     "p-limit": "4.0.0"
