@@ -136,15 +136,17 @@ Zod schemas and inferred TypeScript types live in `packages/shared/src/api/`. Ke
 
 ## Client patterns
 
+### Both apps: `@kk/client`
+
+Web and mobile call the API through the same hooks in [`packages/client`](../packages/client) (`useRecipes`, `useRecipe`, `useSetFavorite`, `useCreateRecipe`, …), given an `ApiClient` by `KkClientProvider`. Non-2xx responses throw `ApiRequestError` (`message` from the body's `error`, plus `status` and `code`). Multipart bodies (`FormData`) are sent as-is.
+
 ### Web browser
 
-```ts
-fetch("/api/recipes?first=24", { credentials: "include" });
-```
+`webApiClient` from `@kk/shared`: same-origin `/api` paths with session cookies (`credentials: "include"`).
 
 ### Mobile (Expo)
 
-Attach session cookie from Better Auth SecureStore and `expo-origin` header via `@kk/shared` `api-client`.
+`mobileApiClient` (`apps/mobile/src/lib/api-client.ts`): the Better Auth session cookie from SecureStore in a `cookie` header, plus `expo-origin`. Image uploads send the picked JPEG by URI (`{ uri, name, type }` in `FormData`), since React Native's `FormData` can't hold bytes. Demo photos come back as paths (`/demo/…`) and are resolved against `EXPO_PUBLIC_AUTH_ORIGIN`.
 
 ### URL-driven search (web home)
 
@@ -157,6 +159,8 @@ Search updates `?search=` via Next.js router. TanStack `useInfiniteQuery` `query
 | `DATABASE_URL` | web | Prisma (PostgreSQL) |
 | `REDIS_URL` | web | Better Auth secondary storage (required at startup; failures degrade to the database) |
 | `AUTH_SECRET`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `BETTER_AUTH_URL` | web | Better Auth |
+| `BETTER_AUTH_TRUSTED_ORIGINS` | web | Extra trusted origins, comma-separated. Set `exp://*` on a **Preview** environment to sign in from Expo Go; never on Production |
+| `EXPO_PUBLIC_AUTH_ORIGIN` | mobile | The web app's origin (API and Better Auth) |
 | `AWS_*` | web | `@kk/aws`: Bedrock (allergens, tags) and S3 image upload/delete |
 | `AWS_CLOUDFRONT_URL` | web | CloudFront base URL in uploaded image `src` |
 | `AWS_BEDROCK_MODEL_ID` | web | Optional Bedrock model / inference-profile ID (default Claude Haiku 4.5 global) |
