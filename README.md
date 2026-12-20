@@ -125,7 +125,8 @@ Checks: `bun run lint` and `bun run typecheck`.
 
 ## Deployment
 
-- **Production:** one Vercel project with Root Directory `apps/web`. The build runs `prisma migrate deploy` before `next build`.
+- **Production:** one Vercel project with Root Directory `apps/web`. Production builds run `prisma migrate deploy` before `next build`.
+- **Preview builds don't migrate** unless the preview environment sets `ALLOW_PREVIEW_MIGRATIONS=1` ([`apps/web/scripts/migrate-on-deploy.sh`](apps/web/scripts/migrate-on-deploy.sh)). Set it only when previews have a database of their own: a preview that migrated a database shared with production would change production's schema before its code ships. Until then, a PR with a migration has a preview that runs its new code against the old schema.
 - **Demo:** [demo.kitchenkin.app](https://demo.kitchenkin.app), a second Vercel project from the same branch with its own database and no AWS, OAuth, or Redis credentials. Setup and isolation checks are in [docs/demo.md](docs/demo.md).
 - **AWS:** the IAM user for `@kk/aws` needs Bedrock `InvokeModel` on the configured inference profiles (Claude Haiku 4.5 global by default, and the vision model's profile if `AWS_BEDROCK_VISION_MODEL_ID` names another one). A global profile also needs `InvokeModel` on its foundation model ARNs (`arn:aws:bedrock:*::foundation-model/…` and the region-less `arn:aws:bedrock:::foundation-model/…`), and the first call to a new model needs `aws-marketplace:ViewSubscriptions` and `aws-marketplace:Subscribe`. It also needs `s3:ListBucket` on the bucket and `s3:PutObject` / `s3:DeleteObject` on its objects.
 
