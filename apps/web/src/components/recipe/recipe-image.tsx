@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { RecipeImageRenderProps } from "@sverg84/kkds-react/server";
+import type { RecipeImageRenderProps } from "@sverg84/kkds-web/server";
 
 /**
  * `renderImage` for KKDS RecipeImage / RecipeCard: next/image filling the

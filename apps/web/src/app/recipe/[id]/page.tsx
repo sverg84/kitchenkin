@@ -14,7 +14,7 @@ import {
   RecipeMetadata,
   RecipeSteps,
   isDietaryTag,
-} from "@sverg84/kkds-react/server";
+} from "@sverg84/kkds-web/server";
 import { getRecipeById } from "@kk/domain";
 import { isDemoMode } from "@kk/shared";
 

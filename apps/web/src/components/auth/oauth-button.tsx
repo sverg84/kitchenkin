@@ -1,6 +1,6 @@
 import type { IconType } from "react-icons/lib";
 import type { MouseEventHandler } from "react";
-import { Button } from "@sverg84/kkds-react";
+import { Button } from "@sverg84/kkds-web";
 
 type Props = Readonly<{
   disabled: boolean;

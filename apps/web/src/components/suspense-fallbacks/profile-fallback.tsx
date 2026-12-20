@@ -1,4 +1,4 @@
-import { RecipeCardSkeleton, Skeleton } from "@sverg84/kkds-react/server";
+import { RecipeCardSkeleton, Skeleton } from "@sverg84/kkds-web/server";
 
 import { SkeletonLine } from "./skeleton-line";
 

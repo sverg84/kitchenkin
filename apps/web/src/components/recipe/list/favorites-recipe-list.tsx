@@ -1,7 +1,7 @@
 "use client";
 
-import { useFavoriteRecipes } from "@/lib/query/hooks/use-recipes";
-import type { RecipeCardHeadingLevel } from "@sverg84/kkds-react";
+import { useFavoriteRecipes } from "@kk/client";
+import type { RecipeCardHeadingLevel } from "@sverg84/kkds-web";
 
 import { RecipeListShell } from "./recipe-list-shell";
 

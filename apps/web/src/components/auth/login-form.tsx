@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useTransition } from "react";
 
-import { Card, CardContent, CardFooter } from "@sverg84/kkds-react";
+import { Card, CardContent, CardFooter } from "@sverg84/kkds-web";
 
 import OAuthSection from "./oauth-section";
 

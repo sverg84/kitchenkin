@@ -5,7 +5,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 
 import FavoritesRecipeList from "../recipe/list/favorites-recipe-list";
 

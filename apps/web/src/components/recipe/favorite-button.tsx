@@ -7,12 +7,12 @@ import {
   ButtonLink,
   FavoriteButton as KkdsFavoriteButton,
   cn,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 
 import { useDemoMode } from "@/components/demo/demo-mode";
 import { authClient } from "@/lib/auth/auth-client";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
-import { useSetFavorite } from "@/lib/query/hooks/use-recipes";
+import { useSetFavorite } from "@kk/client";
 
 interface FavoriteButtonProps {
   recipeId: string;

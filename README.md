@@ -90,7 +90,7 @@ The repo is a Bun workspace:
 - **Web** is the primary, feature-complete client and is deployed at [kitchenkin.app](https://www.kitchenkin.app).
 - **Mobile** is an early client. It lists recipe titles with infinite scroll, signs in with Google or Reddit, and signs out. Recipe detail, creation, images, and favorites are not built yet, and an Expo template "Explore" tab is still present.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
-- **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-react`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
+- **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
 - Few automated tests; pull requests run lint and typecheck ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers image conversion and naming with S3 stubbed.
 
 ## Running locally
@@ -132,4 +132,4 @@ Checks: `bun run lint` and `bun run typecheck`.
 
 ## Related
 
-[**KKDS: KitchenKin Design System**](https://github.com/sverg84/kkds). React components, design tokens, and light and dark themes derived from this app, published as [`@sverg84/kkds-react`](https://www.npmjs.com/package/@sverg84/kkds-react).
+[**KKDS: KitchenKin Design System**](https://github.com/sverg84/kkds). React components, design tokens, and light and dark themes derived from this app, published as [`@sverg84/kkds-web`](https://www.npmjs.com/package/@sverg84/kkds-web) (web) and [`@sverg84/kkds-mobile`](https://www.npmjs.com/package/@sverg84/kkds-mobile) (React Native).

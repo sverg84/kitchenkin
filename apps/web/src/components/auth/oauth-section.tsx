@@ -3,7 +3,7 @@
 import { useState, type TransitionStartFunction } from "react";
 import { FaGoogle, FaReddit } from "react-icons/fa6";
 
-import { Alert, AlertDescription } from "@sverg84/kkds-react";
+import { Alert, AlertDescription } from "@sverg84/kkds-web";
 
 import { authClient } from "@/lib/auth/auth-client";
 

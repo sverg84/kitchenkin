@@ -11,9 +11,9 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 
-import { useRecipes } from "@/lib/query/hooks/use-recipes";
+import { useRecipes } from "@kk/client";
 
 import { RecipeListShell } from "./recipe-list-shell";
 

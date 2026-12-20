@@ -8,7 +8,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 
 import MyRecipesList from "../recipe/list/my-recipes-list";
 

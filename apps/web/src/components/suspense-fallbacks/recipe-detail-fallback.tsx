@@ -1,5 +1,5 @@
 import { isDemoMode } from "@kk/shared";
-import { Skeleton } from "@sverg84/kkds-react/server";
+import { Skeleton } from "@sverg84/kkds-web/server";
 
 import { RecipeDetailLayout } from "@/components/recipe/detail/recipe-detail-layout";
 
