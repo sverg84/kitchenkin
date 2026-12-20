@@ -44,7 +44,7 @@ jobs:
         run: bun run test
 
   mobile:
-    name: Expo Go compatibility and bundle (mobile)
+    name: Expo Go compatibility, tests and bundle (mobile)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -69,7 +69,14 @@ jobs:
         run: bunx expo-doctor
 
       - name: Typecheck
-        run: bunx tsc --noEmit -p apps/mobile
+        working-directory: apps/mobile
+        run: bun run typecheck
+
+      # Screens on React Native's renderer (jest-expo): lists, detail,
+      # favorites and the recipe form against a fake API.
+      - name: Unit tests
+        working-directory: apps/mobile
+        run: bunx jest --ci
 
       - name: Bundle smoke test (iOS)
         working-directory: apps/mobile

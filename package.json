@@ -17,7 +17,8 @@
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
     "review-packet": "bun run --filter @kk/web review-packet",
     "demo:seed": "bun scripts/demo/seed-demo.ts",
-    "demo:credits": "bun scripts/demo/write-credits.ts"
+    "demo:credits": "bun scripts/demo/write-credits.ts",
+    "dev:mobile": "cd apps/mobile && bunx expo start"
   },
   "engines": {
     "node": "22.x"
@@ -28,8 +29,5 @@
   "resolutions": {
     "react": "19.3.0",
     "react-dom": "19.3.0"
-  },
-  "overrides": {
-    "p-limit": "4.0.0"
   }
 }

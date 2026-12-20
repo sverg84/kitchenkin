@@ -24,7 +24,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 - **Image pipeline.** Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
 - **Favorites and profiles.** Favorite any recipe, and see your own recipes and favorites on your profile.
 - **Sign-in** with Google or Reddit via Better Auth, on web and mobile.
-- **Mobile app (early).** An Expo app shares the API client, schemas, and auth. Details under [Status](#status-and-limitations).
+- **Mobile app.** An Expo app with everything above, built on [KKDS Mobile](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile). It runs in Expo Go, with no custom native code, and shares the web app's data and form logic through `@kk/client`.
 
 ## Architecture
 
@@ -32,7 +32,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 flowchart LR
   subgraph clients [Clients]
     web["Web<br/>Next.js 16 · React 19"]
-    mobile["Mobile<br/>Expo SDK 55"]
+    mobile["Mobile<br/>Expo SDK 58"]
   end
 
   subgraph vercel ["Next.js server (Vercel)"]
@@ -63,9 +63,10 @@ The repo is a Bun workspace:
 | Path | Role |
 | --- | --- |
 | [`apps/web`](apps/web) | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint |
-| [`apps/mobile`](apps/mobile) | Expo Router app using the same REST API and auth |
+| [`apps/mobile`](apps/mobile) | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic |
 | [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites |
 | [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys. Used by web, mobile, and server. |
+| [`packages/client`](packages/client) | React data and form logic shared by web and mobile: TanStack Query hooks (optimistic favorites), photo upload and drafts, and `useRecipeForm`. No DOM, Next.js or React Native imports. |
 | [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
 | [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
 | [`packages/redis`](packages/redis) | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts) |
@@ -74,6 +75,8 @@ The repo is a Bun workspace:
 ### Design decisions
 
 **REST and shared Zod schemas instead of GraphQL.** KitchenKin started with a GraphQL API (Pothos and Apollo) running as a separate Vercel deployment. That deployment needed repeated bundling and cold-start fixes, and the only consumers were this app's own web and mobile clients. The API is now a small set of [REST routes](docs/api.md) inside the Next.js app, so there is one deployment. Request and response shapes are Zod schemas in `@kk/shared`, so the server validates the same types the clients compile against. The trade-off: no introspection or generated client, so `docs/api.md` and the schemas are the contract.
+
+**One client layer for two apps.** The web and mobile apps render with different KKDS packages (`@sverg84/kkds-web`, `@sverg84/kkds-mobile`) but share everything above the markup: `@kk/client`'s queries, mutations and recipe form logic, and KKDS's own shared hooks for editors and steppers. A fix to the form's behaviour lands on both platforms at once. The trade-off is that the hooks have to stay free of platform APIs; platform work (HEIC conversion in the browser, the image picker on mobile) is passed in as callbacks.
 
 **One domain layer, two ways in.** Server Components and Server Actions call `@kk/domain` directly, with no HTTP hop. Client components and the mobile app go through REST handlers that call the same functions. Ownership checks live in the domain functions, not the routes, so both paths enforce them.
 
@@ -88,10 +91,10 @@ The repo is a Bun workspace:
 ## Status and limitations
 
 - **Web** is the primary, feature-complete client and is deployed at [kitchenkin.app](https://www.kitchenkin.app).
-- **Mobile** is an early client. It lists recipe titles with infinite scroll, signs in with Google or Reddit, and signs out. Recipe detail, creation, images, and favorites are not built yet, and an Expo template "Explore" tab is still present.
+- **Mobile** has the web app's features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI; Android is untested so far. Store builds (EAS) are configured but not yet published.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
-- Few automated tests; pull requests run lint and typecheck ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers image conversion and naming with S3 stubbed.
+- Pull requests run lint, typecheck, unit tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. Web pages have no automated UI tests.
 
 ## Running locally
 
@@ -119,9 +122,9 @@ bun run dev                  # http://localhost:3000
 
 To explore the UI without any of those services, run the [read-only demo mode](docs/demo.md) against a local database seeded with `bun run demo:seed`.
 
-Mobile: set `EXPO_PUBLIC_AUTH_ORIGIN` to the web origin, then run `cd apps/mobile && bunx expo start` ([apps/mobile/README.md](apps/mobile/README.md)).
+Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, then `bun run dev:mobile` and open it in Expo Go or the iOS simulator. Testing on a phone and signing in are in [apps/mobile/README.md](apps/mobile/README.md).
 
-Checks: `bun run lint` and `bun run typecheck`.
+Checks: `bun run lint`, `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
 
 ## Deployment
 
@@ -132,4 +135,4 @@ Checks: `bun run lint` and `bun run typecheck`.
 
 ## Related
 
-[**KKDS: KitchenKin Design System**](https://github.com/sverg84/kkds). React components, design tokens, and light and dark themes derived from this app, published as [`@sverg84/kkds-web`](https://www.npmjs.com/package/@sverg84/kkds-web) (web) and [`@sverg84/kkds-mobile`](https://www.npmjs.com/package/@sverg84/kkds-mobile) (React Native).
+[**KKDS: KitchenKin Design System**](https://github.com/sverg84/kkds). React components, design tokens, and light and dark themes derived from this app, published as [`@sverg84/kkds-web`](https://www.npmjs.com/package/@sverg84/kkds-web).

@@ -16,3 +16,13 @@ export function apiUrl(path: string): string {
   const base = resolveApiBase();
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/**
+ * An image URL the phone can load. Uploaded photos are absolute CloudFront
+ * URLs; the demo's photos are served by the web app (`/demo/…`).
+ */
+export function resolveImageUrl(src: string | null | undefined): string | null {
+  if (!src) return null;
+  if (/^https?:\/\//.test(src)) return src;
+  return `${resolveApiBase().replace(/\/api$/, "")}${src.startsWith("/") ? src : `/${src}`}`;
+}
