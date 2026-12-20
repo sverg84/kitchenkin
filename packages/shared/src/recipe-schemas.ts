@@ -141,15 +141,26 @@ export function formatIngredientLine(ingredient: {
   return `${main}${note ? `, ${note}` : ""}${ingredient.optional ? " (optional)" : ""}`;
 }
 
-/** Whole minutes, coerced from text. `T` is the input type it accepts. */
-const minutes = <T = unknown>() =>
-  z.coerce
-    .number<T>({ error: "Enter a whole number of minutes." })
-    .int("Use whole minutes.")
-    .min(0, "Can't be negative.")
-    .max(RECIPE_MAX_MINUTES, "Must be at most a week (10080 minutes).");
-
-const minutesSchema = minutes();
+/**
+ * Whole minutes: a number, or the text of one (form fields submit text).
+ * Anything else, blank text included, is rejected rather than coerced, so
+ * `null`, `""`, `false` or `[]` can't be saved as 0.
+ */
+const minutesSchema = z
+  .union(
+    [
+      z.number(),
+      z.string().trim().nonempty("Enter a whole number of minutes."),
+    ],
+    { error: "Enter a whole number of minutes." },
+  )
+  .pipe(
+    z.coerce
+      .number<string | number>({ error: "Enter a whole number of minutes." })
+      .int("Use whole minutes.")
+      .min(0, "Can't be negative.")
+      .max(RECIPE_MAX_MINUTES, "Must be at most a week (10080 minutes)."),
+  );
 
 /**
  * Client-side image payload captured by the recipe form: a base64-encoded
@@ -291,7 +302,7 @@ const formMinutesSchema = z
     }
     return value;
   })
-  .pipe(minutes<string | number>());
+  .pipe(minutesSchema);
 
 const recipeFormBaseSchema = recipeInputBaseSchema.extend({
   prepMinutes: formMinutesSchema,

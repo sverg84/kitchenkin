@@ -52,13 +52,16 @@ DROP TABLE "_IngredientToRecipe";
 DROP TABLE "Ingredient";
 
 -- AlterTable: times as whole minutes, parsed from the leading number of the
--- old "<n> min" strings (0 when there is none).
+-- old "<n> min" strings (0 when there is none). The old format had no upper
+-- bound, so values are capped at the new limit of one week (10080 minutes):
+-- the cast goes through numeric, which can't overflow, and every carried-over
+-- time is one the recipe form accepts.
 ALTER TABLE "Recipe" ADD COLUMN "prepMinutes" INTEGER,
 ADD COLUMN "cookMinutes" INTEGER;
 
 UPDATE "Recipe" SET
-    "prepMinutes" = COALESCE(substring("prepTime" FROM '^\s*(\d+)')::int, 0),
-    "cookMinutes" = COALESCE(substring("cookTime" FROM '^\s*(\d+)')::int, 0);
+    "prepMinutes" = LEAST(COALESCE(substring("prepTime" FROM '^\s*(\d+)')::numeric, 0), 10080)::int,
+    "cookMinutes" = LEAST(COALESCE(substring("cookTime" FROM '^\s*(\d+)')::numeric, 0), 10080)::int;
 
 ALTER TABLE "Recipe" ALTER COLUMN "prepMinutes" SET NOT NULL,
 ALTER COLUMN "cookMinutes" SET NOT NULL,

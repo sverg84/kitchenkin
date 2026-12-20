@@ -73,8 +73,8 @@ describe("draftRecipeFromPhoto", () => {
           { name: "olive oil", amount: "2", unit: "tbsp", note: "", optional: false },
           // Ranges are kept.
           { name: "garlic", amount: "2-3", unit: "clove", note: "minced", optional: false },
-          // Not a valid amount, so the form asks the user for one.
-          { name: "crushed tomatoes", amount: "", unit: "can", note: "", optional: false },
+          // Not a valid amount: kept as written, so the form flags it.
+          { name: "crushed tomatoes", amount: "a can", unit: "can", note: "", optional: false },
           { name: "salt", amount: "", unit: "", note: "to taste", optional: false },
           // A non-boolean `optional` falls back to false.
           { name: "feta", amount: "1/4", unit: "cup", note: "crumbled", optional: false },

@@ -187,6 +187,19 @@ describe("recipe times and yield", () => {
     expect(createRecipeInputSchema.safeParse({ ...base, prepMinutes }).success).toBe(false);
   });
 
+  // Each case is wrapped in an array, so `[]` reaches the test as a value.
+  test.each([[null], [""], ["  "], [false], [true], [[]], ["soon"]])(
+    "rejects %p instead of coercing it to a number of minutes",
+    (prepMinutes: unknown) => {
+      expect(issuesOf(createRecipeInputSchema.safeParse({ ...base, prepMinutes }))).toEqual([
+        expect.objectContaining({
+          path: ["prepMinutes"],
+          message: "Enter a whole number of minutes.",
+        }),
+      ]);
+    },
+  );
+
   test("trims the yield label, clears it when blank and caps it at 40 characters", () => {
     expect(createRecipeInputSchema.parse({ ...base, yieldLabel: " 12 pancakes " }).yieldLabel).toBe(
       "12 pancakes",

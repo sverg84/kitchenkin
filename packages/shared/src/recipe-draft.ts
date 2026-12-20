@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { RECIPE_MAX_MINUTES, ingredientAmountPattern } from "./recipe-schemas";
+import { RECIPE_MAX_MINUTES } from "./recipe-schemas";
 import { recipeTagSchema, type RecipeTagLabel } from "./tags";
 
 /** Servings the model is asked to size ingredient amounts for. */
@@ -45,10 +45,11 @@ export const recipeDraftJsonSchema: Record<string, unknown> = (() => {
 
 /**
  * A recipe draft in the recipe form's own shape. Ingredient `amount`,
- * `unit` and `note` may be empty strings ("salt", "to taste" has no amount),
- * and an amount that didn't fit the format is also "". A time is `null` when
- * the model gave no usable number. The form flags those for the user to fill
- * in rather than saving a guess. Photo drafts have no sections.
+ * `unit` and `note` may be empty strings ("salt", "to taste" has no amount).
+ * An amount that doesn't fit the format is kept as the model wrote it, and a
+ * time is `null` when the model gave no usable number: the form flags both
+ * for the user to fix rather than saving a guess, or silently dropping the
+ * amount. Photo drafts have no sections.
  */
 export const recipeDraftSchema = z.strictObject({
   title: z.string(),
@@ -104,9 +105,9 @@ function toTags(tags: unknown[]): RecipeTagLabel[] {
 /**
  * Parses the vision model's JSON into form values. Model output is untrusted:
  * only `isFood` is required, every other field falls back to empty, unknown
- * tags are dropped, an amount that doesn't fit the form's format becomes ""
- * and a negative or missing time becomes `null`, so the form asks the user
- * for them.
+ * tags are dropped, an amount that doesn't fit the form's format is kept as
+ * written and a negative or missing time becomes `null`, so the form asks the
+ * user to fix them.
  */
 export const recipeDraftResponseSchema = z
   .object({
@@ -144,7 +145,7 @@ export const recipeDraftResponseSchema = z
           .filter((ingredient) => ingredient.name)
           .map(({ name, amount, unit, note, optional }) => ({
             name,
-            amount: amount && ingredientAmountPattern.test(amount) ? amount : "",
+            amount,
             unit,
             note,
             optional,
