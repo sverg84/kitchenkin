@@ -6,7 +6,9 @@ import {
   formatIngredientLine,
   ingredientAmountPattern,
   ingredientInputSchema,
+  ingredientFormEntriesSchema,
   ingredientsInputSchema,
+  recipeFormSchema,
   updateRecipeInputSchema,
 } from "./recipe-schemas";
 
@@ -198,6 +200,105 @@ describe("recipe times and yield", () => {
   test("leaves the yield label out of an update that doesn't send it", () => {
     const update = updateRecipeInputSchema.parse({ id: "ckrecipe00000000000000001", title: "New" });
     expect("yieldLabel" in update && update.yieldLabel !== undefined).toBe(false);
+  });
+});
+
+describe("ingredientFormEntriesSchema", () => {
+  const flour = { name: "flour", amount: "2", unit: "cup" };
+  const salt = { name: "salt", amount: "", unit: "", note: "to taste" };
+
+  test("accepts ingredients with section rows between them", () => {
+    const entries = ingredientFormEntriesSchema.parse([
+      flour,
+      { kind: "section", title: " For the sauce " },
+      salt,
+    ]);
+    expect(entries[1]).toEqual({ kind: "section", title: "For the sauce" });
+    expect(entries[2]).toMatchObject({ name: "salt", amount: null, unit: null, note: "to taste" });
+  });
+
+  test("puts row errors on the field they're about", () => {
+    const result = ingredientFormEntriesSchema.safeParse([
+      { kind: "section", title: "  " },
+      { name: "", amount: "", unit: "cup" },
+    ]);
+    const paths = issuesOf(result).map((issue) => issue.path.join("."));
+    expect(paths).toContain("0.title");
+    expect(paths).toContain("1.name");
+    expect(paths).toContain("1.unit");
+  });
+
+  test("rejects a section with no ingredients under it", () => {
+    const result = ingredientFormEntriesSchema.safeParse([
+      flour,
+      { kind: "section", title: "For the sauce" },
+      { kind: "section", title: "For the topping" },
+      salt,
+    ]);
+    expect(issuesOf(result)).toEqual([
+      expect.objectContaining({
+        path: [1, "title"],
+        message: "Add an ingredient to this section, or remove it.",
+      }),
+    ]);
+  });
+
+  test("rejects two sections with the same name", () => {
+    const result = ingredientFormEntriesSchema.safeParse([
+      { kind: "section", title: "Sauce" },
+      flour,
+      { kind: "section", title: "Sauce " },
+      salt,
+    ]);
+    expect(issuesOf(result)).toEqual([expect.objectContaining({ path: [2, "title"] })]);
+  });
+
+  test("needs at least one ingredient", () => {
+    expect(ingredientFormEntriesSchema.safeParse([]).success).toBe(false);
+    expect(
+      ingredientFormEntriesSchema.safeParse([{ kind: "section", title: "Sauce" }]).success,
+    ).toBe(false);
+  });
+
+  test("rejects a stored row's section field", () => {
+    expect(
+      ingredientFormEntriesSchema.safeParse([{ ...flour, section: "Sauce" }]).success,
+    ).toBe(false);
+  });
+});
+
+describe("recipeFormSchema minutes", () => {
+  const form = {
+    type: "create",
+    title: "Pancakes",
+    description: "Fluffy.",
+    prepMinutes: "10",
+    cookMinutes: 0,
+    servings: 4,
+    tags: [],
+    instructions: ["Mix."],
+    ingredients: [{ name: "flour", amount: "2", unit: "cup" }],
+  };
+
+  test("takes the text of a number input, and 0", () => {
+    const parsed = recipeFormSchema.parse(form);
+    expect(parsed.prepMinutes).toBe(10);
+    expect(parsed.cookMinutes).toBe(0);
+  });
+
+  test.each(["", "  ", null])("asks for minutes when the field is %p", (prepMinutes) => {
+    expect(issuesOf(recipeFormSchema.safeParse({ ...form, prepMinutes }))).toEqual([
+      expect.objectContaining({ path: ["prepMinutes"], message: "Enter minutes, or 0 for none." }),
+    ]);
+  });
+
+  test("says what's wrong with text that isn't a number", () => {
+    expect(issuesOf(recipeFormSchema.safeParse({ ...form, cookMinutes: "soon" }))).toEqual([
+      expect.objectContaining({
+        path: ["cookMinutes"],
+        message: "Enter a whole number of minutes.",
+      }),
+    ]);
   });
 });
 

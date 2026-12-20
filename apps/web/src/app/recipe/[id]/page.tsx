@@ -25,12 +25,6 @@ import { RecipeDetailLayout } from "@/components/recipe/detail/recipe-detail-lay
 import { renderNextImage } from "@/components/recipe/recipe-image";
 import { RecipeDetailFallback } from "@/components/suspense-fallbacks/recipe-detail-fallback";
 
-/** "15 min" / "15 minutes" → "PT15M" for `<time dateTime>`. */
-function toIsoDuration(time: string): string | undefined {
-  const minutes = /^(\d+)/.exec(time)?.[1];
-  return minutes ? `PT${minutes}M` : undefined;
-}
-
 export default function RecipePage({
   params,
 }: {
@@ -118,11 +112,12 @@ async function RecipePageContent({
         </ul>
       ) : null}
       <RecipeMetadata
-        prepTime={recipe.prepTime}
-        cookTime={recipe.cookTime}
+        // Minutes are formatted ("1 hr 15 min") with a machine-readable
+        // dateTime; a 0-minute cook time is left out.
+        prepMinutes={recipe.prepMinutes}
+        cookMinutes={recipe.cookMinutes}
         servings={recipe.servings}
-        prepDateTime={toIsoDuration(recipe.prepTime)}
-        cookDateTime={toIsoDuration(recipe.cookTime)}
+        yieldLabel={recipe.yieldLabel}
       />
       <AllergenList
         allergens={recipe.allergens}
@@ -130,6 +125,7 @@ async function RecipePageContent({
         emptyText="No major allergens detected"
       />
       <hr className="my-2 border-border" />
+      {/* Sections get h3 headings under this h2. */}
       <IngredientList
         ingredients={recipe.ingredients}
         title="Ingredients"

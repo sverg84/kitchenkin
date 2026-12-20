@@ -16,8 +16,8 @@ interface RecipeCardProps {
     | "id"
     | "title"
     | "description"
-    | "prepTime"
-    | "cookTime"
+    | "prepMinutes"
+    | "cookMinutes"
     | "tags"
     | "allergens"
     | "image"
@@ -36,8 +36,8 @@ export function RecipeCard({ recipe, headingLevel }: Readonly<RecipeCardProps>) 
       imageUrl={recipe.image?.src}
       tags={recipe.tags}
       allergens={recipe.allergens}
-      prepTime={recipe.prepTime}
-      cookTime={recipe.cookTime}
+      prepMinutes={recipe.prepMinutes}
+      cookMinutes={recipe.cookMinutes}
       headingLevel={headingLevel}
       href={`/recipe/${recipe.id}`}
       renderLink={(props) => <Link {...props} />}

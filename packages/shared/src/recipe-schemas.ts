@@ -64,18 +64,23 @@ export const ingredientFieldsSchema = z.strictObject({
   optional: z.boolean().default(false),
 });
 
+/** A unit needs an amount ("cup" alone means nothing). */
+function requireAmountForUnit(
+  row: { amount: string | null; unit: string | null },
+  ctx: z.RefinementCtx,
+) {
+  if (row.unit !== null && row.amount === null) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["unit"],
+      message: "Add an amount, or clear the unit.",
+    });
+  }
+}
+
 /** One ingredient row. A unit needs an amount ("cup" alone means nothing). */
-export const ingredientInputSchema = ingredientFieldsSchema.superRefine(
-  (row, ctx) => {
-    if (row.unit !== null && row.amount === null) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["unit"],
-        message: "Add an amount, or clear the unit.",
-      });
-    }
-  },
-);
+export const ingredientInputSchema =
+  ingredientFieldsSchema.superRefine(requireAmountForUnit);
 
 /**
  * Index of each row whose section was already closed by an earlier one:
@@ -136,11 +141,15 @@ export function formatIngredientLine(ingredient: {
   return `${main}${note ? `, ${note}` : ""}${ingredient.optional ? " (optional)" : ""}`;
 }
 
-const minutesSchema = z.coerce
-  .number()
-  .int("Use whole minutes.")
-  .min(0, "Can't be negative.")
-  .max(RECIPE_MAX_MINUTES, "Must be at most a week (10080 minutes).");
+/** Whole minutes, coerced from text. `T` is the input type it accepts. */
+const minutes = <T = unknown>() =>
+  z.coerce
+    .number<T>({ error: "Enter a whole number of minutes." })
+    .int("Use whole minutes.")
+    .min(0, "Can't be negative.")
+    .max(RECIPE_MAX_MINUTES, "Must be at most a week (10080 minutes).");
+
+const minutesSchema = minutes();
 
 /**
  * Client-side image payload captured by the recipe form: a base64-encoded
@@ -210,8 +219,85 @@ export const updateRecipeInputSchema = recipeInputBaseSchema.partial().extend({
 
 // --- Client-form schemas (image is the raw base64 upload payload) ---
 
+/**
+ * A section heading row in the recipe form's ingredient editor ("For the
+ * sauce"). The ingredient rows after it, up to the next heading, belong to it.
+ */
+export const ingredientFormSectionSchema = z.strictObject({
+  kind: z.literal("section"),
+  title: z.string().trim().nonempty("Name this section, or remove it."),
+});
+
+/**
+ * An ingredient row in the recipe form. It has no `section`: the heading row
+ * above it says which section it is in.
+ */
+export const ingredientFormRowSchema = ingredientFieldsSchema
+  .omit({ section: true })
+  .extend({ kind: z.undefined().optional() })
+  .superRefine(requireAmountForUnit);
+
+/**
+ * The recipe form's ingredient editor rows: ingredients, and section headings
+ * between them. Convert to {@link ingredientsInputSchema} rows on submit (each
+ * ingredient takes the title of the heading above it). Errors land on the
+ * field they are about, such as `[2, "title"]` for an empty section.
+ */
+export const ingredientFormEntriesSchema = z
+  .array(
+    z.discriminatedUnion("kind", [
+      ingredientFormSectionSchema,
+      ingredientFormRowSchema,
+    ]),
+  )
+  .superRefine((entries, ctx) => {
+    if (!entries.some((entry) => entry.kind !== "section")) {
+      ctx.addIssue({ code: "custom", message: "Add at least one ingredient." });
+    }
+    const titles = new Set<string>();
+    entries.forEach((entry, index) => {
+      if (entry.kind !== "section") return;
+      const next = entries[index + 1];
+      if (!next || next.kind === "section") {
+        ctx.addIssue({
+          code: "custom",
+          path: [index, "title"],
+          message: "Add an ingredient to this section, or remove it.",
+        });
+      } else if (titles.has(entry.title)) {
+        // Stored rows carry the title, so two sections with one name would
+        // merge into one section that isn't together.
+        ctx.addIssue({
+          code: "custom",
+          path: [index, "title"],
+          message: "Another section has this name. Rename one of them.",
+        });
+      }
+      titles.add(entry.title);
+    });
+  });
+
+/**
+ * Prep or cook minutes as a form field holds them: a number, the text of a
+ * number input, or `null` (a photo draft with no estimate). Blank is an
+ * error, not 0, so a skipped field isn't saved as "no time".
+ */
+const formMinutesSchema = z
+  .union([z.number(), z.string(), z.null()])
+  .transform((value, ctx) => {
+    if (value === null || (typeof value === "string" && !value.trim())) {
+      ctx.addIssue({ code: "custom", message: "Enter minutes, or 0 for none." });
+      return z.NEVER;
+    }
+    return value;
+  })
+  .pipe(minutes<string | number>());
+
 const recipeFormBaseSchema = recipeInputBaseSchema.extend({
+  prepMinutes: formMinutesSchema,
+  cookMinutes: formMinutesSchema,
   image: clientImageInputSchema.optional(),
+  ingredients: ingredientFormEntriesSchema,
 });
 
 const createRecipeFormSchema = recipeFormBaseSchema.extend({
@@ -235,6 +321,10 @@ export const recipeFormSchema = z.discriminatedUnion("type", [
 ]);
 
 export type IngredientInput = z.infer<typeof ingredientInputSchema>;
+/** One row of the recipe form's ingredient editor, as the form holds it. */
+export type IngredientFormEntry = z.input<
+  typeof ingredientFormEntriesSchema
+>[number];
 export type ClientImageInput = z.infer<typeof clientImageInputSchema>;
 export type ImageInput = z.infer<typeof imageInputSchema>;
 export type CreateRecipeInput = z.infer<typeof createRecipeInputSchema>;

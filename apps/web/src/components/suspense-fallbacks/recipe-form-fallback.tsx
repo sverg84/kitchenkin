@@ -78,7 +78,7 @@ export function RecipeFormFallback({
             <FieldSkeleton label="Recipe title" control="h-9" />
             <FieldSkeleton label="Description" control="h-16" />
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
               <FieldSkeleton
                 label="Prep time"
                 control="h-9"
@@ -87,7 +87,7 @@ export function RecipeFormFallback({
               <FieldSkeleton
                 label="Cook time"
                 control="h-9"
-                description="In minutes."
+                description="In minutes. Enter 0 if there's no cooking."
               />
               {/* ServingsStepper: label (leading-none) and stepper */}
               <div className="flex flex-col gap-2">
@@ -96,6 +96,11 @@ export function RecipeFormFallback({
                 </span>
                 <Skeleton className="h-[38px] w-[130px]" />
               </div>
+              <FieldSkeleton
+                label="Makes"
+                control="h-9"
+                description="Optional, for recipes counted in pieces or loaves."
+              />
             </div>
 
             {/* TagPicker */}
@@ -126,8 +131,8 @@ export function RecipeFormFallback({
               </div>
             </div>
 
-            {/* IngredientEditor */}
-            <div className="flex flex-col gap-3">
+            {/* IngredientEditor: sections, notes, optional and reordering on */}
+            <div className="@container/ingredients flex flex-col gap-3">
               <div className="text-sm">
                 <span className="block font-medium">
                   <GhostText>Ingredients</GhostText>
@@ -135,11 +140,13 @@ export function RecipeFormFallback({
                 <p className="leading-normal">
                   <GhostText>
                     Amounts can be whole numbers, fractions (1/2), mixed
-                    numbers (2 1/2) or decimals.
+                    numbers (2 1/2), decimals or ranges (2-3). Leave the amount
+                    empty for things like salt to taste.
                   </GhostText>
                 </p>
               </div>
-              <div className="grid grid-cols-[4.5rem_5.5rem_minmax(0,1fr)] gap-2 pr-11 text-xs font-medium">
+              {/* Column headings: hidden below 28rem, like the editor's. */}
+              <div className="hidden grid-cols-[4.5rem_5.5rem_minmax(0,1fr)] gap-2 pr-[6.75rem] text-xs font-medium @md/ingredients:grid">
                 <span>
                   <GhostText>Amount</GhostText>
                 </span>
@@ -151,14 +158,32 @@ export function RecipeFormFallback({
                 </span>
               </div>
               <div className="flex items-start gap-2">
-                <div className="grid min-w-0 flex-1 grid-cols-[4.5rem_5.5rem_minmax(0,1fr)] gap-2">
-                  <Skeleton className="h-9" />
-                  <Skeleton className="h-9" />
-                  <Skeleton className="h-9" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2 border-b border-border/60 pb-2">
+                  <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 @md/ingredients:grid-cols-[4.5rem_5.5rem_minmax(0,1fr)]">
+                    <Skeleton className="h-9" />
+                    <Skeleton className="h-9" />
+                    <Skeleton className="col-span-2 h-9 @md/ingredients:col-span-1" />
+                  </div>
+                  {/* Note and the Optional checkbox */}
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-9 min-w-0 flex-1" />
+                    <span className="flex shrink-0 items-center gap-2 text-sm">
+                      <Skeleton className="size-4 rounded-[4px]" />
+                      <GhostText>Optional</GhostText>
+                    </span>
+                  </div>
+                </div>
+                {/* Move up, Move down, Remove */}
+                <div className="flex shrink-0">
+                  <Skeleton className="h-9 w-7" />
+                  <Skeleton className="ml-0.5 h-9 w-7" />
                 </div>
                 <Skeleton className="size-9 shrink-0" />
               </div>
-              <GhostButton icon>Add ingredient</GhostButton>
+              <div className="flex flex-wrap gap-2">
+                <GhostButton icon>Add ingredient</GhostButton>
+                <GhostButton icon>Add section</GhostButton>
+              </div>
             </div>
 
             {/* StepEditor */}
@@ -171,6 +196,10 @@ export function RecipeFormFallback({
                   <div className="flex min-w-0 flex-1 items-start gap-3">
                     <Skeleton className="mt-1.5 size-7 shrink-0 rounded-full" />
                     <Skeleton className="h-16 min-w-0 flex-1" />
+                  </div>
+                  <div className="flex shrink-0">
+                    <Skeleton className="h-9 w-7" />
+                    <Skeleton className="ml-0.5 h-9 w-7" />
                   </div>
                   <Skeleton className="size-9 shrink-0" />
                 </div>
