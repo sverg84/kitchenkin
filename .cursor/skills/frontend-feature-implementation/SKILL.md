@@ -1,6 +1,6 @@
 ---
 name: frontend-feature-implementation
-description: Implements frontend features in KK’s Next.js app using Tailwind CSS and the KKDS design system (`@sverg84/kkds-react`). Use when adding UI, wiring TanStack Query or RSC/domain data, defining component/state/data flow, or ensuring accessibility without new UI frameworks.
+description: Implements frontend features in KK’s Next.js app using Tailwind CSS and the KKDS design system (`@sverg84/kkds-web`). Use when adding UI, wiring TanStack Query or RSC/domain data, defining component/state/data flow, or ensuring accessibility without new UI frameworks.
 ---
 
 # Frontend Feature Implementation (Next.js + Tailwind + KKDS)
@@ -11,7 +11,7 @@ Implement frontend features in the Next.js app using Tailwind CSS and KKDS compo
 
 - **App Router pages**: `apps/web/src/app/**/page.tsx` — prefer RSC + `@kk/domain` for server reads.
 - **Feature components**: `apps/web/src/components/**`
-- **UI primitives and recipe composites**: `@sverg84/kkds-react` (Base UI underneath; polymorphism via `render`, not `asChild`). In Server Components import from `@sverg84/kkds-react/server` (no `"use client"`; helpers such as `isDietaryTag` and `renderLink` / `renderImage` work there). Links that look like buttons use `<ButtonLink render={<Link href="…" />}>`, never `Button render={<Link />}`.
+- **UI primitives and recipe composites**: `@sverg84/kkds-web` (Base UI underneath; polymorphism via `render`, not `asChild`). In Server Components import from `@sverg84/kkds-web/server` (no `"use client"`; helpers such as `isDietaryTag` and `renderLink` / `renderImage` work there). Links that look like buttons use `<ButtonLink render={<Link href="…" />}>`, never `Button render={<Link />}`.
 - **TanStack Query**: `apps/web/src/lib/query/hooks/**`, `apps/web/src/app/providers.tsx`
 - **Shared client layer**: `@kk/shared` — `api-client`, `queryKeys`, `RecipeDTO` types
 - **Server Actions (web writes)**: `apps/web/src/lib/prisma/server-actions.ts`

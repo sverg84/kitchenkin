@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Skeleton, cn } from "@sverg84/kkds-react/server";
+import { Skeleton, cn } from "@sverg84/kkds-web/server";
 
 /** Pulse classes shared by skeleton shapes that aren't KKDS Skeletons. */
 export const PULSE = "animate-pulse bg-muted motion-reduce:animate-none";

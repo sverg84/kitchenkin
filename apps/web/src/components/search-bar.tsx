@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
-import { RecipeSearchBar } from "@sverg84/kkds-react";
+import { RecipeSearchBar } from "@sverg84/kkds-web";
 
-import { useRecipes } from "@/lib/query/hooks/use-recipes";
+import { useRecipes } from "@kk/client";
 
 interface SearchBarProps {
   className?: string;

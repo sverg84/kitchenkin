@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   RecipeCard as KkdsRecipeCard,
   type RecipeCardHeadingLevel,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 import type { RecipeDTO } from "@kk/shared";
 
 import { FavoriteButton } from "../favorite-button";

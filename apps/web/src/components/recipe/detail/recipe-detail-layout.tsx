@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { ButtonLink } from "@sverg84/kkds-react/server";
+import { ButtonLink } from "@sverg84/kkds-web/server";
 
 interface RecipeDetailLayoutProps {
   /** The recipe photo (or its placeholder). */

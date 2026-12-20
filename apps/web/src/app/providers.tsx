@@ -1,12 +1,16 @@
 "use client";
 
-import { ThemeProvider, ToastProvider } from "@sverg84/kkds-react";
+import { ThemeProvider, ToastProvider } from "@sverg84/kkds-web";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { queryKeys } from "@kk/shared";
+import { KkClientProvider } from "@kk/client";
+import { queryKeys, webApiClient } from "@kk/shared";
 import { type ReactNode, useEffect } from "react";
 
 import { DemoModeProvider } from "@/components/demo/demo-mode";
-import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
+import {
+  publishFavoriteChange,
+  subscribeFavoriteChange,
+} from "@/lib/query/favorite-sync";
 import { getQueryClient } from "@/lib/query/get-query-client";
 
 function FavoriteSyncListener() {
@@ -36,10 +40,16 @@ export function Providers({
     <ThemeProvider>
       <DemoModeProvider demoMode={demoMode}>
         <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <FavoriteSyncListener />
-            {children}
-          </ToastProvider>
+          {/* Saved favorites are broadcast to other tabs (favorite-sync). */}
+          <KkClientProvider
+            apiClient={webApiClient}
+            onFavoriteChange={publishFavoriteChange}
+          >
+            <ToastProvider>
+              <FavoriteSyncListener />
+              {children}
+            </ToastProvider>
+          </KkClientProvider>
         </QueryClientProvider>
       </DemoModeProvider>
     </ThemeProvider>

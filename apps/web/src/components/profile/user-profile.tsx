@@ -11,7 +11,7 @@ import {
   TabsList,
   TabsTrigger,
   getInitials,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 import { queryKeys, type RecipeConnection, webApiClient } from "@kk/shared";
 
 import type { UserProfileTabType } from "@/lib/auth/types";

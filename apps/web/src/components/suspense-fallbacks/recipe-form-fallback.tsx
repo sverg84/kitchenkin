@@ -1,5 +1,5 @@
 import { RECIPE_TAG_LABELS, formatRecipeTagLabel } from "@kk/shared";
-import { Card, CardContent, Skeleton, cn } from "@sverg84/kkds-react/server";
+import { Card, CardContent, Skeleton, cn } from "@sverg84/kkds-web/server";
 
 import { GhostText, PULSE } from "./skeleton-line";
 

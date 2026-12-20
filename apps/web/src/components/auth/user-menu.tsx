@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
   Skeleton,
   getInitials,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 import { signOutAndClearQueries } from "@kk/shared";
 import { useQueryClient } from "@tanstack/react-query";
 

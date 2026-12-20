@@ -1,6 +1,6 @@
 import type React from "react";
 // KKDS first: globals.css maps the app's Tailwind theme onto its tokens.
-import "@sverg84/kkds-react/styles.css";
+import "@sverg84/kkds-web/styles.css";
 import "./globals.css";
 import type { Metadata } from "next";
 import { Quicksand } from "next/font/google";
@@ -9,7 +9,7 @@ import { UserMenu } from "@/components/auth/user-menu";
 import Link from "next/link";
 import NextTopLoader from "nextjs-toploader";
 import { isDemoMode } from "@kk/shared";
-import { ThemeScript, ThemeToggle } from "@sverg84/kkds-react/server";
+import { ThemeScript, ThemeToggle } from "@sverg84/kkds-web/server";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import Brand from "./brand";
 

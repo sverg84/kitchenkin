@@ -13,7 +13,7 @@ import {
   LoadMore,
   RecipeCardSkeleton,
   type RecipeCardHeadingLevel,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 import type { RecipeConnection } from "@kk/shared";
 
 import { RecipeCard } from "./recipe-card";

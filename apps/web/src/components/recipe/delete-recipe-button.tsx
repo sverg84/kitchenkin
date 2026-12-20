@@ -16,7 +16,7 @@ import {
   AlertDialogTrigger,
   Button,
   useToast,
-} from "@sverg84/kkds-react";
+} from "@sverg84/kkds-web";
 import { queryKeys } from "@kk/shared";
 
 import { deleteRecipe } from "@/lib/prisma/server-actions";
