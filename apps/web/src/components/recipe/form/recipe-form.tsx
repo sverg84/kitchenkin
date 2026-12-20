@@ -26,24 +26,30 @@ import {
   ImageDropzone,
   IngredientEditor,
   Input,
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
   ServingsStepper,
   StepEditor,
   TagPicker,
   Textarea,
-  ingredientQuantity,
+  fromIngredientEditorEntries,
+  toIngredientEditorEntries,
   toStepEditorItems,
   useToast,
-  type IngredientEditorItem,
 } from "@sverg84/kkds-react";
 import {
   INGREDIENT_UNIT_OPTIONS,
   RECIPE_TAG_LABELS,
+  RECIPE_YIELD_LABEL_MAX_LENGTH,
   apiErrorSchema,
   formatRecipeTagLabel,
   isRecipeImage,
   queryKeys,
   recipeDraftSchema,
   recipeFormSchema,
+  type IngredientFormEntry,
   type RecipeDTO,
   type RecipeDraft,
   type RecipeFormData,
@@ -68,9 +74,46 @@ const DEFAULT_SERVINGS = 4;
 const FIELD_MESSAGES: Record<string, string> = {
   title: "Enter a title.",
   description: "Enter a short description.",
-  prepTime: "Enter minutes, for example “15 min”.",
-  cookTime: "Enter minutes, for example “30 min”.",
 };
+
+const MINUTE_FIELDS = [
+  { name: "prepMinutes", label: "Prep time", description: "In minutes." },
+  {
+    name: "cookMinutes",
+    label: "Cook time",
+    description: "In minutes. Enter 0 if there's no cooking.",
+  },
+] as const;
+
+/** A new, empty ingredient row. */
+const emptyIngredient = (): RecipeDraft["ingredients"][number] => ({
+  name: "",
+  amount: "",
+  unit: "",
+  note: "",
+  optional: false,
+});
+
+/**
+ * A recipe's stored ingredients as editor rows: a section row before each
+ * run of rows that share a section, and blank strings for missing parts.
+ */
+function toFormIngredients(
+  ingredients: RecipeDTO["ingredients"],
+): IngredientFormEntry[] {
+  const rows = ingredients.map(
+    ({ section, name, amount, unit, note, optional }) => ({
+      section,
+      name,
+      amount: amount ?? "",
+      unit: unit ?? "",
+      note: note ?? "",
+      optional,
+    }),
+  );
+  // Rows have no `id` or `section` left, so they match the form schema.
+  return toIngredientEditorEntries(rows) as IngredientFormEntry[];
+}
 
 function fieldMessage(name: string, error: RhfFieldError | undefined) {
   if (!error) return undefined;
@@ -104,8 +147,8 @@ const DRAFT_FIELDS = [
   "title",
   "description",
   "servings",
-  "prepTime",
-  "cookTime",
+  "prepMinutes",
+  "cookMinutes",
   "tags",
   "ingredients",
   "instructions",
@@ -197,20 +240,18 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
       tags: initialRecipe?.tags ?? [],
       title: initialRecipe?.title ?? "",
       description: initialRecipe?.description ?? "",
-      prepTime: initialRecipe?.prepTime ?? "",
-      cookTime: initialRecipe?.cookTime ?? "",
+      prepMinutes: initialRecipe?.prepMinutes ?? "",
+      cookMinutes: initialRecipe?.cookMinutes ?? "",
       servings: initialRecipe?.servings ?? DEFAULT_SERVINGS,
+      yieldLabel: initialRecipe?.yieldLabel ?? "",
       instructions: initialRecipe?.instructions.length
         ? initialRecipe.instructions
         : [""],
-      // Rows need no id, so the form holds exactly what the schema accepts.
+      // Editor rows, section headings included. Rows need no id, so the
+      // form holds exactly what the schema accepts.
       ingredients: initialRecipe?.ingredients.length
-        ? initialRecipe.ingredients.map(({ name, amount, unit }) => ({
-            name,
-            amount,
-            unit,
-          }))
-        : [{ name: "", amount: "", unit: "" }],
+        ? toFormIngredients(initialRecipe.ingredients)
+        : [emptyIngredient()],
     },
   });
   const { control, handleSubmit, getValues, setValue, trigger, formState } =
@@ -335,13 +376,13 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
         ...draft,
         ingredients: draft.ingredients.length
           ? draft.ingredients
-          : [{ name: "", amount: "", unit: "" }],
+          : [emptyIngredient()],
         instructions: draft.instructions.length ? draft.instructions : [""],
       };
       for (const name of DRAFT_FIELDS) {
         setValue(name, values[name], { shouldDirty: true });
       }
-      // Show blank amounts and times as errors now, not only on submit.
+      // Show missing times and other gaps as errors now, not only on submit.
       void trigger([...DRAFT_FIELDS]);
     } catch (error) {
       if (version !== imageVersion.current) return;
@@ -380,6 +421,12 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
     setServerError(null);
     const { image, ...rest } = getSubmitValues();
     const values: Record<string, unknown> = { ...rest };
+    // Stored rows carry their section; the editor's heading rows don't.
+    if (Array.isArray(values.ingredients)) {
+      values.ingredients = fromIngredientEditorEntries(
+        values.ingredients as IngredientFormEntry[],
+      );
+    }
 
     if (type === "update") {
       values.id = initialRecipe!.id;
@@ -418,18 +465,24 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
   });
 
   /** Row messages for IngredientEditor, shown under the row and linked to the field. */
-  const ingredientRowErrors = (item: IngredientEditorItem, index: number) => {
+  const ingredientRowErrors = (_: IngredientFormEntry, index: number) => {
     const errors = formState.errors.ingredients;
-    const row = Array.isArray(errors) ? errors[index] : undefined;
+    // Errors of either kind of row: section rows only have `title`.
+    const row = (Array.isArray(errors) ? errors[index] : undefined) as
+      | Partial<
+          Record<
+            "title" | "name" | "amount" | "unit" | "note",
+            { message?: string }
+          >
+        >
+      | undefined;
     if (!row) return undefined;
     return {
-      amount: row.amount
-        ? ingredientQuantity(item)
-          ? row.amount.message
-          : "Enter an amount."
-        : undefined,
-      unit: row.unit ? "Enter a unit." : undefined,
+      title: row.title?.message,
+      amount: row.amount?.message,
+      unit: row.unit?.message,
       name: row.name ? "Enter the ingredient." : undefined,
+      note: row.note?.message,
     };
   };
 
@@ -543,24 +596,28 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
             )}
           />
 
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {(["prepTime", "cookTime"] as const).map((name) => (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {MINUTE_FIELDS.map(({ name, label, description }) => (
               <Controller
                 key={name}
                 control={control}
                 name={name}
                 render={({ field, fieldState }) => (
                   <Field invalid={fieldState.invalid}>
-                    <FieldLabel>
-                      {name === "prepTime" ? "Prep time" : "Cook time"}
-                    </FieldLabel>
-                    <FieldControl
-                      render={<Input />}
-                      {...field}
-                      disabled={busy}
-                      placeholder={name === "prepTime" ? "15 min" : "30 min"}
-                    />
-                    <FieldDescription>In minutes.</FieldDescription>
+                    <FieldLabel>{label}</FieldLabel>
+                    <InputGroup>
+                      {/* Text, not type="number": a scroll wheel can't change it. */}
+                      <FieldControl
+                        render={<InputGroupInput inputMode="numeric" />}
+                        {...field}
+                        value={field.value ?? ""}
+                        disabled={busy}
+                      />
+                      <InputGroupAddon align="inline-end">
+                        <InputGroupText aria-hidden="true">min</InputGroupText>
+                      </InputGroupAddon>
+                    </InputGroup>
+                    <FieldDescription>{description}</FieldDescription>
                     <FieldError>{fieldMessage(name, fieldState.error)}</FieldError>
                   </Field>
                 )}
@@ -578,6 +635,28 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                   name={field.name}
                   disabled={busy}
                 />
+              )}
+            />
+            <Controller
+              control={control}
+              name="yieldLabel"
+              render={({ field, fieldState }) => (
+                <Field invalid={fieldState.invalid}>
+                  <FieldLabel>Makes</FieldLabel>
+                  <FieldControl
+                    render={<Input maxLength={RECIPE_YIELD_LABEL_MAX_LENGTH} />}
+                    {...field}
+                    value={field.value ?? ""}
+                    placeholder="24 cookies"
+                    disabled={busy}
+                  />
+                  <FieldDescription>
+                    Optional, for recipes counted in pieces or loaves.
+                  </FieldDescription>
+                  <FieldError>
+                    {fieldMessage("yieldLabel", fieldState.error)}
+                  </FieldError>
+                </Field>
               )}
             />
           </div>
@@ -613,7 +692,11 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                 quantityField="amount"
                 onIngredientsChange={field.onChange}
                 unitOptions={INGREDIENT_UNIT_OPTIONS}
-                description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2) or decimals."
+                description="Amounts can be whole numbers, fractions (1/2), mixed numbers (2 1/2), decimals or ranges (2-3). Leave the amount empty for things like salt to taste."
+                sections={true}
+                withNote={true}
+                withOptional={true}
+                reorderable={true}
                 getRowErrors={ingredientRowErrors}
               />
             )}
@@ -629,6 +712,7 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                   field.onChange(items.map((item) => item.instruction))
                 }
                 getRowErrors={stepRowErrors}
+                reorderable={true}
               />
             )}
           />

@@ -8,9 +8,21 @@ const imageFindUnique = mock(
 );
 const imageCount = mock(async () => 0);
 
+const calls: string[] = [];
 const tx = {
   image: { deleteMany: mock(async () => ({ count: 1 })) },
-  recipe: { update: mock(async () => ({ id: RECIPE_ID })) },
+  recipeIngredient: {
+    deleteMany: mock(async (_args: unknown) => {
+      calls.push("recipeIngredient.deleteMany");
+      return { count: 2 };
+    }),
+  },
+  recipe: {
+    update: mock(async (_args: unknown) => {
+      calls.push("recipe.update");
+      return { id: RECIPE_ID };
+    }),
+  },
 };
 
 mock.module("server-only", () => ({}));
@@ -89,5 +101,44 @@ describe("updateRecipeForUser S3 cleanup", () => {
     } finally {
       console.warn = original;
     }
+  });
+});
+
+describe("updateRecipeForUser ingredients", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    tx.recipeIngredient.deleteMany.mockClear();
+    tx.recipe.update.mockClear();
+  });
+
+  test("deletes the old rows, then creates the new ones numbered in order", async () => {
+    const ingredients = [
+      { section: null, name: "steak", amount: "1", unit: "lb", note: null, optional: false },
+      { section: "Sauce", name: "parsley", amount: null, unit: null, note: "chopped", optional: true },
+    ];
+    await updateRecipeForUser("user-1", { id: RECIPE_ID, ingredients });
+
+    expect(calls).toEqual(["recipeIngredient.deleteMany", "recipe.update"]);
+    expect(tx.recipeIngredient.deleteMany).toHaveBeenCalledWith({
+      where: { recipeId: RECIPE_ID },
+    });
+    const [{ data }] = tx.recipe.update.mock.calls[0] as [
+      { data: { ingredients: unknown } },
+    ];
+    expect(data.ingredients).toEqual({
+      create: [
+        { ...ingredients[0], position: 0 },
+        { ...ingredients[1], position: 1 },
+      ],
+    });
+  });
+
+  test("leaves the rows alone when ingredients aren't sent", async () => {
+    await updateRecipeForUser("user-1", { id: RECIPE_ID, title: "New title" });
+    expect(tx.recipeIngredient.deleteMany).not.toHaveBeenCalled();
+    const [{ data }] = tx.recipe.update.mock.calls[0] as [
+      { data: { ingredients: unknown } },
+    ];
+    expect(data.ingredients).toBeUndefined();
   });
 });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ingredientAmountPattern } from "./recipe-schemas";
+import { RECIPE_MAX_MINUTES } from "./recipe-schemas";
 import { recipeTagSchema, type RecipeTagLabel } from "./tags";
 
 /** Servings the model is asked to size ingredient amounts for. */
@@ -27,6 +27,8 @@ export const recipeDraftModelSchema = z.strictObject({
       name: z.string(),
       amount: z.string(),
       unit: z.string(),
+      note: z.string(),
+      optional: z.boolean(),
     }),
   ),
   instructions: z.array(z.string()),
@@ -42,21 +44,26 @@ export const recipeDraftJsonSchema: Record<string, unknown> = (() => {
 })();
 
 /**
- * A recipe draft in the recipe form's own shape. Ingredient amounts and
- * times may be empty strings: the form flags those fields for the user to
- * fill in rather than saving a guess that doesn't fit the format.
+ * A recipe draft in the recipe form's own shape. Ingredient `amount`,
+ * `unit` and `note` may be empty strings ("salt", "to taste" has no amount).
+ * An amount that doesn't fit the format is kept as the model wrote it, and a
+ * time is `null` when the model gave no usable number: the form flags both
+ * for the user to fix rather than saving a guess, or silently dropping the
+ * amount. Photo drafts have no sections.
  */
 export const recipeDraftSchema = z.strictObject({
   title: z.string(),
   description: z.string(),
   servings: z.number().int().min(1).max(MAX_SERVINGS),
-  prepTime: z.string(),
-  cookTime: z.string(),
+  prepMinutes: z.number().int().min(0).max(RECIPE_MAX_MINUTES).nullable(),
+  cookMinutes: z.number().int().min(0).max(RECIPE_MAX_MINUTES).nullable(),
   ingredients: z.array(
     z.strictObject({
       name: z.string(),
       amount: z.string(),
       unit: z.string(),
+      note: z.string(),
+      optional: z.boolean(),
     }),
   ),
   instructions: z.array(z.string()),
@@ -74,10 +81,11 @@ const text = z
   .catch("")
   .transform((value) => value.trim());
 
-/** Whole minutes as the form's "<n> min", or "" when the model gave no usable number. */
-function toMinutes(value: number | null): string {
-  if (value === null || !Number.isFinite(value) || value < 0) return "";
-  return `${Math.round(value)} min`;
+/** Whole minutes, or `null` when the model gave no usable number. */
+function toMinutes(value: number | null): number | null {
+  if (value === null || !Number.isFinite(value) || value < 0) return null;
+  const minutes = Math.round(value);
+  return minutes <= RECIPE_MAX_MINUTES ? minutes : null;
 }
 
 function toServings(value: number | null): number {
@@ -97,8 +105,9 @@ function toTags(tags: unknown[]): RecipeTagLabel[] {
 /**
  * Parses the vision model's JSON into form values. Model output is untrusted:
  * only `isFood` is required, every other field falls back to empty, unknown
- * tags are dropped, and an amount that doesn't fit the form's format becomes
- * "" so the form asks the user for it.
+ * tags are dropped, an amount that doesn't fit the form's format is kept as
+ * written and a negative or missing time becomes `null`, so the form asks the
+ * user to fix them.
  */
 export const recipeDraftResponseSchema = z
   .object({
@@ -114,6 +123,8 @@ export const recipeDraftResponseSchema = z
           name: text,
           amount: text,
           unit: text,
+          note: text,
+          optional: z.boolean().catch(false),
         }),
       )
       .catch([]),
@@ -128,14 +139,16 @@ export const recipeDraftResponseSchema = z
         title: raw.title,
         description: raw.description,
         servings: toServings(raw.servings),
-        prepTime: toMinutes(raw.prepMinutes),
-        cookTime: toMinutes(raw.cookMinutes),
+        prepMinutes: toMinutes(raw.prepMinutes),
+        cookMinutes: toMinutes(raw.cookMinutes),
         ingredients: raw.ingredients
           .filter((ingredient) => ingredient.name)
-          .map(({ name, amount, unit }) => ({
+          .map(({ name, amount, unit, note, optional }) => ({
             name,
-            amount: amount && ingredientAmountPattern.test(amount) ? amount : "",
+            amount,
             unit,
+            note,
+            optional,
           })),
         instructions: raw.instructions.filter(Boolean),
         tags: toTags(raw.tags),

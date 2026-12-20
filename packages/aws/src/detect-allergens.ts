@@ -5,6 +5,7 @@ import {
   ALLERGEN_LABELS,
   bedrockAllergensResponseSchema,
   type AllergenLabel,
+  formatIngredientLine,
   type UpdateRecipeInput,
 } from "@kk/shared";
 
@@ -36,9 +37,7 @@ export async function detectAllergens(
   const title = input.title ?? "";
   const ingredients = input.ingredients ?? [];
 
-  const ingredientLines = ingredients.map((ingredient) =>
-    `${ingredient.amount} ${ingredient.unit} ${ingredient.name}`.trim(),
-  );
+  const ingredientLines = ingredients.map(formatIngredientLine);
 
   const prompt = `You are an expert in food allergens. For the recipe below, list which of these categories apply: ${allergenList}.
 

@@ -5,6 +5,7 @@ import {
   RECIPE_TAG_LABELS,
   bedrockTagsResponseSchema,
   type RecipeTagLabel,
+  formatIngredientLine,
   type UpdateRecipeInput,
 } from "@kk/shared";
 
@@ -38,9 +39,7 @@ export async function detectTags(
   const description = input.description ?? "";
   const ingredients = input.ingredients ?? [];
 
-  const ingredientLines = ingredients.map((ingredient) =>
-    `${ingredient.amount} ${ingredient.unit} ${ingredient.name}`.trim(),
-  );
+  const ingredientLines = ingredients.map(formatIngredientLine);
 
   const prompt = `You are an expert recipe taxonomist. For the recipe below, choose which of these tags apply: ${tagList}.
 

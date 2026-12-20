@@ -57,7 +57,7 @@ The demo project also has no AWS credentials, OAuth secrets, or Redis URL. Each 
 - refuses to run if the database contains any user other than the demo author;
 - validates the fixture with the app's own Zod schemas;
 - does a dry run unless `--apply` is passed;
-- is idempotent: it creates or updates the demo author's recipes by title and never deletes anything.
+- is idempotent: it creates or updates the demo author's recipes by title. An update replaces that recipe's ingredient rows and photo; it never deletes recipes or users.
 
 ```bash
 DEMO_DATABASE_URL="postgresql://…" bun run demo:seed            # dry run
@@ -80,6 +80,17 @@ DEMO_DATABASE_URL="<demo database url>" bun run demo:seed -- --apply
 ```
 
 (The Vercel build also runs `prisma migrate deploy` against the demo database on each deploy, so the schema stays in sync with production.)
+
+### Reseeding after a schema change
+
+A migration that changes recipe data keeps the demo working on its own, but it can't add what the old data never had. For example, `flexible_recipe_ingredients` carries ingredients and times over, but it numbers ingredients alphabetically and leaves notes in the names, with no sections, optional rows or yields. After a deploy that includes such a migration, rerun the seed so the demo matches [`recipes.json`](../scripts/demo/recipes.json) again:
+
+```bash
+DEMO_DATABASE_URL="<demo database url>" bun run demo:seed            # dry run: every recipe should say "update"
+DEMO_DATABASE_URL="<demo database url>" bun run demo:seed -- --apply # write
+```
+
+This writes to the live demo, so run it on purpose. Since it matches recipes by title, renaming a recipe in the fixture creates a new one and leaves the old one in place; delete that one by hand.
 
 ### 2. Vercel project
 

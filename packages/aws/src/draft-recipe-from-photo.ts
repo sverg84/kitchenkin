@@ -48,10 +48,12 @@ Rules:
 - "title": the dish's usual name in title case, for example "Shakshuka" or "Spaghetti Carbonara". No adjectives like "delicious".
 - "description": one or two plain sentences on what the dish is.
 - "servings": ${RECIPE_DRAFT_SERVINGS}. Size every ingredient amount for ${RECIPE_DRAFT_SERVINGS} servings.
-- "prepMinutes" and "cookMinutes": whole minutes.
-- "ingredients": every ingredient a cook would need, including ones not visible (oil, salt, stock). "name" is the ingredient alone ("garlic", "olive oil"), with no amount or unit.
-- "amount": a whole number ("2"), a fraction ("1/2"), a mixed number ("1 1/2") or a decimal with up to 2 places ("0.25"). Never words, ranges or unicode fractions.
-- "unit": prefer one of ${INGREDIENT_UNIT_OPTIONS.join(", ")}. For things counted whole, use a count unit such as "whole", "clove", "slice", "can" or "pinch".
+- "prepMinutes" and "cookMinutes": whole minutes. "cookMinutes" is 0 for a dish that isn't cooked.
+- "ingredients": every ingredient a cook would need, including ones not visible (oil, salt, stock), in the order a cook would use them. "name" is the ingredient alone ("garlic", "olive oil"), with no amount, unit or preparation.
+- "amount": a whole number ("2"), a fraction ("1/2"), a mixed number ("1 1/2"), a decimal with up to 2 places ("0.25"), or a range of two of those ("2-3"). Never words or unicode fractions. Use "" when there is no amount, as for salt "to taste".
+- "unit": prefer one of ${INGREDIENT_UNIT_OPTIONS.join(", ")}, or a unit such as "clove", "slice", "can" or "pinch". Things counted whole have an amount and no unit: amount "3", unit "", name "large eggs". Use "" when there is no amount.
+- "note": preparation or a hint, without the name ("finely chopped", "at room temperature", "to taste"). Use "" when there is none.
+- "optional": true only for garnishes or extras the dish works without; otherwise false.
 - "instructions": short steps in order, one action per step, without step numbers.
 - "tags": only those that clearly fit, from ${RECIPE_TAG_LABELS.join(", ")}.`;
 

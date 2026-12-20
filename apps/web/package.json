@@ -19,7 +19,7 @@
     "@kk/domain": "workspace:*",
     "@kk/redis": "workspace:*",
     "@kk/shared": "workspace:*",
-    "@sverg84/kkds-react": "^0.7.0",
+    "@sverg84/kkds-react": "^0.8.0",
     "@tanstack/react-query": "^5.90.2",
     "bcryptjs": "^3.0.2",
     "better-auth": "^1.6.11",

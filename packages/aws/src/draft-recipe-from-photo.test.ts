@@ -43,9 +43,12 @@ const modelDraft = {
   prepMinutes: 10,
   cookMinutes: 25,
   ingredients: [
-    { name: "eggs", amount: "6", unit: "whole" },
-    { name: "olive oil", amount: "2", unit: "tbsp" },
-    { name: "crushed tomatoes", amount: "a can", unit: "can" },
+    { name: "large eggs", amount: "6", unit: "", note: "", optional: false },
+    { name: "olive oil", amount: "2", unit: "tbsp", note: "", optional: false },
+    { name: "garlic", amount: "2-3", unit: "clove", note: "minced", optional: false },
+    { name: "crushed tomatoes", amount: "a can", unit: "can", note: "", optional: false },
+    { name: "salt", amount: "", unit: "", note: "to taste", optional: false },
+    { name: "feta", amount: "1/4", unit: "cup", note: "crumbled", optional: "yes" },
   ],
   instructions: ["Soften the onion and pepper.", "Add the tomatoes.", ""],
   tags: ["Vegetarian", "Breakfast", "Brunchy"],
@@ -62,19 +65,35 @@ describe("draftRecipeFromPhoto", () => {
         title: "Shakshuka",
         description: "Eggs poached in a spiced tomato and pepper sauce.",
         servings: 4,
-        prepTime: "10 min",
-        cookTime: "25 min",
+        prepMinutes: 10,
+        cookMinutes: 25,
         ingredients: [
-          { name: "eggs", amount: "6", unit: "whole" },
-          { name: "olive oil", amount: "2", unit: "tbsp" },
-          // Not a valid amount, so the form asks the user for one.
-          { name: "crushed tomatoes", amount: "", unit: "can" },
+          // Counted items have no unit.
+          { name: "large eggs", amount: "6", unit: "", note: "", optional: false },
+          { name: "olive oil", amount: "2", unit: "tbsp", note: "", optional: false },
+          // Ranges are kept.
+          { name: "garlic", amount: "2-3", unit: "clove", note: "minced", optional: false },
+          // Not a valid amount: kept as written, so the form flags it.
+          { name: "crushed tomatoes", amount: "a can", unit: "can", note: "", optional: false },
+          { name: "salt", amount: "", unit: "", note: "to taste", optional: false },
+          // A non-boolean `optional` falls back to false.
+          { name: "feta", amount: "1/4", unit: "cup", note: "crumbled", optional: false },
         ],
         instructions: ["Soften the onion and pepper.", "Add the tomatoes."],
         // Unknown tag dropped, the rest sorted.
         tags: ["Breakfast", "Vegetarian"],
       },
     });
+  });
+
+  test("turns unusable times into null so the form asks for them", async () => {
+    const { target } = stubBedrock([
+      textBlock({ ...modelDraft, prepMinutes: -5, cookMinutes: 12.6 }),
+    ]);
+    const result = await draftRecipeFromPhoto({ buffer: photo }, target);
+    if (!result.isFood) throw new Error("expected a draft");
+    expect(result.draft.prepMinutes).toBeNull();
+    expect(result.draft.cookMinutes).toBe(13);
   });
 
   test("sends a shrunk JPEG and a structured-output schema, no sampling params", async () => {
@@ -88,6 +107,8 @@ describe("draftRecipeFromPhoto", () => {
     expect(body.thinking).toBeUndefined();
     expect(body.output_config.format.type).toBe("json_schema");
     expect(body.output_config.format.schema.required).toContain("ingredients");
+    const row = body.output_config.format.schema.properties.ingredients.items;
+    expect(row.required).toEqual(["name", "amount", "unit", "note", "optional"]);
 
     const image = body.messages[0].content[0];
     expect(image.type).toBe("image");

@@ -10,7 +10,8 @@
  *   the app's own (production) connection string from apps/web/.env.
  * - Refuses to run if the database has any user other than the demo author.
  * - Idempotent: creates or updates the demo author's recipes by title.
- *   Never deletes recipes, users, or ingredients.
+ *   An update replaces that recipe's ingredient rows and photo. Never
+ *   deletes recipes or users.
  * - Tags and allergens are precomputed in recipes.json. No Bedrock calls,
  *   no S3 uploads. Photos are served by the app from apps/web/public/demo/.
  */
@@ -147,9 +148,10 @@ async function main() {
       const image = credit
         ? imageInputSchema.parse({ id: `demo-${slug}`, src: credit.file })
         : undefined;
-      const ingredientOps = ingredients.map((ingredient) => ({
-        where: { name_amount_unit: ingredient },
-        create: ingredient,
+      // Fixture order is display order.
+      const ingredientRows = ingredients.map((ingredient, position) => ({
+        ...ingredient,
+        position,
       }));
 
       await prisma.$transaction(async (tx) => {
@@ -164,7 +166,7 @@ async function main() {
             where: { id: existing.id },
             data: {
               ...fields,
-              ingredients: { set: [], connectOrCreate: ingredientOps },
+              ingredients: { deleteMany: {}, create: ingredientRows },
               image: image ? { create: image } : undefined,
             },
           });
@@ -174,7 +176,7 @@ async function main() {
               ...fields,
               createdAt: new Date(newest - index * 60_000),
               author: { connect: { id: author.id } },
-              ingredients: { connectOrCreate: ingredientOps },
+              ingredients: { create: ingredientRows },
               image: image ? { create: image } : undefined,
             },
           });
