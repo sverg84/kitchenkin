@@ -7,7 +7,7 @@
     "build": "bun run --filter @kk/db prisma:generate && next build",
     "start": "next start",
     "lint": "eslint --config eslint.config.mjs --max-warnings 0 .",
-    "vercel-build": "bun run --filter @kk/db prisma:generate && bun run --filter @kk/db prisma:migrate:deploy && next build",
+    "vercel-build": "bun run --filter @kk/db prisma:generate && bash scripts/migrate-on-deploy.sh && next build",
     "clean": "rm -rf node_modules .next",
     "prisma-sanity": "bash scripts/prisma-sanity.sh",
     "review-packet": "bash scripts/review-packet.sh"

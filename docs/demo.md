@@ -79,7 +79,7 @@ cd ../..
 DEMO_DATABASE_URL="<demo database url>" bun run demo:seed -- --apply
 ```
 
-(The Vercel build also runs `prisma migrate deploy` against the demo database on each deploy, so the schema stays in sync with production.)
+(Production builds of the demo project also run `prisma migrate deploy` against the demo database, so the schema stays in sync with production. Preview builds don't, unless the preview environment sets `ALLOW_PREVIEW_MIGRATIONS=1`; set that only if demo previews have their own database, not the live demo's.)
 
 ### Reseeding after a schema change
 
