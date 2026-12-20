@@ -160,6 +160,7 @@ Search updates `?search=` via Next.js router. TanStack `useInfiniteQuery` `query
 | `REDIS_URL` | web | Better Auth secondary storage (required at startup; failures degrade to the database) |
 | `AUTH_SECRET`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `BETTER_AUTH_URL` | web | Better Auth |
 | `BETTER_AUTH_TRUSTED_ORIGINS` | web | Extra trusted origins, comma-separated. Set `exp://*` on a **Preview** environment to sign in from Expo Go; never on Production |
+| `KK_E2E_AUTH` | web | `1` enables email sign-in for the local E2E test account, and makes OAuth and Redis optional. Ignored in production builds and demo mode |
 | `EXPO_PUBLIC_AUTH_ORIGIN` | mobile | The web app's origin (API and Better Auth) |
 | `AWS_*` | web | `@kk/aws`: Bedrock (allergens, tags) and S3 image upload/delete |
 | `AWS_CLOUDFRONT_URL` | web | CloudFront base URL in uploaded image `src` |

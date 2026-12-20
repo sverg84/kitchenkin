@@ -1,0 +1,11 @@
+# Opens the app from the local Metro server in Expo Go and waits for the
+# Recipes tab. Expo Go's deep link (not an app id) is what launches it.
+appId: host.exp.Exponent
+---
+- launchApp:
+    appId: host.exp.Exponent
+    stopApp: true
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: "Recipes"
+    timeout: 120000

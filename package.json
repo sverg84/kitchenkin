@@ -18,7 +18,9 @@
     "review-packet": "bun run --filter @kk/web review-packet",
     "demo:seed": "bun scripts/demo/seed-demo.ts",
     "demo:credits": "bun scripts/demo/write-credits.ts",
-    "dev:mobile": "cd apps/mobile && bunx expo start"
+    "dev:mobile": "cd apps/mobile && bunx expo start",
+    "e2e:prepare": "bun scripts/e2e/prepare.ts",
+    "e2e:mobile": "bun scripts/e2e/run-maestro.ts"
   },
   "engines": {
     "node": "22.x"

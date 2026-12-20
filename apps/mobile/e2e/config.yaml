@@ -1,0 +1,5 @@
+# Maestro workspace: every flow in this folder, in name order.
+flows:
+  - "*.yaml"
+excludeTags:
+  - manual

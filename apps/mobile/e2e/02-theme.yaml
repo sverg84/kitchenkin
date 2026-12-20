@@ -1,0 +1,12 @@
+# The Appearance setting switches to dark and back, and is kept.
+appId: host.exp.Exponent
+---
+- runFlow: _open-app.yaml
+- tapOn: "Profile"
+- tapOn: "Appearance: Match device"
+- tapOn: "Dark"
+- assertVisible: "Appearance: Dark"
+- takeScreenshot: profile-dark
+- tapOn: "Appearance: Dark"
+- tapOn: "Match device"
+- assertVisible: "Appearance: Match device"
