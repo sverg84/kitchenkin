@@ -145,8 +145,9 @@ export function RecipeFormFallback({
                   </GhostText>
                 </p>
               </div>
-              {/* Column headings: hidden below 28rem, like the editor's. */}
-              <div className="hidden grid-cols-[4.5rem_5.5rem_minmax(0,1fr)] gap-2 pr-[6.75rem] text-xs font-medium @md/ingredients:grid">
+              {/* Column headings: hidden below 28rem, like the editor's. The
+                  column classes are KKDS 0.8.1's IngredientEditor columns. */}
+              <div className="hidden grid-cols-[5.5rem_minmax(0,1fr)] gap-2 @md/ingredients:grid-cols-[5.5rem_5.5rem_minmax(0,1fr)] md:@md/ingredients:grid-cols-[4.5rem_5.5rem_minmax(0,1fr)] pr-[6.75rem] text-xs font-medium @md/ingredients:grid">
                 <span>
                   <GhostText>Amount</GhostText>
                 </span>
@@ -159,15 +160,15 @@ export function RecipeFormFallback({
               </div>
               <div className="flex items-start gap-2">
                 <div className="flex min-w-0 flex-1 flex-col gap-2 border-b border-border/60 pb-2">
-                  <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 @md/ingredients:grid-cols-[4.5rem_5.5rem_minmax(0,1fr)]">
+                  <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2 @md/ingredients:grid-cols-[5.5rem_5.5rem_minmax(0,1fr)] md:@md/ingredients:grid-cols-[4.5rem_5.5rem_minmax(0,1fr)]">
                     <Skeleton className="h-9" />
                     <Skeleton className="h-9" />
                     <Skeleton className="col-span-2 h-9 @md/ingredients:col-span-1" />
                   </div>
-                  {/* Note and the Optional checkbox */}
-                  <div className="flex items-center gap-3">
-                    <Skeleton className="h-9 min-w-0 flex-1" />
-                    <span className="flex shrink-0 items-center gap-2 text-sm">
+                  {/* Note and the Optional checkbox: stacked below 28rem */}
+                  <div className="flex flex-col items-start gap-2 @md/ingredients:flex-row @md/ingredients:items-center @md/ingredients:gap-3">
+                    <Skeleton className="h-9 w-full min-w-0 @md/ingredients:flex-1" />
+                    <span className="flex min-h-6 shrink-0 items-center gap-2 text-sm">
                       <Skeleton className="size-4 rounded-[4px]" />
                       <GhostText>Optional</GhostText>
                     </span>
@@ -176,7 +177,7 @@ export function RecipeFormFallback({
                 {/* Move up, Move down, Remove */}
                 <div className="flex shrink-0">
                   <Skeleton className="h-9 w-7" />
-                  <Skeleton className="ml-0.5 h-9 w-7" />
+                  <Skeleton className="h-9 w-7" />
                 </div>
                 <Skeleton className="size-9 shrink-0" />
               </div>
@@ -199,7 +200,7 @@ export function RecipeFormFallback({
                   </div>
                   <div className="flex shrink-0">
                     <Skeleton className="h-9 w-7" />
-                    <Skeleton className="ml-0.5 h-9 w-7" />
+                    <Skeleton className="h-9 w-7" />
                   </div>
                   <Skeleton className="size-9 shrink-0" />
                 </div>
