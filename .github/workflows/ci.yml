@@ -42,3 +42,35 @@ jobs:
 
       - name: Unit tests
         run: bun run test
+
+  mobile:
+    name: Expo Go compatibility and bundle (mobile)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.21
+
+      # Expo SDK 58 needs Node 22.13+ (odd majors are unsupported).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - run: bun install --frozen-lockfile
+
+      # Native deps must be ones Expo Go bundles, at its versions; no dev
+      # client, custom native code or unlisted config plugins.
+      - run: bun run check:expo-go
+
+      - name: Expo Doctor
+        working-directory: apps/mobile
+        run: bunx expo-doctor
+
+      - name: Typecheck
+        run: bunx tsc --noEmit -p apps/mobile
+
+      - name: Bundle smoke test (iOS)
+        working-directory: apps/mobile
+        run: bunx expo export --platform ios --output-dir "$RUNNER_TEMP/expo-export"

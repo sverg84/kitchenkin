@@ -56,7 +56,7 @@ export default function HomeScreen() {
                 <View style={styles.center}>
                   <ActivityIndicator />
                 </View>
-              ) : null
+              ) : undefined
             }
           />
         )}

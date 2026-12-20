@@ -8,7 +8,13 @@ import {
 } from "expo-router/ui";
 import { SymbolView } from "expo-symbols";
 import React from "react";
-import { Pressable, useColorScheme, View, StyleSheet } from "react-native";
+import {
+  Pressable,
+  type PressableInstance,
+  useColorScheme,
+  View,
+  StyleSheet,
+} from "react-native";
 
 import { ExternalLink } from "./external-link";
 import { ThemedText } from "./themed-text";
@@ -37,10 +43,17 @@ export default function AppTabs() {
 export function TabButton({
   children,
   isFocused,
+  ref,
   ...props
 }: TabTriggerSlotProps) {
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable
+      {...props}
+      // expo-router types this ref as `Ref<View>`, but RN 0.88's View is a
+      // component, not an instance class; the runtime value is the instance.
+      ref={ref as React.Ref<PressableInstance>}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
       <ThemedView
         type={isFocused ? "backgroundSelected" : "backgroundElement"}
         style={styles.tabButtonView}
@@ -58,7 +71,7 @@ export function TabButton({
 
 export function CustomTabList(props: TabListProps) {
   const scheme = useColorScheme();
-  const colors = Colors[scheme === "unspecified" ? "light" : scheme];
+  const colors = Colors[scheme === "dark" ? "dark" : "light"];
 
   return (
     <View {...props} style={styles.tabListContainer}>
