@@ -1,4 +1,5 @@
 import { auth } from "@/auth";
+import { signInHref } from "@/lib/auth/return-path";
 import { RecipeFormWrapper } from "@/components/recipe/form/recipe-form-wrapper";
 import { getRecipeById } from "@kk/domain";
 import { notFound, redirect } from "next/navigation";
@@ -23,12 +24,12 @@ async function EditRecipePageContent({
   params: Promise<{ id: string }>;
 }) {
   const session = await auth();
+  const { id } = await params;
 
   if (!session?.user) {
-    redirect("/login");
+    redirect(signInHref("/login", `/recipe/${id}/edit`));
   }
 
-  const { id } = await params;
   const recipe = await getRecipeById(id);
 
   if (!recipe) {

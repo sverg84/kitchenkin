@@ -24,12 +24,13 @@ import { signOutAndClearQueries } from "@kk/shared";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useDemoMode } from "@/components/demo/demo-mode";
+import { useSession } from "@/hooks/use-session";
 import { authClient } from "@/lib/auth/auth-client";
 
 export function UserMenu() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
   const [isSigningOut, startTransition] = useTransition();
   const demoMode = useDemoMode();
 
@@ -55,6 +56,7 @@ export function UserMenu() {
   }
 
   const user = session.user;
+  const initials = getInitials(user.name) || "U";
 
   return (
     <DropdownMenu>
@@ -63,13 +65,14 @@ export function UserMenu() {
           <Button
             variant="ghost"
             className="relative size-10 rounded-full p-0"
-            aria-label="Account menu"
+            // Starts with the visible text, so voice control finds it (WCAG 2.5.3).
+            aria-label={`${initials}, account menu`}
           />
         }
       >
         <Avatar className="size-10">
           <AvatarImage src={user.image ?? undefined} alt="" />
-          <AvatarFallback>{getInitials(user.name) || "U"}</AvatarFallback>
+          <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end">

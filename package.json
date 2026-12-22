@@ -11,7 +11,7 @@
     "dev:web": "bun run --filter @kk/web dev",
     "build": "bun run --filter @kk/web build",
     "lint": "bun run --filter @kk/web lint",
-    "test": "bun run --filter @kk/domain --filter @kk/aws --filter @kk/redis --filter @kk/shared --filter @kk/client test",
+    "test": "bun run --filter @kk/domain --filter @kk/aws --filter @kk/redis --filter @kk/shared --filter @kk/client --filter @kk/web test",
     "typecheck": "bun run --filter @kk/db prisma:generate && cd apps/web && bunx tsc --noEmit -p .",
     "check:expo-go": "bun scripts/check-expo-go.ts",
     "prisma-sanity": "bun run --filter @kk/web prisma-sanity",
@@ -20,6 +20,7 @@
     "demo:credits": "bun scripts/demo/write-credits.ts",
     "dev:mobile": "cd apps/mobile && bunx expo start",
     "e2e:prepare": "bun scripts/e2e/prepare.ts",
+    "e2e:web": "bun run --filter @kk/web e2e",
     "e2e:mobile": "bun scripts/e2e/run-maestro.ts"
   },
   "engines": {

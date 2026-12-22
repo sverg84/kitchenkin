@@ -47,7 +47,7 @@ export function SearchBar({ className }: Readonly<SearchBarProps>) {
       updatedParams.delete("search");
     }
     const qs = updatedParams.toString();
-    router.push(qs ? `/?${qs}` : "/");
+    router.push(qs ? `/recipes?${qs}` : "/recipes");
   };
 
   return (

@@ -1,7 +1,7 @@
 /**
- * Prepares a local database for the mobile end-to-end flows
- * (apps/mobile/e2e): the demo recipes, plus a signed-in test account
- * (test-account.ts) that owns one recipe.
+ * Prepares a local database for the end-to-end tests (apps/mobile/e2e, and
+ * apps/web/e2e, which runs this itself): the demo recipes, plus a signed-in
+ * test account (test-account.ts) that owns one recipe.
  *
  *   E2E_DATABASE_URL=postgresql://localhost:5432/kitchenkin_e2e bun run e2e:prepare
  *
@@ -15,6 +15,7 @@ import { join } from "node:path";
 
 import { hashPassword } from "better-auth/crypto";
 
+import { requireE2eDatabase } from "./database";
 import { E2E_ACCOUNT, E2E_OWN_RECIPE_TITLE } from "./test-account";
 
 const repoRoot = join(import.meta.dir, "../..");
@@ -25,15 +26,7 @@ function run(command: string, args: string[], env: Record<string, string>, cwd =
 }
 
 async function main() {
-  const databaseUrl = process.env.E2E_DATABASE_URL?.trim();
-  if (!databaseUrl) throw new Error("Set E2E_DATABASE_URL to a local e2e database.");
-  const url = new URL(databaseUrl);
-  const database = url.pathname.slice(1);
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) || !database.includes("e2e")) {
-    throw new Error(
-      `Refusing to use ${url.hostname}/${database}: the E2E database must be on localhost and named *e2e*.`,
-    );
-  }
+  const { databaseUrl, database } = requireE2eDatabase();
 
   console.log(`Migrating ${database}…`);
   run("bunx", ["prisma", "migrate", "deploy"], { DATABASE_URL: databaseUrl }, join(repoRoot, "packages/db"));

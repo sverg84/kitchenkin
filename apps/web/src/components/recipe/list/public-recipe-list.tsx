@@ -33,7 +33,7 @@ function PublicRecipesEmptyState({
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <ButtonLink render={<Link href="/" />} variant="outline">
+          <ButtonLink render={<Link href="/recipes" />} variant="outline">
             Clear search
           </ButtonLink>
         </EmptyContent>
