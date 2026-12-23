@@ -48,6 +48,8 @@ jest.mock("expo-image", () => {
   return { Image: View };
 });
 
+jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => undefined) }));
+
 jest.mock("@/lib/image", () => ({
   pickRecipeImage: jest.fn(),
   nativeImageFormData: () => () => new FormData(),
@@ -56,6 +58,8 @@ jest.mock("@/lib/image", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
+  jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
+  jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockImplementation(() => undefined);
   mocks.session.current = null;
   mocks.params.current = {};
 });

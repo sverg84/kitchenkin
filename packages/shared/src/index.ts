@@ -7,4 +7,5 @@ export * from "./api";
 export * from "./api-client";
 export * from "./auth";
 export * from "./demo-mode";
+export * from "./home-content";
 export { queryKeys } from "./api/query-keys";

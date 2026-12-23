@@ -32,7 +32,8 @@ export function fakeApi(routes: Record<string, Handler>) {
 
 export function renderScreen(ui: ReactElement, client: ApiClient) {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    // No cleanup timers: they would keep Jest running for minutes afterwards.
+    defaultOptions: { queries: { retry: false, gcTime: Infinity }, mutations: { retry: false, gcTime: Infinity } },
   });
   return render(
     <QueryClientProvider client={queryClient}>

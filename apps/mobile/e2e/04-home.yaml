@@ -1,0 +1,56 @@
+# Signed out, on the home screen: search and suggestions open the Recipes tab,
+# the photo example clears and fills in, a newest recipe opens, and sharing a
+# recipe asks for sign-in.
+appId: host.exp.Exponent
+tags:
+  - signed-out
+---
+- runFlow: _open-signed-out.yaml
+
+# Search from the keyboard; the Recipes tab opens with it filled in.
+- tapOn: "Search recipes"
+- inputText: "chowder"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "New England Clam Chowder.*"
+    timeout: 15000
+- assertVisible:
+    text: "chowder"
+- assertNotVisible: "Margherita Pizza.*"
+
+# A suggestion replaces that search, even while Recipes is already open behind.
+- tapOn: "Home"
+- tapOn: "Search for Soup"
+- extendedWaitUntil:
+    visible: "Creamy Tomato Basil Soup.*"
+    timeout: 15000
+
+# Browsing everything clears it.
+- tapOn: "Home"
+- tapOn: "Browse all recipes"
+- extendedWaitUntil:
+    visible: "Margherita Pizza.*"
+    timeout: 15000
+
+# The example draft.
+- tapOn: "Home"
+- scrollUntilVisible:
+    element: "Undo"
+    centerElement: true
+- tapOn: "Undo"
+- assertNotVisible: "Undo"
+- scrollUntilVisible:
+    element: "Recipe title: Empty"
+- tapOn: "Fill in from photo"
+- extendedWaitUntil:
+    visible: "Recipe title: Shakshuka"
+    timeout: 5000
+
+# Newest recipes, then sharing one.
+- scrollUntilVisible:
+    element: "See what.s in it before you start"
+- scrollUntilVisible:
+    element: "Share a recipe"
+    centerElement: true
+- tapOn: "Share a recipe"
+- assertVisible: "Continue with Google"

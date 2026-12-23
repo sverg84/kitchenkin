@@ -1,0 +1,35 @@
+# Share a recipe from the home screen: signed out, it goes through sign-in and
+# on to the new-recipe form; signed in, it opens the form straight away.
+appId: host.exp.Exponent
+tags:
+  - signed-in
+---
+- runFlow: _open-signed-out.yaml
+- scrollUntilVisible:
+    element: "Share a recipe"
+    speed: 80
+    timeout: 40000
+    centerElement: true
+- tapOn: "Share a recipe"
+- runFlow: _sign-in.yaml
+- extendedWaitUntil:
+    visible: "Recipe title"
+    timeout: 20000
+
+# Swipe the form away; the home screen is behind it, now signed in.
+- swipe:
+    start: 50%, 10%
+    end: 50%, 95%
+- assertNotVisible: "Sign in with Google or Reddit."
+- tapOn: "Share a recipe"
+- extendedWaitUntil:
+    visible: "Recipe title"
+    timeout: 10000
+- swipe:
+    start: 50%, 10%
+    end: 50%, 95%
+- tapOn: "Profile"
+- tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 15000

@@ -1,4 +1,4 @@
-import { PHOTO_CREDITS_URL, SOURCE_URL } from "@/lib/site-links";
+import { PHOTO_CREDITS_URL, SOURCE_URL } from "@kk/shared";
 
 const linkClassName =
   "font-medium underline underline-offset-2 hover:text-foreground";

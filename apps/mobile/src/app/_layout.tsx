@@ -67,8 +67,9 @@ function AppStack() {
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "Recipes" }} />
-        <Stack.Screen name="recipe/[id]/index" options={{ title: "" }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "KitchenKin" }} />
+        {/* "Back", because any of the tabs can be behind it. */}
+        <Stack.Screen name="recipe/[id]/index" options={{ title: "", headerBackTitle: "Back" }} />
         <Stack.Screen name="recipe/[id]/edit" options={{ title: "Edit recipe", presentation: "modal" }} />
         <Stack.Screen name="recipe/new" options={{ title: "New recipe", presentation: "modal" }} />
         <Stack.Screen name="sign-in" options={{ title: "Sign in", presentation: "modal" }} />

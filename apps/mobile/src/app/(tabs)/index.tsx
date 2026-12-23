@@ -1,50 +1,45 @@
-import { useState } from "react";
-import { useRouter } from "expo-router";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Info, Plus, SearchX } from "lucide-react-native";
-import { Alert, Button, RecipeSearchBar } from "@sverg84/kkds-mobile";
-import { useRecipes } from "@kk/client";
-import { DEMO_READ_ONLY_MESSAGE } from "@kk/shared";
+import * as WebBrowser from "expo-web-browser";
+import { Info } from "lucide-react-native";
+import { Alert, Button } from "@sverg84/kkds-mobile";
+import { DEMO_READ_ONLY_MESSAGE, PHOTO_CREDITS_URL } from "@kk/shared";
 
-import { RecipeList } from "@/components/recipe-list";
-import { ScreenTitle } from "@/components/screen-title";
-import { authClient } from "@/lib/auth/auth-client";
+import { Hero } from "@/components/home/hero";
+import { NewestRecipes } from "@/components/home/newest-recipes";
+import { PhotoDraftExample } from "@/components/home/photo-draft-example";
+import { ShareRecipe } from "@/components/home/share-recipe";
 import { DEMO_MODE } from "@/lib/demo-mode";
-import { useDebouncedValue } from "@/lib/use-debounced-value";
 
-export default function RecipesScreen() {
-  const router = useRouter();
-  const { data: session } = authClient.useSession();
-  const [search, setSearch] = useState("");
-  const term = useDebouncedValue(search.trim());
-  const query = useRecipes(term || null);
-  const canCreate = !DEMO_MODE && Boolean(session?.user);
-
+/** The start screen: what KitchenKin does, like the web home page. */
+export default function HomeScreen() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
-      <RecipeList
-        query={query}
-        header={
-          <>
-            <ScreenTitle
-              action={
-                canCreate ? (
-                  <Button size="icon" icon={Plus} aria-label="New recipe" onPress={() => router.push("/recipe/new")}>
-                    {null}
-                  </Button>
-                ) : null
-              }
-            >
-              Recipes
-            </ScreenTitle>
-            {DEMO_MODE ? <Alert icon={Info} title="Demo" description={DEMO_READ_ONLY_MESSAGE} /> : null}
-            <RecipeSearchBar value={search} onValueChange={setSearch} />
-          </>
-        }
-        emptyIcon={term ? SearchX : undefined}
-        emptyTitle={term ? `No recipes match "${term}"` : "No recipes yet"}
-        emptyDescription={term ? "Try another word, or clear the search." : "Recipes people share show up here."}
-      />
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+        {DEMO_MODE ? (
+          <View style={styles.demo}>
+            <Alert icon={Info} title="Demo" description={DEMO_READ_ONLY_MESSAGE} />
+          </View>
+        ) : null}
+        <Hero />
+        <PhotoDraftExample />
+        <NewestRecipes />
+        {/* Nobody can sign in to the demo, so nobody could share one. */}
+        {DEMO_MODE ? null : <ShareRecipe />}
+        <Button
+          variant="link"
+          role="link"
+          style={styles.credits}
+          onPress={() => void WebBrowser.openBrowserAsync(PHOTO_CREDITS_URL)}
+        >
+          Photo credits
+        </Button>
+      </ScrollView>
     </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  demo: { paddingHorizontal: 16, paddingTop: 16 },
+  credits: { alignSelf: "center", marginVertical: 12 },
+});

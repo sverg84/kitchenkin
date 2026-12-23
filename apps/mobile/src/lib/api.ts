@@ -1,20 +1,9 @@
 /**
- * Resolve the KitchenKin REST API base URL (includes `/api`, no trailing slash).
+ * The web app's origin, without a trailing slash. API paths carry their own
+ * `/api` (`/api/recipes`), so it isn't part of this.
  */
-export function resolveApiBase(): string {
-  const authOrigin = process.env.EXPO_PUBLIC_AUTH_ORIGIN?.trim().replace(
-    /\/$/,
-    "",
-  );
-  if (authOrigin) {
-    return `${authOrigin}/api`;
-  }
-  return "http://127.0.0.1:3000/api";
-}
-
-export function apiUrl(path: string): string {
-  const base = resolveApiBase();
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+export function resolveApiOrigin(): string {
+  return process.env.EXPO_PUBLIC_AUTH_ORIGIN?.trim().replace(/\/$/, "") || "http://127.0.0.1:3000";
 }
 
 /**
@@ -24,5 +13,5 @@ export function apiUrl(path: string): string {
 export function resolveImageUrl(src: string | null | undefined): string | null {
   if (!src) return null;
   if (/^https?:\/\//.test(src)) return src;
-  return `${resolveApiBase().replace(/\/api$/, "")}${src.startsWith("/") ? src : `/${src}`}`;
+  return `${resolveApiOrigin()}${src.startsWith("/") ? src : `/${src}`}`;
 }

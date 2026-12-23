@@ -2,7 +2,7 @@
  * Runs the Maestro flows in apps/mobile/e2e on the booted iOS simulator, in
  * Expo Go, against a local stack:
  *
- *   1. E2E_DATABASE_URL=postgresql://localhost:5432/kitchenkin_e2e bun run e2e:prepare
+ *   1. E2E_DATABASE_URL=postgresql://$(whoami)@localhost:5432/kitchenkin_e2e bun run e2e:prepare
  *   2. Web, in E2E mode (apps/web):
  *      DATABASE_URL=$E2E_DATABASE_URL KK_E2E_AUTH=1 AUTH_SECRET=<any> \
  *        BETTER_AUTH_URL=http://127.0.0.1:3000 bun run dev
@@ -34,6 +34,14 @@ const env = {
   E2E_PASSWORD: E2E_ACCOUNT.password,
 };
 
+/** Expo Go's floating tools button covers the header's right-hand button. */
+const TOOLS_BUTTON = ["host.exp.Exponent", "EXDevMenuShowFloatingActionButton"];
+function simulatorDefaults(...args: string[]) {
+  return spawnSync("xcrun", ["simctl", "spawn", "booted", "defaults", ...args], { encoding: "utf8" });
+}
+const before = simulatorDefaults("read", ...TOOLS_BUTTON);
+simulatorDefaults("write", ...TOOLS_BUTTON, "-bool", "false");
+
 const result = spawnSync(
   "maestro",
   [
@@ -45,4 +53,11 @@ const result = spawnSync(
   ],
   { stdio: "inherit" },
 );
+
+// Put the developer's own setting back.
+if (before.status === 0) {
+  simulatorDefaults("write", ...TOOLS_BUTTON, "-bool", before.stdout.trim() === "1" ? "true" : "false");
+} else {
+  simulatorDefaults("delete", ...TOOLS_BUTTON);
+}
 process.exit(result.status ?? 1);
