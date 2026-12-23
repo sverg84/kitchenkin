@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useTransition } from "react";
 
 import { Card, CardContent, CardFooter } from "@sverg84/kkds-web";
 
+import { AuthSwitchLink } from "./auth-switch-link";
 import OAuthSection from "./oauth-section";
 
 export function LoginForm() {
@@ -22,12 +22,7 @@ export function LoginForm() {
       <CardFooter className="flex justify-center border-t px-6 pt-4">
         <div className="text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <Link
-            href="/register"
-            className="font-medium text-primary-text underline underline-offset-4"
-          >
-            Sign up
-          </Link>
+          <AuthSwitchLink href="/register">Sign up</AuthSwitchLink>
         </div>
       </CardFooter>
     </Card>

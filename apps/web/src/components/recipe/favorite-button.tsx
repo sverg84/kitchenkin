@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ButtonLink,
@@ -10,7 +11,8 @@ import {
 } from "@sverg84/kkds-web";
 
 import { useDemoMode } from "@/components/demo/demo-mode";
-import { authClient } from "@/lib/auth/auth-client";
+import { useSession } from "@/hooks/use-session";
+import { signInHref } from "@/lib/auth/return-path";
 import { subscribeFavoriteChange } from "@/lib/query/favorite-sync";
 import { useSetFavorite } from "@kk/client";
 
@@ -27,7 +29,8 @@ interface FavoriteButtonProps {
 /**
  * KKDS FavoriteButton wired to the optimistic favorite mutation. KKDS flips
  * the heart at once, announces the outcome, and reverts if the returned
- * promise rejects. Signed-out users get a sign-in link instead.
+ * promise rejects. Signed-out users get a sign-in link that comes back here.
+ * Render it inside Suspense: it reads the search params.
  */
 export function FavoriteButton({
   recipeId,
@@ -37,12 +40,14 @@ export function FavoriteButton({
   showLabel = false,
   className,
 }: Readonly<FavoriteButtonProps>) {
-  const { data: session, isPending } = authClient.useSession();
+  const { data: session, isPending } = useSession();
   const [favorited, setFavorited] = useState(initialFavorited);
   const [prevInitialFavorited, setPrevInitialFavorited] =
     useState(initialFavorited);
   const setFavorite = useSetFavorite();
   const demoMode = useDemoMode();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   // Sync from list/query cache updates without an effect (avoids cascading renders).
   if (initialFavorited !== prevInitialFavorited) {
@@ -65,7 +70,9 @@ export function FavoriteButton({
   if (!isPending && !session?.user) {
     return (
       <ButtonLink
-        render={<Link href="/login" />}
+        render={
+          <Link href={signInHref("/login", `${pathname}?${searchParams}`)} />
+        }
         variant="outline"
         size={size === "sm" ? "sm" : "default"}
         className={cn("bg-background", className)}

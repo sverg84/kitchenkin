@@ -49,7 +49,7 @@ export function DeleteRecipeButton({
       await queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all });
       toast.add({ title: "Recipe deleted", description: recipeTitle });
       setOpen(false);
-      router.push("/");
+      router.push("/recipes");
     });
   };
 

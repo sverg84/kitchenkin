@@ -5,6 +5,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Quicksand } from "next/font/google";
 import { Providers } from "@/app/providers";
+import { MainNav } from "@/components/main-nav";
 import { UserMenu } from "@/components/auth/user-menu";
 import Link from "next/link";
 import NextTopLoader from "nextjs-toploader";
@@ -46,7 +47,8 @@ export default function RootLayout({
           />
           {demoMode ? <DemoBanner /> : null}
           <header className="border-b">
-            <div className="mx-auto flex items-center justify-between px-4 py-4 max-w-7xl">
+            {/* Wraps below 390px or with large text, instead of overflowing. */}
+            <div className="mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-4 max-w-7xl">
               <Link
                 href="/"
                 className="flex gap-x-2 items-center text-2xl font-bold"
@@ -54,8 +56,9 @@ export default function RootLayout({
                 <Brand />
                 KitchenKin
               </Link>
-              {/* Outside UserMenu, which renders nothing in demo mode. */}
               <div className="flex items-center gap-2">
+                <MainNav />
+                {/* Outside UserMenu, which renders nothing in demo mode. */}
                 <ThemeToggle />
                 <UserMenu />
               </div>

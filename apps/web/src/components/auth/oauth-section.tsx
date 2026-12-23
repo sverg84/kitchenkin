@@ -6,6 +6,7 @@ import { FaGoogle, FaReddit } from "react-icons/fa6";
 import { Alert, AlertDescription } from "@sverg84/kkds-web";
 
 import { authClient } from "@/lib/auth/auth-client";
+import { safeReturnPath } from "@/lib/auth/return-path";
 
 import OAuthButton from "./oauth-button";
 
@@ -27,9 +28,11 @@ export default function OAuthSection({
 
   async function signInWith(provider: SocialProvider) {
     setError(null);
+    // Read on click rather than while rendering, so it's never too early.
+    const next = new URLSearchParams(window.location.search).get("next");
     const { error: authError } = await authClient.signIn.social({
       provider,
-      callbackURL: "/",
+      callbackURL: safeReturnPath(next),
     });
     if (authError) {
       setError(authError.message ?? `${actionText} failed`);

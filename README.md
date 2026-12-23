@@ -4,7 +4,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 
 **[Live app](https://www.kitchenkin.app)** · **[Live demo](https://demo.kitchenkin.app)** (read-only, no sign-in) · **[Design system (KKDS)](https://github.com/sverg84/kkds)** · [REST API contract](docs/api.md) · [Demo setup](docs/demo.md)
 
-![KitchenKin home page: a searchable grid of recipe cards with photos, tags, and prep and cook times](docs/images/home.jpg)
+![KitchenKin home page: “What are you cooking tonight?” above a recipe search with suggestions, next to a plate of shrimp pad thai](docs/images/home.jpg)
 
 <table>
   <tr>
@@ -17,6 +17,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 
 ## Features
 
+- **Home page** that introduces the app: recipe search, an example of drafting from a photo, and the three newest recipes.
 - **Browse and search** recipes with infinite scroll, using cursor pagination over `(createdAt, id)`.
 - **Create, edit, and delete** your own recipes: ingredients, steps, prep and cook times, servings, and a photo.
 - **AI tags and allergen detection.** On save, Claude Haiku 4.5 on Amazon Bedrock picks tags from a closed list (Weeknight, One Pot, Vegan, …). It also flags nine major allergen categories, and the response is validated before anything is stored.
@@ -24,7 +25,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 - **Image pipeline.** Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
 - **Favorites and profiles.** Favorite any recipe, and see your own recipes and favorites on your profile.
 - **Sign-in** with Google or Reddit via Better Auth, on web and mobile.
-- **Mobile app.** An Expo app with everything above, built on [KKDS Mobile](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile). It runs in Expo Go, with no custom native code, and shares the web app's data and form logic through `@kk/client`.
+- **Mobile app.** An Expo app with everything above except the home page, built on [KKDS Mobile](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile). It runs in Expo Go, with no custom native code, and shares the web app's data and form logic through `@kk/client`.
 
 ## Architecture
 
@@ -91,10 +92,10 @@ The repo is a Bun workspace:
 ## Status and limitations
 
 - **Web** is the primary, feature-complete client and is deployed at [kitchenkin.app](https://www.kitchenkin.app).
-- **Mobile** has the web app's features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. Store builds (EAS) are configured but not yet published.
+- **Mobile** has the web app's recipe and account features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. It still opens on its recipe list; a native version of the web home page is planned. Store builds (EAS) are configured but not yet published.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
-- Pull requests run lint, typecheck, unit tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. Web pages have no automated UI tests.
+- Pull requests run lint, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.
 
 ## Running locally
 
@@ -125,6 +126,8 @@ To explore the UI without any of those services, run the [read-only demo mode](d
 Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, then `bun run dev:mobile` and open it in Expo Go or the iOS simulator. Testing on a phone, signing in, and the simulator E2E flows are in [apps/mobile/README.md](apps/mobile/README.md).
 
 Checks: `bun run lint`, `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
+
+Web page tests: `createdb -T template0 kitchenkin_web_e2e`, `bunx playwright install chromium` in `apps/web`, then `bun run e2e:web`. The tests reseed and empty that database, and start their own server on port 3100 (stop any other `next dev` for this checkout first). `WEB_E2E_DATABASE_URL` points them at another local database whose name contains "e2e".
 
 ## Deployment
 

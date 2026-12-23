@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { signInHref } from "@/lib/auth/return-path";
 import { RecipeFormWrapper } from "@/components/recipe/form/recipe-form-wrapper";
 import { Suspense } from "react";
 import { RecipeFormFallback } from "@/components/suspense-fallbacks/recipe-form-fallback";
@@ -16,7 +17,7 @@ async function NewRecipePageContent() {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/login");
+    redirect(signInHref("/login", "/recipe/new"));
   }
 
   return <RecipeFormWrapper formMode="create" />;

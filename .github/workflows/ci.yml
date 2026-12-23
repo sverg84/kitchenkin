@@ -43,6 +43,58 @@ jobs:
       - name: Unit tests
         run: bun run test
 
+  web-e2e:
+    name: Page and accessibility tests (web)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kitchenkin_web_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      WEB_E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kitchenkin_web_e2e
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run --filter @kk/db prisma:generate
+        env:
+          DATABASE_URL: ${{ env.WEB_E2E_DATABASE_URL }}
+
+      - name: Install Chromium
+        working-directory: apps/web
+        run: bunx playwright install --with-deps chromium
+
+      # Seeds the database, starts the app and runs axe, reflow, keyboard and
+      # sign-in return checks (apps/web/e2e).
+      - run: bun run e2e:web
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7
+
   mobile:
     name: Expo Go compatibility, tests and bundle (mobile)
     runs-on: ubuntu-latest

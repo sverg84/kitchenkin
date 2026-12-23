@@ -11,6 +11,8 @@ const eslintConfig = [
       "build/**",
       "node_modules/**",
       "**/generated/**",
+      "test-results/**",
+      "playwright-report/**",
     ],
   },
   ...coreWebVitals,

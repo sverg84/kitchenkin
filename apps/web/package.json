@@ -7,6 +7,8 @@
     "build": "bun run --filter @kk/db prisma:generate && next build",
     "start": "next start",
     "lint": "eslint --config eslint.config.mjs --max-warnings 0 .",
+    "test": "bun test src",
+    "e2e": "playwright test",
     "vercel-build": "bun run --filter @kk/db prisma:generate && bash scripts/migrate-on-deploy.sh && next build",
     "clean": "rm -rf node_modules .next",
     "prisma-sanity": "bash scripts/prisma-sanity.sh",
@@ -36,6 +38,8 @@
     "zod": "^4.1.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4.1.12",
     "@types/bcryptjs": "^3.0.0",
     "@types/node": "^24.3.0",

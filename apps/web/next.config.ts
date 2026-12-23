@@ -11,6 +11,15 @@ const nextConfig: NextConfig = {
     "/api/image-upload": ["../../node_modules/@img/sharp-libvips-*/lib/**/*"],
     "/api/recipe-drafts": ["../../node_modules/@img/sharp-libvips-*/lib/**/*"],
   },
+  // The recipe list and its ?search= lived at / before the home page did.
+  redirects: async () => [
+    {
+      source: "/",
+      has: [{ type: "query", key: "search", value: "(?<search>.+)" }],
+      destination: "/recipes",
+      permanent: false,
+    },
+  ],
   images: {
     remotePatterns: [
       new URL("https://d32xnewsgayu64.cloudfront.net/**"),

@@ -1,19 +1,32 @@
-import { RecipeCardSkeleton } from "@sverg84/kkds-web/server";
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { isDemoMode } from "@kk/shared";
 
-import { SearchBar } from "@/components/search-bar";
-import PublicRecipeList from "@/components/recipe/list/public-recipe-list";
+import { Hero } from "@/components/home/hero";
+import { NewestRecipes } from "@/components/home/newest-recipes";
+import { PhotoDraftExample } from "@/components/home/photo-draft-example";
+import { ShareRecipe } from "@/components/home/share-recipe";
+import { SiteFooter } from "@/components/home/site-footer";
+
+export const metadata: Metadata = {
+  description:
+    "A shared recipe box for home cooks. Find something to make, keep the ones you love, and add your own.",
+};
 
 export default function Home() {
   return (
-    <main className="mx-auto px-4 py-8 max-w-7xl">
-      <h1 className="text-3xl font-bold mb-6">Delicious Recipes</h1>
-      <Suspense fallback={<div className="mb-8 h-9 rounded-md border" />}>
-        <SearchBar className="mb-8" />
-      </Suspense>
-      <Suspense fallback={<RecipeCardSkeleton count={6} />}>
-        <PublicRecipeList />
-      </Suspense>
-    </main>
+    <>
+      <main>
+        <Hero />
+        <PhotoDraftExample />
+        {/* No skeleton: with no recipes, nothing replaces it. */}
+        <Suspense fallback={null}>
+          <NewestRecipes />
+        </Suspense>
+        {/* The demo has no sign-up, so nobody could share one. */}
+        {isDemoMode() ? null : <ShareRecipe />}
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -40,7 +40,7 @@ All behavior hangs off one flag, `KITCHENKIN_DEMO_MODE=true`, read by `isDemoMod
 1. **Request gate:** [`apps/web/src/proxy.ts`](../apps/web/src/proxy.ts) returns 403 for every `/api/auth/*` route except `get-session` and for every non-GET request. That covers the REST mutations, `/api/image-upload`, and Server Actions. Account pages (`/login`, `/register`, `/profile`, `/recipe/new`, `/recipe/*/edit`) redirect to `/`.
 2. **Domain guard:** `createRecipeForUser`, `updateRecipeForUser`, `deleteRecipeForUser`, `setFavorite`, and `imageCreateHandler` in `@kk/domain` throw `ForbiddenError` before doing any work. Even if the proxy were bypassed, no Bedrock call or upload could start.
 3. **Auth:** `@kk/auth` registers no social providers and skips Redis. No one can sign in, so there are no sessions.
-4. **UI:** a slim banner identifies the demo. Sign-in and favorite controls are hidden.
+4. **UI:** a slim banner identifies the demo. Sign-in and favorite controls are hidden, and the home page leaves out its "Share a recipe" section, which leads to sign-up.
 
 The demo project also has no AWS credentials, OAuth secrets, or Redis URL. Each layer would block abuse on its own.
 

@@ -30,7 +30,11 @@ export function RecipeDetailLayout({
       className="mx-auto max-w-7xl px-4 py-8"
       aria-busy={busy ? true : undefined}
     >
-      <ButtonLink render={<Link href="/" />} variant="ghost" className="mb-4">
+      <ButtonLink
+        render={<Link href="/recipes" />}
+        variant="ghost"
+        className="mb-4"
+      >
         <ArrowLeft aria-hidden="true" />
         Back to recipes
       </ButtonLink>
