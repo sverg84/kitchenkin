@@ -4,35 +4,20 @@ import Image from "next/image";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import { Button, Card, CardContent, cn } from "@sverg84/kkds-web";
+import {
+  EXAMPLE_DRAFT,
+  EXAMPLE_DRAFT_ANNOUNCEMENTS,
+  EXAMPLE_DRAFT_READING_MS,
+  type ExampleDraftPhase,
+} from "@kk/shared";
 
 import { GhostText } from "@/components/suspense-fallbacks/skeleton-line";
-
-/** Long enough to see the draft arrive; nothing is sent or read here. */
-const READING_MS = 1200;
-
-const INGREDIENTS = [
-  { amount: "6", name: "large eggs" },
-  { amount: "800 g", name: "crushed tomatoes" },
-  { amount: "1 cup", name: "red bell pepper, sliced" },
-  { amount: "1 cup", name: "onion, sliced" },
-  { amount: "1 tbsp", name: "garlic, minced" },
-  { amount: "2 tsp", name: "smoked paprika" },
-];
-
-type Phase = "filled" | "reading" | "empty";
-
-/** Announced only after someone uses the buttons, not on page load. */
-const ANNOUNCEMENTS: Record<Phase, string> = {
-  filled: "Example draft filled in",
-  reading: "Reading your photo…",
-  empty: "Example draft cleared",
-};
 
 /** The example's text, or a bar of the same size while there is no draft. */
 function DraftText({
   phase,
   children,
-}: Readonly<{ phase: Phase; children: string }>) {
+}: Readonly<{ phase: ExampleDraftPhase; children: string }>) {
   if (phase === "filled") return children;
   return (
     <GhostText className={phase === "empty" ? "animate-none" : undefined}>
@@ -69,14 +54,14 @@ function DraftField({
  * that lead nowhere.
  */
 export function PhotoDraftExample() {
-  const [phase, setPhase] = useState<Phase>("filled");
+  const [phase, setPhase] = useState<ExampleDraftPhase>("filled");
   const [used, setUsed] = useState(false);
   const fillRef = useRef<HTMLButtonElement>(null);
   const empty = phase !== "filled";
 
   useEffect(() => {
     if (phase !== "reading") return;
-    const timer = setTimeout(() => setPhase("filled"), READING_MS);
+    const timer = setTimeout(() => setPhase("filled"), EXAMPLE_DRAFT_READING_MS);
     return () => clearTimeout(timer);
   }, [phase]);
 
@@ -97,7 +82,7 @@ export function PhotoDraftExample() {
           </p>
           <Image
             src="/demo/shakshuka.jpg"
-            alt="Shakshuka in a brown clay pot beside a loaf of bread"
+            alt={EXAMPLE_DRAFT.photoAlt}
             width={1280}
             height={853}
             sizes="(min-width: 1280px) 592px, (min-width: 1024px) 50vw, 100vw"
@@ -110,7 +95,7 @@ export function PhotoDraftExample() {
               size="lg"
               className="bg-background"
               loading={phase === "reading"}
-              loadingText="Reading your photo…"
+              loadingText={EXAMPLE_DRAFT_ANNOUNCEMENTS.reading}
               onClick={() => {
                 setUsed(true);
                 setPhase("reading");
@@ -136,7 +121,7 @@ export function PhotoDraftExample() {
           </div>
           {/* Always mounted so changes are announced reliably. */}
           <p role="status" className="sr-only">
-            {used ? ANNOUNCEMENTS[phase] : null}
+            {used ? EXAMPLE_DRAFT_ANNOUNCEMENTS[phase] : null}
           </p>
         </div>
         <Card role="group" aria-labelledby="draft-title">
@@ -150,33 +135,30 @@ export function PhotoDraftExample() {
                 empty={empty}
                 className="col-span-3"
               >
-                <DraftText phase={phase}>Shakshuka</DraftText>
+                <DraftText phase={phase}>{EXAMPLE_DRAFT.title}</DraftText>
               </DraftField>
               <DraftField
                 label="Description"
                 empty={empty}
                 className="col-span-3"
               >
-                <DraftText phase={phase}>
-                  Eggs gently poached in a spiced tomato and pepper sauce,
-                  cooked and served in the same skillet.
-                </DraftText>
+                <DraftText phase={phase}>{EXAMPLE_DRAFT.description}</DraftText>
               </DraftField>
               <DraftField label="Prep (min)" empty={empty}>
-                <DraftText phase={phase}>10</DraftText>
+                <DraftText phase={phase}>{EXAMPLE_DRAFT.prepMinutes}</DraftText>
               </DraftField>
               <DraftField label="Cook (min)" empty={empty}>
-                <DraftText phase={phase}>25</DraftText>
+                <DraftText phase={phase}>{EXAMPLE_DRAFT.cookMinutes}</DraftText>
               </DraftField>
               <DraftField label="Servings" empty={empty}>
-                <DraftText phase={phase}>3</DraftText>
+                <DraftText phase={phase}>{EXAMPLE_DRAFT.servings}</DraftText>
               </DraftField>
             </dl>
             <div>
               <h4 className="font-medium">Ingredients</h4>
               {empty ? <p className="sr-only">Empty</p> : null}
               <ul aria-hidden={empty}>
-                {INGREDIENTS.map(({ amount, name }) => (
+                {EXAMPLE_DRAFT.ingredients.map(({ amount, name }) => (
                   <li
                     key={name}
                     className="flex gap-3 border-b border-foreground/15 py-2"
@@ -194,8 +176,7 @@ export function PhotoDraftExample() {
                 aria-hidden={empty}
                 className={cn("mt-3 text-muted-foreground", empty && "invisible")}
               >
-                Plus 3 more ingredients and 4 steps. Amounts, times and steps
-                are estimates, so check them before you save.
+                {EXAMPLE_DRAFT.note}
               </p>
             </div>
           </CardContent>

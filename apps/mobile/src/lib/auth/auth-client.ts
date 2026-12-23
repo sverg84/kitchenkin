@@ -23,8 +23,6 @@ export const authClient = createAuthClient({
 
 /** Cookie string persisted by `@better-auth/expo` — forward to the REST API. */
 export function getAuthCookie(): string {
-  if ("getCookie" in authClient && typeof authClient.getCookie === "function") {
-    return authClient.getCookie();
-  }
-  return "";
+  // Called without an `in` check: the client is a Proxy, where that is always false.
+  return authClient.getCookie();
 }

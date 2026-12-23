@@ -1,6 +1,6 @@
 import { act, screen, userEvent } from "@testing-library/react-native";
 
-import RecipesScreen from "@/app/(tabs)/index";
+import RecipesScreen from "@/app/(tabs)/recipes";
 import RecipeScreen from "@/app/recipe/[id]/index";
 import { connection, fakeApi, recipe, renderScreen } from "./render";
 import { mocks, signIn } from "./mocks";
@@ -30,6 +30,15 @@ describe("Recipes tab", () => {
     expect(await screen.findByText('No recipes match "curry"')).toBeOnTheScreen();
     expect(calls.at(-1)?.searchParams?.search).toBe("curry");
     jest.useRealTimers();
+  });
+
+  it("opens with the search Home sends, then uses it up", async () => {
+    mocks.params.current = { search: "soup" };
+    const { client, calls } = fakeApi({ "GET /api/recipes": () => connection([recipe()]) });
+    await renderScreen(<RecipesScreen />, client);
+    expect(screen.getByLabelText("Search recipes")).toHaveProp("value", "soup");
+    expect(calls.map((call) => call.searchParams?.search)).toEqual(["soup"]);
+    expect(mocks.router.setParams).toHaveBeenCalledWith({ search: undefined });
   });
 
   it("offers New recipe only when signed in", async () => {

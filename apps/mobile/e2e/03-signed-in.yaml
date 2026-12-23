@@ -4,33 +4,37 @@ appId: host.exp.Exponent
 tags:
   - signed-in
 ---
-- runFlow: _open-app.yaml
+- runFlow: _open-signed-out.yaml
 - tapOn: "Profile"
-- tapOn: "Email"
-- inputText: ${E2E_EMAIL}
-- tapOn: "Password"
-- inputText: ${E2E_PASSWORD}
-- tapOn: "Sign in with email"
+- runFlow: _sign-in.yaml
 - extendedWaitUntil:
     visible: "My recipes"
     timeout: 20000
-- assertVisible: "E2E Test Pancakes"
+- assertVisible: "E2E Test Pancakes.*"
 
 # Favorite a demo recipe from the list, then find it on the Favorites tab.
 - tapOn: "Recipes"
 - tapOn: "Save Margherita Pizza to favorites"
 - tapOn: "Favorites"
 - extendedWaitUntil:
-    visible: "Margherita Pizza"
+    visible: "Margherita Pizza.*"
     timeout: 15000
 
 # Edit the account's own recipe.
 - tapOn: "Profile"
-- tapOn: "E2E Test Pancakes"
+- tapOn: "E2E Test Pancakes.*"
 - tapOn: "Edit"
 - tapOn: "Description"
 - eraseText: 80
 - inputText: "Edited on the simulator."
+- scrollUntilVisible:
+    element: "Save changes"
+    speed: 80
+    timeout: 40000
+# The on-screen keyboard covers the button; a tap on an empty part of the form
+# (beside the Instructions heading) closes it.
+- tapOn:
+    point: "90%,22%"
 - tapOn: "Save changes"
 - extendedWaitUntil:
     visible: "Edited on the simulator."
@@ -41,7 +45,10 @@ tags:
 - tapOn: "Delete recipe"
 - tapOn: "Profile"
 - extendedWaitUntil:
-    notVisible: "E2E Test Pancakes"
+    notVisible: "E2E Test Pancakes.*"
     timeout: 15000
 
 - tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 15000

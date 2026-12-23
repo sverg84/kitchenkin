@@ -25,7 +25,7 @@ A full-stack recipe-sharing app. People post recipes with photos; KitchenKin tag
 - **Image pipeline.** Uploads are converted to WebP, named by their content hash (so duplicates are stored once), stored in S3, and served from CloudFront.
 - **Favorites and profiles.** Favorite any recipe, and see your own recipes and favorites on your profile.
 - **Sign-in** with Google or Reddit via Better Auth, on web and mobile.
-- **Mobile app.** An Expo app with everything above except the home page, built on [KKDS Mobile](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile). It runs in Expo Go, with no custom native code, and shares the web app's data and form logic through `@kk/client`.
+- **Mobile app.** An Expo app with everything above, built on [KKDS Mobile](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile). It runs in Expo Go, with no custom native code, and shares the web app's data and form logic through `@kk/client`.
 
 ## Architecture
 
@@ -66,7 +66,7 @@ The repo is a Bun workspace:
 | [`apps/web`](apps/web) | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint |
 | [`apps/mobile`](apps/mobile) | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic |
 | [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites |
-| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys. Used by web, mobile, and server. |
+| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys, and the home page's fixed content. Used by web, mobile, and server. |
 | [`packages/client`](packages/client) | React data and form logic shared by web and mobile: TanStack Query hooks (optimistic favorites), photo upload and drafts, and `useRecipeForm`. No DOM, Next.js or React Native imports. |
 | [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
 | [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
@@ -92,7 +92,7 @@ The repo is a Bun workspace:
 ## Status and limitations
 
 - **Web** is the primary, feature-complete client and is deployed at [kitchenkin.app](https://www.kitchenkin.app).
-- **Mobile** has the web app's recipe and account features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. It still opens on its recipe list; a native version of the web home page is planned. Store builds (EAS) are configured but not yet published.
+- **Mobile** has the web app's home page, recipe and account features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. Store builds (EAS) are configured but not yet published.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
 - Pull requests run lint, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.

@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { PHOTO_CREDITS_URL, SOURCE_URL } from "@/lib/site-links";
+import { PHOTO_CREDITS_URL, SOURCE_URL } from "@kk/shared";
 
 const linkClassName =
   "inline-block rounded-sm py-1 underline underline-offset-4 hover:text-foreground";

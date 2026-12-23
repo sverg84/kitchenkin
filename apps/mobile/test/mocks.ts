@@ -3,14 +3,14 @@ type Session = { user: { id: string; name: string; email: string; image: null } 
 
 const store = globalThis as unknown as {
   __kkMocks?: {
-    router: { push: jest.Mock; replace: jest.Mock; back: jest.Mock };
+    router: { push: jest.Mock; navigate: jest.Mock; replace: jest.Mock; back: jest.Mock; setParams: jest.Mock };
     params: { current: Record<string, string> };
     session: { current: Session };
   };
 };
 
 store.__kkMocks ??= {
-  router: { push: jest.fn(), replace: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), navigate: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn() },
   params: { current: {} },
   session: { current: null },
 };

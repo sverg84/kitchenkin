@@ -1,11 +1,12 @@
 # KitchenKin Mobile (Expo)
 
-The KitchenKin app for iOS and Android, at parity with the web app: browse and search recipes, recipe detail with servings scaling and allergens, favorites, your profile and recipes, create and edit with a photo (camera or library) and **Fill in from photo**, delete, Google and Reddit sign-in, and a Light / Dark / Match device setting.
+The KitchenKin app for iOS and Android, at parity with the web app: a home screen that introduces KitchenKin, browse and search recipes, recipe detail with servings scaling and allergens, favorites, your profile and recipes, create and edit with a photo (camera or library) and **Fill in from photo**, delete, Google and Reddit sign-in, and a Light / Dark / Match device setting.
 
 **It runs in Expo Go.** Every native module is one Expo Go bundles (`bun run check:expo-go` enforces it), so there is no development build to make, and a store build contains no custom native code.
 
 - UI: [`@sverg84/kkds-mobile`](https://github.com/sverg84/kkds/tree/main/artifacts/kitchenkin-mobile), KitchenKin's design system for React Native.
 - Data and forms: [`@kk/client`](../../packages/client), shared with the web app (queries, optimistic favorites, uploads, and `useRecipeForm`).
+- Home screen: the suggestions and example draft are fixed content in [`@kk/shared`](../../packages/shared/src/home-content.ts), used by both apps.
 - API: the web app's REST routes and Better Auth ([docs/api.md](../../docs/api.md)).
 
 ## Run it
@@ -46,11 +47,11 @@ cd ../.. && bun run check:expo-go
 
 ### End to end on the iOS simulator (Maestro)
 
-Flows in [`e2e/`](e2e) drive Expo Go on the booted simulator: browse and search, recipe detail, the Appearance setting, and, signed in with a local test account, favorites, edit and delete. They need Maestro (`brew install mobile-dev-inc/tap/maestro`) and a local stack:
+Flows in [`e2e/`](e2e) drive Expo Go on the booted simulator: the home screen, browse and search, recipe detail, the Appearance setting, and, signed in with a local test account, sharing a recipe, favorites, edit and delete. They need Maestro (`brew install mobile-dev-inc/tap/maestro`), Java 17 or later, and a local stack:
 
 ```bash
 createdb -T template0 kitchenkin_e2e
-export E2E_DATABASE_URL=postgresql://localhost:5432/kitchenkin_e2e
+export E2E_DATABASE_URL=postgresql://$(whoami)@localhost:5432/kitchenkin_e2e
 bun run e2e:prepare        # demo recipes + the test account (scripts/e2e/test-account.ts)
 
 # web, in E2E mode: email sign-in for the test account, no OAuth or Redis needed

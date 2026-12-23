@@ -7,10 +7,9 @@ import {
   CardContent,
   RecipeMetadata,
 } from "@sverg84/kkds-web/server";
+import { HOME_EXAMPLE_RECIPE, HOME_SUGGESTIONS } from "@kk/shared";
 
 import { HeroSearch } from "./hero-search";
-
-const SUGGESTIONS = ["Pasta", "Chicken", "Soup", "Salad"];
 
 export function Hero() {
   return (
@@ -41,7 +40,7 @@ export function Hero() {
             aria-labelledby="suggestions-label"
             className="flex flex-wrap gap-2"
           >
-            {SUGGESTIONS.map((term) => (
+            {HOME_SUGGESTIONS.map((term) => (
               <li key={term}>
                 <ButtonLink
                   render={<Link href={`/recipes?search=${term}`} />}
@@ -65,7 +64,7 @@ export function Hero() {
       <figure className="flex flex-col items-center">
         <Image
           src="/home/pad-thai.jpg"
-          alt="A blue plate of shrimp pad thai with lime, bean sprouts and crushed peanuts, seen from above"
+          alt={HOME_EXAMPLE_RECIPE.photoAlt}
           width={1204}
           height={1204}
           sizes="(min-width: 572px) 540px, 100vw"
@@ -76,11 +75,16 @@ export function Hero() {
         <figcaption className="relative -mt-18 max-w-full self-start">
           <Card size="sm">
             <CardContent className="flex flex-col gap-2.5">
-              <p className="text-lg font-semibold">Shrimp Pad Thai</p>
-              <RecipeMetadata prepMinutes={25} cookMinutes={10} />
+              <p className="text-lg font-semibold">
+                {HOME_EXAMPLE_RECIPE.title}
+              </p>
+              <RecipeMetadata
+                prepMinutes={HOME_EXAMPLE_RECIPE.prepMinutes}
+                cookMinutes={HOME_EXAMPLE_RECIPE.cookMinutes}
+              />
               <AllergenList
                 variant="inline"
-                allergens={["Eggs", "Fish", "Peanuts", "Shellfish"]}
+                allergens={HOME_EXAMPLE_RECIPE.allergens}
               />
             </CardContent>
           </Card>

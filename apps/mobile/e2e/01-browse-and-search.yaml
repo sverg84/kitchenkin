@@ -1,24 +1,27 @@
 # Signed out: browse, search, open a recipe, scale servings, tick an ingredient.
+# A recipe card is one link, read as "Title, tags, allergens, times…": match "Title.*".
 appId: host.exp.Exponent
 tags:
   - signed-out
 ---
-- runFlow: _open-app.yaml
-- assertVisible: "Margherita Pizza"
+- runFlow: _open-signed-out.yaml
+- tapOn: "Recipes"
+- assertVisible: "Margherita Pizza.*"
 - tapOn: "Search recipes"
 - inputText: "chowder"
+# Return closes the on-screen keyboard, which would take the next tap.
+- pressKey: Enter
 - extendedWaitUntil:
-    visible: "New England Clam Chowder"
+    visible: "New England Clam Chowder.*"
     timeout: 15000
-- assertNotVisible: "Margherita Pizza"
-- tapOn: "New England Clam Chowder"
+- assertNotVisible: "Margherita Pizza.*"
+- tapOn: "New England Clam Chowder.*"
 - assertVisible:
     text: "Ingredients"
 - tapOn: "Increase servings"
 - assertVisible: ".*servings.*"
 - scrollUntilVisible:
-    element: "Instructions"
-- assertVisible: "Step 1.*"
+    element: "Step 1.*"
 - tapOn:
     text: "Sign in to save New England Clam Chowder to favorites"
 - assertVisible: "Continue with Google"

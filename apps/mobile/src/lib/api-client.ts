@@ -2,10 +2,10 @@ import * as Linking from "expo-linking";
 
 import { createApiClient } from "@kk/shared";
 import { getAuthCookie } from "@/lib/auth/auth-client";
-import { resolveApiBase } from "@/lib/api";
+import { resolveApiOrigin } from "@/lib/api";
 
 export const mobileApiClient = createApiClient({
-  baseUrl: resolveApiBase(),
+  baseUrl: resolveApiOrigin(),
   credentials: "omit",
   getHeaders: () => {
     const cookie = getAuthCookie();

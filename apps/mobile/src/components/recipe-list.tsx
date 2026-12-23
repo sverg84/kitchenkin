@@ -1,23 +1,19 @@
 import type { ReactElement } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
 import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { CookingPot, TriangleAlert } from "lucide-react-native";
 import {
   Button,
   Empty,
   LoadMore,
-  RecipeCard,
   RecipeCardSkeleton,
   useKkdsTheme,
   type IconComponent,
 } from "@sverg84/kkds-mobile";
 import { flattenRecipePages } from "@kk/client";
-import { ApiRequestError, formatRecipeTagLabel, type RecipeConnection } from "@kk/shared";
+import { ApiRequestError, type RecipeConnection } from "@kk/shared";
 
-import { renderExpoImage } from "@/components/expo-image";
-import { FavoriteToggle } from "@/components/favorite-toggle";
-import { resolveImageUrl } from "@/lib/api";
+import { RecipeListCard } from "@/components/recipe-list-card";
 
 interface RecipeListProps {
   query: UseInfiniteQueryResult<InfiniteData<RecipeConnection>>;
@@ -45,7 +41,6 @@ export function RecipeList({
   header,
   showFavorites = true,
 }: RecipeListProps) {
-  const router = useRouter();
   const theme = useKkdsTheme();
   const recipes = flattenRecipePages(query.data);
   const loadMore = () => {
@@ -89,23 +84,7 @@ export function RecipeList({
         </View>
       }
       renderItem={({ item }) => (
-        <RecipeCard
-          title={item.title}
-          description={item.description}
-          imageUrl={resolveImageUrl(item.image?.src)}
-          tags={item.tags.map(formatRecipeTagLabel)}
-          allergens={item.allergens}
-          prepMinutes={item.prepMinutes}
-          cookMinutes={item.cookMinutes}
-          headingLevel={2}
-          onPress={() => router.push(`/recipe/${item.id}`)}
-          renderImage={renderExpoImage}
-          action={
-            showFavorites ? (
-              <FavoriteToggle recipeId={item.id} recipeTitle={item.title} favorited={item.isFavorited} />
-            ) : undefined
-          }
-        />
+        <RecipeListCard recipe={item} headingLevel={2} showFavorite={showFavorites} />
       )}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}

@@ -1,0 +1,25 @@
+# Signs in with the E2E test account, from a screen that shows the sign-in form.
+# Retries, because a busy simulator can scramble typed text.
+appId: host.exp.Exponent
+---
+- retry:
+    maxRetries: 2
+    commands:
+      - tapOn: "Email"
+      - eraseText: 60
+      - inputText: ${E2E_EMAIL}
+      # Return closes the on-screen keyboard, which covers the next field.
+      - pressKey: Enter
+      - assertVisible: ${E2E_EMAIL}
+      - tapOn: "Password"
+      - eraseText: 60
+      - inputText: ${E2E_PASSWORD}
+      - pressKey: Enter
+      - tapOn: "Sign in with email"
+      - extendedWaitUntil:
+          notVisible: "Sign in with email"
+          timeout: 15000
+# iOS may offer to save the password.
+- tapOn:
+    text: "Not Now"
+    optional: true

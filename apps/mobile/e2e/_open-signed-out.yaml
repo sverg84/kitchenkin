@@ -1,0 +1,17 @@
+# Opens the app signed out, even if an earlier run stopped while signed in.
+appId: host.exp.Exponent
+---
+- runFlow: _open-app.yaml
+- tapOn: "Profile"
+- extendedWaitUntil:
+    visible: "Sign out|Continue with Google"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Sign out"
+    commands:
+      - tapOn: "Sign out"
+- extendedWaitUntil:
+    visible: "Continue with Google"
+    timeout: 15000
+- tapOn: "Home"
