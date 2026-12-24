@@ -10,7 +10,7 @@
     "dev": "bun run --filter @kk/web dev",
     "dev:web": "bun run --filter @kk/web dev",
     "build": "bun run --filter @kk/web build",
-    "lint": "bun run --filter @kk/web lint",
+    "lint": "oxlint apps/web",
     "test": "bun run --filter @kk/domain --filter @kk/aws --filter @kk/redis --filter @kk/shared --filter @kk/client --filter @kk/web test",
     "typecheck": "bun run --filter @kk/db prisma:generate && cd apps/web && bunx tsc --noEmit -p .",
     "check:expo-go": "bun scripts/check-expo-go.ts",
@@ -32,5 +32,8 @@
   "resolutions": {
     "react": "19.3.0",
     "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "oxlint": "1.99.0"
   }
 }
