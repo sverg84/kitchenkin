@@ -139,3 +139,5 @@ Web page tests: `createdb -T template0 kitchenkin_web_e2e`, `bunx playwright ins
 ## Related
 
 [**KKDS: KitchenKin Design System**](https://github.com/sverg84/kkds). React components, design tokens, and light and dark themes derived from this app, published as [`@sverg84/kkds-web`](https://www.npmjs.com/package/@sverg84/kkds-web).
+
+When a KKDS release reaches npm, its release workflow starts Dependabot here, which opens one PR bumping `@sverg84/kkds-web`, `@sverg84/kkds-mobile` and `@sverg84/kkds-common` together ([`dependabot.yml`](.github/dependabot.yml)). Nothing merges automatically.

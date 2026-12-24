@@ -1,0 +1,29 @@
+# Keeps the KKDS packages (@sverg84/kkds-*) up to date. KKDS's release workflow
+# starts this entry through GitHub's API once a new version is on npm, so
+# `package-ecosystem` and `directory` must match what it sends
+# (sverg84/kkds, .github/scripts/bump-consumers.mjs).
+version: 2
+updates:
+  - package-ecosystem: bun
+    # The root covers every workspace: kkds-web in apps/web, kkds-mobile in
+    # apps/mobile and kkds-common in packages/client.
+    directory: /
+    schedule:
+      # Fallback only, in case a release could not start a run.
+      interval: weekly
+    allow:
+      - dependency-name: "@sverg84/kkds-*"
+    # One PR for all of them: web and mobile pin the exact kkds-common version
+    # they were released with, so bumping them apart installs two copies.
+    groups:
+      kkds:
+        patterns:
+          - "@sverg84/kkds-*"
+    # Dependabot waits 3 days before proposing a new version. KKDS is our own
+    # package, so it doesn't have to.
+    cooldown:
+      default-days: 3
+      exclude:
+        - "@sverg84/kkds-*"
+    commit-message:
+      prefix: "chore(deps)"
