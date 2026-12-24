@@ -61,7 +61,10 @@ export function PhotoDraftExample() {
 
   useEffect(() => {
     if (phase !== "reading") return;
-    const timer = setTimeout(() => setPhase("filled"), EXAMPLE_DRAFT_READING_MS);
+    const timer = setTimeout(
+      () => setPhase("filled"),
+      EXAMPLE_DRAFT_READING_MS,
+    );
     return () => clearTimeout(timer);
   }, [phase]);
 
@@ -174,7 +177,10 @@ export function PhotoDraftExample() {
               </ul>
               <p
                 aria-hidden={empty}
-                className={cn("mt-3 text-muted-foreground", empty && "invisible")}
+                className={cn(
+                  "mt-3 text-muted-foreground",
+                  empty && "invisible",
+                )}
               >
                 {EXAMPLE_DRAFT.note}
               </p>

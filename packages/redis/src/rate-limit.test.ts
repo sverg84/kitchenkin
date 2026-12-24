@@ -52,9 +52,9 @@ describe("checkRateLimit", () => {
   test("counts each user separately", async () => {
     const store = memoryStore();
     for (let i = 0; i < 4; i++) await checkRateLimit(store, options);
-    expect(
-      await checkRateLimit(store, { ...options, id: "user-2" }),
-    ).toEqual({ allowed: true });
+    expect(await checkRateLimit(store, { ...options, id: "user-2" })).toEqual({
+      allowed: true,
+    });
   });
 
   test("starts a fresh count in the next window", async () => {

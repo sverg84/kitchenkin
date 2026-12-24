@@ -36,14 +36,18 @@ function toError(error: unknown): RecipeActionResult {
   return {
     ok: false,
     error:
-      error instanceof Error ? error.message : "Something went wrong. Try again.",
+      error instanceof Error
+        ? error.message
+        : "Something went wrong. Try again.",
   };
 }
 
 export async function createRecipe(data: unknown): Promise<RecipeActionResult> {
   try {
     const userId = await authorizedInvariant();
-    const input = createRecipeInputSchema.parse(data) satisfies CreateRecipeInput;
+    const input = createRecipeInputSchema.parse(
+      data,
+    ) satisfies CreateRecipeInput;
     const recipe = await createRecipeForUser(userId, input);
     return { ok: true, id: recipe.id };
   } catch (error) {
@@ -54,7 +58,9 @@ export async function createRecipe(data: unknown): Promise<RecipeActionResult> {
 export async function updateRecipe(data: unknown): Promise<RecipeActionResult> {
   try {
     const userId = await authorizedInvariant();
-    const input = updateRecipeInputSchema.parse(data) satisfies UpdateRecipeInput;
+    const input = updateRecipeInputSchema.parse(
+      data,
+    ) satisfies UpdateRecipeInput;
     const recipe = await updateRecipeForUser(userId, input);
     revalidatePath(`/recipe/${recipe.id}`);
     return { ok: true, id: recipe.id };

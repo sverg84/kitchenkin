@@ -61,17 +61,17 @@ flowchart LR
 
 The repo is a Bun workspace:
 
-| Path | Role |
-| --- | --- |
-| [`apps/web`](apps/web) | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint |
-| [`apps/mobile`](apps/mobile) | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic |
-| [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites |
-| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys, and the home page's fixed content. Used by web, mobile, and server. |
+| Path                                 | Role                                                                                                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)               | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint                                                                                                |
+| [`apps/mobile`](apps/mobile)         | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic                                                                                                        |
+| [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites                                                                                                            |
+| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys, and the home page's fixed content. Used by web, mobile, and server.                                                                |
 | [`packages/client`](packages/client) | React data and form logic shared by web and mobile: TanStack Query hooks (optimistic favorites), photo upload and drafts, and `useRecipeForm`. No DOM, Next.js or React Native imports. |
-| [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
-| [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
-| [`packages/redis`](packages/redis) | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts) |
-| [`packages/db`](packages/db) | Prisma schema, migrations, generated client |
+| [`packages/aws`](packages/aws)       | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3                                                                                                        |
+| [`packages/auth`](packages/auth)     | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin)                                                                                                        |
+| [`packages/redis`](packages/redis)   | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts)                                                                                 |
+| [`packages/db`](packages/db)         | Prisma schema, migrations, generated client                                                                                                                                             |
 
 ### Design decisions
 
@@ -109,17 +109,17 @@ cd packages/db && bunx prisma migrate deploy && cd ../..
 bun run dev                  # http://localhost:3000
 ```
 
-| Variable (`apps/web/.env`) | Used for |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL (also needed by `prisma generate`) |
-| `AUTH_SECRET`, `BETTER_AUTH_URL` | Better Auth |
-| `AUTH_GOOGLE_ID` / `_SECRET`, `AUTH_REDDIT_ID` / `_SECRET` | OAuth sign-in |
-| `REDIS_URL` | Session secondary storage |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development) |
-| `AWS_CLOUDFRONT_URL` | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development) |
-| `AWS_BEDROCK_MODEL_ID` (optional) | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0` |
-| `AWS_BEDROCK_VISION_MODEL_ID` (optional) | Bedrock model or inference-profile ID for **Fill in from photo**. Falls back to `AWS_BEDROCK_MODEL_ID`. Recommended: the Claude Haiku 5.5 global inference profile (look up its ID with `aws bedrock list-inference-profiles`) |
-| `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional) | Defaults `us-west-2` and `us-west-1` |
+| Variable (`apps/web/.env`)                                    | Used for                                                                                                                                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                                | PostgreSQL (also needed by `prisma generate`)                                                                                                                                                                                  |
+| `AUTH_SECRET`, `BETTER_AUTH_URL`                              | Better Auth                                                                                                                                                                                                                    |
+| `AUTH_GOOGLE_ID` / `_SECRET`, `AUTH_REDDIT_ID` / `_SECRET`    | OAuth sign-in                                                                                                                                                                                                                  |
+| `REDIS_URL`                                                   | Session secondary storage                                                                                                                                                                                                      |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development)                                                                                                                                            |
+| `AWS_CLOUDFRONT_URL`                                          | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development)                                                                                                              |
+| `AWS_BEDROCK_MODEL_ID` (optional)                             | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0`                                                                                                        |
+| `AWS_BEDROCK_VISION_MODEL_ID` (optional)                      | Bedrock model or inference-profile ID for **Fill in from photo**. Falls back to `AWS_BEDROCK_MODEL_ID`. Recommended: the Claude Haiku 5.5 global inference profile (look up its ID with `aws bedrock list-inference-profiles`) |
+| `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional)              | Defaults `us-west-2` and `us-west-1`                                                                                                                                                                                           |
 
 To explore the UI without any of those services, run the [read-only demo mode](docs/demo.md) against a local database seeded with `bun run demo:seed`.
 

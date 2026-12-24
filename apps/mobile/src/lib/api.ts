@@ -3,7 +3,10 @@
  * `/api` (`/api/recipes`), so it isn't part of this.
  */
 export function resolveApiOrigin(): string {
-  return process.env.EXPO_PUBLIC_AUTH_ORIGIN?.trim().replace(/\/$/, "") || "http://127.0.0.1:3000";
+  return (
+    process.env.EXPO_PUBLIC_AUTH_ORIGIN?.trim().replace(/\/$/, "") ||
+    "http://127.0.0.1:3000"
+  );
 }
 
 /**

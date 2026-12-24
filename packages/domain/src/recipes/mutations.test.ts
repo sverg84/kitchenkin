@@ -3,9 +3,9 @@ import { beforeEach, describe, expect, mock, test } from "bun:test";
 const RECIPE_ID = "ckrecipe00000000000000001";
 
 const deleteImageInS3 = mock(async (_id: string) => {});
-const imageFindUnique = mock(
-  async (): Promise<{ id: string } | null> => ({ id: "old-hash" }),
-);
+const imageFindUnique = mock(async (): Promise<{ id: string } | null> => ({
+  id: "old-hash",
+}));
 const imageCount = mock(async () => 0);
 
 const calls: string[] = [];
@@ -113,8 +113,22 @@ describe("updateRecipeForUser ingredients", () => {
 
   test("deletes the old rows, then creates the new ones numbered in order", async () => {
     const ingredients = [
-      { section: null, name: "steak", amount: "1", unit: "lb", note: null, optional: false },
-      { section: "Sauce", name: "parsley", amount: null, unit: null, note: "chopped", optional: true },
+      {
+        section: null,
+        name: "steak",
+        amount: "1",
+        unit: "lb",
+        note: null,
+        optional: false,
+      },
+      {
+        section: "Sauce",
+        name: "parsley",
+        amount: null,
+        unit: null,
+        note: "chopped",
+        optional: true,
+      },
     ];
     await updateRecipeForUser("user-1", { id: RECIPE_ID, ingredients });
 

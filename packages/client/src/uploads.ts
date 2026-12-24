@@ -18,7 +18,11 @@ export type ImageFormDataBuilder = (image: ClientImageInput) => FormData;
 export const blobImageFormData: ImageFormDataBuilder = (image) => {
   const bytes = Uint8Array.from(atob(image.encoded), (c) => c.charCodeAt(0));
   const body = new FormData();
-  body.append("image", new Blob([bytes], { type: image.fileType }), image.fileName);
+  body.append(
+    "image",
+    new Blob([bytes], { type: image.fileType }),
+    image.fileName,
+  );
   return body;
 };
 
@@ -27,16 +31,22 @@ function hasServerMessage(error: ApiRequestError): boolean {
   return !error.message.startsWith("Request failed (");
 }
 
-const OFFLINE = "Couldn't reach KitchenKin. Check your connection and try again.";
+const OFFLINE =
+  "Couldn't reach KitchenKin. Check your connection and try again.";
 
 /** Uploads a recipe photo. Throws with a message the user can read. */
-export async function uploadRecipeImage(apiClient: ApiClient, body: FormData): Promise<ImageInput> {
+export async function uploadRecipeImage(
+  apiClient: ApiClient,
+  body: FormData,
+): Promise<ImageInput> {
   try {
     return await apiClient.post<ImageInput>("/api/image-upload", { body });
   } catch (error) {
     if (error instanceof ApiRequestError) {
       throw new Error(
-        error.status === 400 ? error.message : `Photo upload failed (${error.status}). Try again.`,
+        error.status === 400
+          ? error.message
+          : `Photo upload failed (${error.status}). Try again.`,
       );
     }
     throw new Error(OFFLINE);
@@ -44,7 +54,10 @@ export async function uploadRecipeImage(apiClient: ApiClient, body: FormData): P
 }
 
 /** Asks the server to draft a recipe from a photo. Throws with a message the user can read. */
-export async function draftRecipeFromPhoto(apiClient: ApiClient, body: FormData): Promise<RecipeDraft> {
+export async function draftRecipeFromPhoto(
+  apiClient: ApiClient,
+  body: FormData,
+): Promise<RecipeDraft> {
   let json: unknown;
   try {
     json = await apiClient.post<unknown>("/api/recipe-drafts", { body });
@@ -53,14 +66,20 @@ export async function draftRecipeFromPhoto(apiClient: ApiClient, body: FormData)
       // The route's messages (not food, rate limited, model failed) are
       // written for users; a response without one gets a generic message.
       throw new Error(
-        hasServerMessage(error) ? error.message : `Couldn't read the photo (${error.status}). Try again.`,
+        hasServerMessage(error)
+          ? error.message
+          : `Couldn't read the photo (${error.status}). Try again.`,
       );
     }
     throw new Error(OFFLINE);
   }
-  const parsed = recipeDraftSchema.safeParse((json as { draft?: unknown } | null)?.draft);
+  const parsed = recipeDraftSchema.safeParse(
+    (json as { draft?: unknown } | null)?.draft,
+  );
   if (!parsed.success) {
-    throw new Error("Couldn't read the photo. Try again, or fill in the recipe yourself.");
+    throw new Error(
+      "Couldn't read the photo. Try again, or fill in the recipe yourself.",
+    );
   }
   return parsed.data;
 }

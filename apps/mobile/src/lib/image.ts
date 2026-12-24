@@ -23,7 +23,9 @@ export type PickResult =
  * it to a JPEG no larger than 1600px. iPhones shoot HEIC, which the server
  * can't decode, and full-size photos are over Vercel's body limit.
  */
-export async function pickRecipeImage(source: "library" | "camera"): Promise<PickResult> {
+export async function pickRecipeImage(
+  source: "library" | "camera",
+): Promise<PickResult> {
   const permission =
     source === "camera"
       ? await ImagePicker.requestCameraPermissionsAsync()
@@ -37,7 +39,10 @@ export async function pickRecipeImage(source: "library" | "camera"): Promise<Pic
           : "KitchenKin needs photo access to choose a photo. Turn it on in Settings.",
     };
   }
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 1 };
+  const options: ImagePicker.ImagePickerOptions = {
+    mediaTypes: ["images"],
+    quality: 1,
+  };
   const result =
     source === "camera"
       ? await ImagePicker.launchCameraAsync(options)
@@ -48,7 +53,14 @@ export async function pickRecipeImage(source: "library" | "camera"): Promise<Pic
   const longEdge = Math.max(asset.width, asset.height);
   const resize =
     longEdge > MAX_EDGE
-      ? [{ resize: asset.width >= asset.height ? { width: MAX_EDGE } : { height: MAX_EDGE } }]
+      ? [
+          {
+            resize:
+              asset.width >= asset.height
+                ? { width: MAX_EDGE }
+                : { height: MAX_EDGE },
+          },
+        ]
       : [];
   const jpeg = await ImageManipulator.manipulateAsync(asset.uri, resize, {
     compress: 0.85,
@@ -73,12 +85,18 @@ export async function pickRecipeImage(source: "library" | "camera"): Promise<Pic
  * upload sends the picked JPEG by URI. `uriFor` returns the file of the
  * image the form holds.
  */
-export function nativeImageFormData(uriFor: (image: ClientImageInput) => string | undefined): ImageFormDataBuilder {
+export function nativeImageFormData(
+  uriFor: (image: ClientImageInput) => string | undefined,
+): ImageFormDataBuilder {
   return (image) => {
     const uri = uriFor(image);
     if (!uri) throw new Error("Choose the photo again.");
     const body = new FormData();
-    body.append("image", { uri, name: image.fileName, type: image.fileType } as unknown as Blob);
+    body.append("image", {
+      uri,
+      name: image.fileName,
+      type: image.fileType,
+    } as unknown as Blob);
     return body;
   };
 }

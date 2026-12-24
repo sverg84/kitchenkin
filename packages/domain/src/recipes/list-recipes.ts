@@ -3,10 +3,7 @@ import "server-only";
 import type { RecipeConnection } from "@kk/shared";
 import { prisma, type Prisma } from "@kk/db";
 
-import {
-  decodeRecipeCursor,
-  encodeRecipeCursor,
-} from "./cursor";
+import { decodeRecipeCursor, encodeRecipeCursor } from "./cursor";
 import {
   mapRecipeToDto,
   recipeSelectWithViewer,
@@ -138,10 +135,7 @@ export async function listRecipes({
 
 export async function listMyRecipes(
   userId: string,
-  {
-    first = 24,
-    after,
-  }: { first?: number; after?: string | null },
+  { first = 24, after }: { first?: number; after?: string | null },
 ): Promise<RecipeConnection> {
   const recipes = await fetchRecipePage(
     { authorId: userId },
@@ -162,7 +156,4 @@ export async function listFavoriteRecipes(
 }
 
 export { fetchRecipePage, recipeSearchWhere };
-export {
-  decodeRecipeCursor,
-  encodeRecipeCursor,
-} from "./cursor";
+export { decodeRecipeCursor, encodeRecipeCursor } from "./cursor";

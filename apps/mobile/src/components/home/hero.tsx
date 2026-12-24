@@ -29,15 +29,24 @@ export function Hero() {
 
   return (
     <HomeSection>
-      <Heading level={1} weight="bold" maxFontSizeMultiplier={HEADING_MAX_SCALE} style={styles.title}>
+      <Heading
+        level={1}
+        weight="bold"
+        maxFontSizeMultiplier={HEADING_MAX_SCALE}
+        style={styles.title}
+      >
         What are you cooking tonight?
       </Heading>
       <Text size="lg" tone="muted">
-        KitchenKin is a shared recipe box for home cooks. Find something to make, keep the ones you love, and add your
-        own.
+        KitchenKin is a shared recipe box for home cooks. Find something to
+        make, keep the ones you love, and add your own.
       </Text>
       <View style={styles.search}>
-        <RecipeSearchBar value={query} onValueChange={setQuery} onSubmit={(value) => openRecipes(value.trim())} />
+        <RecipeSearchBar
+          value={query}
+          onValueChange={setQuery}
+          onSubmit={(value) => openRecipes(value.trim())}
+        />
         <Button size="lg" onPress={() => openRecipes(query.trim())}>
           Find recipes
         </Button>
@@ -47,12 +56,21 @@ export function Hero() {
           Try
         </Text>
         {HOME_SUGGESTIONS.map((term) => (
-          <Button key={term} variant="outline" aria-label={`Search for ${term}`} onPress={() => openRecipes(term)}>
+          <Button
+            key={term}
+            variant="outline"
+            aria-label={`Search for ${term}`}
+            onPress={() => openRecipes(term)}
+          >
             {term}
           </Button>
         ))}
       </View>
-      <Button variant="link" style={styles.link} onPress={() => openRecipes("")}>
+      <Button
+        variant="link"
+        style={styles.link}
+        onPress={() => openRecipes("")}
+      >
         Browse all recipes
       </Button>
       <View>
@@ -73,7 +91,10 @@ export function Hero() {
             prepMinutes={HOME_EXAMPLE_RECIPE.prepMinutes}
             cookMinutes={HOME_EXAMPLE_RECIPE.cookMinutes}
           />
-          <AllergenList variant="inline" allergens={HOME_EXAMPLE_RECIPE.allergens} />
+          <AllergenList
+            variant="inline"
+            allergens={HOME_EXAMPLE_RECIPE.allergens}
+          />
         </Card>
       </View>
     </HomeSection>
@@ -84,8 +105,24 @@ const styles = StyleSheet.create({
   // Above the KKDS type scale, like the web page's title.
   title: { fontSize: 40, lineHeight: 44 },
   search: { gap: 8 },
-  suggestions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  suggestions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
   link: { alignSelf: "flex-start", paddingHorizontal: 0 },
-  photo: { width: "100%", maxWidth: 480, aspectRatio: 1, borderRadius: 9999, alignSelf: "center" },
-  caption: { gap: 10, marginTop: -72, alignSelf: "flex-start", maxWidth: "100%" },
+  photo: {
+    width: "100%",
+    maxWidth: 480,
+    aspectRatio: 1,
+    borderRadius: 9999,
+    alignSelf: "center",
+  },
+  caption: {
+    gap: 10,
+    marginTop: -72,
+    alignSelf: "flex-start",
+    maxWidth: "100%",
+  },
 });

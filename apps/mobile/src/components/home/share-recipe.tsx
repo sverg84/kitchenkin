@@ -14,18 +14,28 @@ export function ShareRecipe() {
 
   const share = async () => {
     // Just after launch the session may still be loading: wait for the answer.
-    const current = isPending ? (await authClient.getSession().catch(() => null))?.data : session;
+    const current = isPending
+      ? (await authClient.getSession().catch(() => null))?.data
+      : session;
     if (current?.user) router.push("/recipe/new");
     else router.push({ pathname: "/sign-in", params: { next: "/recipe/new" } });
   };
 
   return (
     <HomeSection background="primary">
-      <SectionTitle color="primaryForeground">What’s the dish everyone asks you for?</SectionTitle>
+      <SectionTitle color="primaryForeground">
+        What’s the dish everyone asks you for?
+      </SectionTitle>
       <Text size="lg" weight="medium" color="primaryForeground">
-        Put it where they can find it. Your recipes and your favorites stay together on your profile.
+        Put it where they can find it. Your recipes and your favorites stay
+        together on your profile.
       </Text>
-      <View style={{ backgroundColor: theme.colors.background, borderRadius: theme.tokens.radius.md }}>
+      <View
+        style={{
+          backgroundColor: theme.colors.background,
+          borderRadius: theme.tokens.radius.md,
+        }}
+      >
         <Button variant="outline" size="lg" onPress={() => void share()}>
           Share a recipe
         </Button>

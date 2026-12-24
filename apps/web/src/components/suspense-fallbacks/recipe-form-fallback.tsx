@@ -139,9 +139,9 @@ export function RecipeFormFallback({
                 </span>
                 <p className="leading-normal">
                   <GhostText>
-                    Amounts can be whole numbers, fractions (1/2), mixed
-                    numbers (2 1/2), decimals or ranges (2-3). Leave the amount
-                    empty for things like salt to taste.
+                    Amounts can be whole numbers, fractions (1/2), mixed numbers
+                    (2 1/2), decimals or ranges (2-3). Leave the amount empty
+                    for things like salt to taste.
                   </GhostText>
                 </p>
               </div>

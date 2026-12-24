@@ -27,7 +27,9 @@ const getNextPageParam = (lastPage: RecipeConnection) =>
 export function flattenRecipePages(
   data: InfiniteData<RecipeConnection> | undefined,
 ): RecipeDTO[] {
-  return data?.pages.flatMap((page) => page.edges.map((edge) => edge.node)) ?? [];
+  return (
+    data?.pages.flatMap((page) => page.edges.map((edge) => edge.node)) ?? []
+  );
 }
 
 /** Sets `isFavorited` on a recipe in every cached list and its detail. */
@@ -53,8 +55,9 @@ export function patchRecipeFavoritedInCaches(
       };
     },
   );
-  queryClient.setQueryData<RecipeDTO>(queryKeys.recipes.detail(recipeId), (recipe) =>
-    recipe ? { ...recipe, isFavorited: favorited } : recipe,
+  queryClient.setQueryData<RecipeDTO>(
+    queryKeys.recipes.detail(recipeId),
+    (recipe) => (recipe ? { ...recipe, isFavorited: favorited } : recipe),
   );
 }
 
@@ -83,7 +86,10 @@ export function useMyRecipes(options: { enabled?: boolean } = {}) {
     queryKey: queryKeys.recipes.mine(),
     queryFn: ({ pageParam }) =>
       apiClient.get<RecipeConnection>("/api/recipes/mine", {
-        searchParams: { first: RECIPE_PAGE_SIZE, after: pageParam ?? undefined },
+        searchParams: {
+          first: RECIPE_PAGE_SIZE,
+          after: pageParam ?? undefined,
+        },
       }),
     initialPageParam: null as string | null,
     getNextPageParam,
@@ -98,7 +104,10 @@ export function useFavoriteRecipes(options: { enabled?: boolean } = {}) {
     queryKey: queryKeys.recipes.favorites(),
     queryFn: ({ pageParam }) =>
       apiClient.get<RecipeConnection>("/api/recipes/favorites", {
-        searchParams: { first: RECIPE_PAGE_SIZE, after: pageParam ?? undefined },
+        searchParams: {
+          first: RECIPE_PAGE_SIZE,
+          after: pageParam ?? undefined,
+        },
       }),
     initialPageParam: null as string | null,
     getNextPageParam,
@@ -125,13 +134,21 @@ export function useSetFavorite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ recipeId, favorited }: { recipeId: string; favorited: boolean }) =>
+    mutationFn: ({
+      recipeId,
+      favorited,
+    }: {
+      recipeId: string;
+      favorited: boolean;
+    }) =>
       apiClient.post<SetFavoriteResponse>(`/api/recipes/${recipeId}/favorite`, {
         body: { favorited },
       }),
     onMutate: async ({ recipeId, favorited }) => {
       await queryClient.cancelQueries({ queryKey: queryKeys.recipes.all });
-      const previous = queryClient.getQueriesData({ queryKey: queryKeys.recipes.all });
+      const previous = queryClient.getQueriesData({
+        queryKey: queryKeys.recipes.all,
+      });
       patchRecipeFavoritedInCaches(queryClient, recipeId, favorited);
       return { previous };
     },
@@ -143,7 +160,9 @@ export function useSetFavorite() {
     onSuccess: (result, { recipeId }) => {
       patchRecipeFavoritedInCaches(queryClient, recipeId, result.favorited);
       onFavoriteChange?.({ recipeId, favorited: result.favorited });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.recipes.favorites() });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.recipes.favorites(),
+      });
     },
   });
 }
@@ -155,7 +174,8 @@ export function useCreateRecipe() {
   return useMutation({
     mutationFn: (input: CreateRecipeInput) =>
       apiClient.post<{ id: string }>("/api/recipes", { body: input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
   });
 }
 
@@ -165,8 +185,11 @@ export function useUpdateRecipe() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateRecipeInput) =>
-      apiClient.patch<{ id: string }>(`/api/recipes/${input.id}`, { body: input }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
+      apiClient.patch<{ id: string }>(`/api/recipes/${input.id}`, {
+        body: input,
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all }),
   });
 }
 
@@ -175,7 +198,8 @@ export function useDeleteRecipe() {
   const { apiClient } = useKkClient();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => apiClient.delete<{ success: true }>(`/api/recipes/${id}`),
+    mutationFn: (id: string) =>
+      apiClient.delete<{ success: true }>(`/api/recipes/${id}`),
     onSuccess: (_result, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.recipes.detail(id) });
       return queryClient.invalidateQueries({ queryKey: queryKeys.recipes.all });

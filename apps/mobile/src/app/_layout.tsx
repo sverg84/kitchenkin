@@ -46,7 +46,10 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <KkClientProvider apiClient={mobileApiClient}>
-        <KkdsThemeProvider preference={theme.preference} onPreferenceChange={theme.setPreference}>
+        <KkdsThemeProvider
+          preference={theme.preference}
+          onPreferenceChange={theme.setPreference}
+        >
           <AppStack />
         </KkdsThemeProvider>
       </KkClientProvider>
@@ -62,17 +65,35 @@ function AppStack() {
       <Stack
         screenOptions={{
           headerTintColor: theme.colors.primaryText,
-          headerTitleStyle: { fontFamily: theme.fonts.semibold, color: theme.colors.foreground },
+          headerTitleStyle: {
+            fontFamily: theme.fonts.semibold,
+            color: theme.colors.foreground,
+          },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: theme.colors.background },
         }}
       >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false, title: "KitchenKin" }} />
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerShown: false, title: "KitchenKin" }}
+        />
         {/* "Back", because any of the tabs can be behind it. */}
-        <Stack.Screen name="recipe/[id]/index" options={{ title: "", headerBackTitle: "Back" }} />
-        <Stack.Screen name="recipe/[id]/edit" options={{ title: "Edit recipe", presentation: "modal" }} />
-        <Stack.Screen name="recipe/new" options={{ title: "New recipe", presentation: "modal" }} />
-        <Stack.Screen name="sign-in" options={{ title: "Sign in", presentation: "modal" }} />
+        <Stack.Screen
+          name="recipe/[id]/index"
+          options={{ title: "", headerBackTitle: "Back" }}
+        />
+        <Stack.Screen
+          name="recipe/[id]/edit"
+          options={{ title: "Edit recipe", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="recipe/new"
+          options={{ title: "New recipe", presentation: "modal" }}
+        />
+        <Stack.Screen
+          name="sign-in"
+          options={{ title: "Sign in", presentation: "modal" }}
+        />
       </Stack>
     </ThemeProvider>
   );

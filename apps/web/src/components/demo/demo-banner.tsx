@@ -11,8 +11,8 @@ export function DemoBanner() {
       className="border-b bg-muted/60 text-muted-foreground"
     >
       <p className="mx-auto max-w-7xl px-4 py-2 text-center text-xs sm:text-sm">
-        Demo environment with sample recipes. Read-only: sign-in and editing
-        are disabled.{" "}
+        Demo environment with sample recipes. Read-only: sign-in and editing are
+        disabled.{" "}
         <a href={SOURCE_URL} className={linkClassName}>
           View source
         </a>

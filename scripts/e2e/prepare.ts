@@ -20,16 +20,31 @@ import { E2E_ACCOUNT, E2E_OWN_RECIPE_TITLE } from "./test-account";
 
 const repoRoot = join(import.meta.dir, "../..");
 
-function run(command: string, args: string[], env: Record<string, string>, cwd = repoRoot) {
-  const result = spawnSync(command, args, { cwd, env: { ...process.env, ...env }, stdio: "inherit" });
-  if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed`);
+function run(
+  command: string,
+  args: string[],
+  env: Record<string, string>,
+  cwd = repoRoot,
+) {
+  const result = spawnSync(command, args, {
+    cwd,
+    env: { ...process.env, ...env },
+    stdio: "inherit",
+  });
+  if (result.status !== 0)
+    throw new Error(`${command} ${args.join(" ")} failed`);
 }
 
 async function main() {
   const { databaseUrl, database } = requireE2eDatabase();
 
   console.log(`Migrating ${database}…`);
-  run("bunx", ["prisma", "migrate", "deploy"], { DATABASE_URL: databaseUrl }, join(repoRoot, "packages/db"));
+  run(
+    "bunx",
+    ["prisma", "migrate", "deploy"],
+    { DATABASE_URL: databaseUrl },
+    join(repoRoot, "packages/db"),
+  );
 
   // @kk/db builds its client from DATABASE_URL at import time.
   process.env.DATABASE_URL = databaseUrl;
@@ -38,14 +53,22 @@ async function main() {
     // A previous run's account: its recipes, then the user (sessions,
     // accounts and favorites go with it). The demo seed refuses to run
     // while any other user exists.
-    await prisma.recipe.deleteMany({ where: { author: { email: E2E_ACCOUNT.email } } });
+    await prisma.recipe.deleteMany({
+      where: { author: { email: E2E_ACCOUNT.email } },
+    });
     await prisma.user.deleteMany({ where: { email: E2E_ACCOUNT.email } });
 
     console.log("Seeding the demo recipes…");
-    run("bun", ["scripts/demo/seed-demo.ts", "--apply"], { DEMO_DATABASE_URL: databaseUrl });
+    run("bun", ["scripts/demo/seed-demo.ts", "--apply"], {
+      DEMO_DATABASE_URL: databaseUrl,
+    });
 
     const user = await prisma.user.create({
-      data: { email: E2E_ACCOUNT.email, name: E2E_ACCOUNT.name, emailVerified: true },
+      data: {
+        email: E2E_ACCOUNT.email,
+        name: E2E_ACCOUNT.name,
+        emailVerified: true,
+      },
     });
     await prisma.account.create({
       data: {
@@ -63,7 +86,11 @@ async function main() {
         prepMinutes: 10,
         cookMinutes: 15,
         servings: 4,
-        instructions: ["Whisk the dry ingredients.", "Whisk in milk and egg.", "Cook on a hot griddle."],
+        instructions: [
+          "Whisk the dry ingredients.",
+          "Whisk in milk and egg.",
+          "Cook on a hot griddle.",
+        ],
         tags: ["Breakfast"],
         allergens: ["Dairy", "Eggs", "Wheat"],
         author: { connect: { id: user.id } },
@@ -76,7 +103,9 @@ async function main() {
         },
       },
     });
-    console.log(`\nReady: ${E2E_ACCOUNT.email} owns "${E2E_OWN_RECIPE_TITLE}".`);
+    console.log(
+      `\nReady: ${E2E_ACCOUNT.email} owns "${E2E_OWN_RECIPE_TITLE}".`,
+    );
   } finally {
     await prisma.$disconnect();
   }

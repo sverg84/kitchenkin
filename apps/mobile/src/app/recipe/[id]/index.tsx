@@ -44,7 +44,11 @@ export default function RecipeScreen() {
   if (isPending) {
     return (
       <View style={styles.page} aria-busy accessibilityLabel="Loading recipe">
-        <Skeleton height={null} radius={12} style={{ aspectRatio: 16 / 9, width: "100%" }} />
+        <Skeleton
+          height={null}
+          radius={12}
+          style={{ aspectRatio: 16 / 9, width: "100%" }}
+        />
         <Skeleton width="70%" height={32} />
         <Skeleton width="50%" />
         <Skeleton width="90%" />
@@ -53,7 +57,11 @@ export default function RecipeScreen() {
   }
   if (error || !recipe) {
     return (
-      <Empty icon={TriangleAlert} title="Couldn't load this recipe" description={error ? errorDescription(error) : undefined}>
+      <Empty
+        icon={TriangleAlert}
+        title="Couldn't load this recipe"
+        description={error ? errorDescription(error) : undefined}
+      >
         <Button variant="outline" onPress={() => void refetch()}>
           Try again
         </Button>
@@ -70,11 +78,20 @@ export default function RecipeScreen() {
         options={{
           title: recipe.title,
           headerRight: () => (
-            <FavoriteToggle recipeId={recipe.id} recipeTitle={recipe.title} favorited={recipe.isFavorited} />
+            <FavoriteToggle
+              recipeId={recipe.id}
+              recipeTitle={recipe.title}
+              favorited={recipe.isFavorited}
+            />
           ),
         }}
       />
-      <RecipeImage src={resolveImageUrl(recipe.image?.src)} alt="" priority renderImage={renderExpoImage} />
+      <RecipeImage
+        src={resolveImageUrl(recipe.image?.src)}
+        alt=""
+        priority
+        renderImage={renderExpoImage}
+      />
       <Heading level={1} size="2xl">
         {recipe.title}
       </Heading>
@@ -98,26 +115,49 @@ export default function RecipeScreen() {
       <AllergenList allergens={recipe.allergens} headingLevel={2} />
       {isOwner ? (
         <View style={styles.actions}>
-          <Button variant="outline" icon={Pencil} onPress={() => router.push(`/recipe/${recipe.id}/edit`)}>
+          <Button
+            variant="outline"
+            icon={Pencil}
+            onPress={() => router.push(`/recipe/${recipe.id}/edit`)}
+          >
             Edit
           </Button>
-          <Button variant="outline" icon={Trash2} onPress={() => setConfirmDelete(true)}>
+          <Button
+            variant="outline"
+            icon={Trash2}
+            onPress={() => setConfirmDelete(true)}
+          >
             Delete
           </Button>
         </View>
       ) : null}
       {deleteError ? (
-        <Alert variant="destructive" icon={TriangleAlert} title="Couldn't delete the recipe" description={deleteError} />
+        <Alert
+          variant="destructive"
+          icon={TriangleAlert}
+          title="Couldn't delete the recipe"
+          description={deleteError}
+        />
       ) : null}
 
       <SectionHeading
         trailing={
-          <ServingsStepper value={shownServings} onValueChange={setServings} min={1} max={100} hideLabel />
+          <ServingsStepper
+            value={shownServings}
+            onValueChange={setServings}
+            min={1}
+            max={100}
+            hideLabel
+          />
         }
       >
         Ingredients
       </SectionHeading>
-      <IngredientList ingredients={recipe.ingredients} scale={shownServings / recipe.servings} checkable />
+      <IngredientList
+        ingredients={recipe.ingredients}
+        scale={shownServings / recipe.servings}
+        checkable
+      />
       <RecipeSteps title="Instructions" steps={recipe.instructions} />
 
       <AlertDialog

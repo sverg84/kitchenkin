@@ -89,7 +89,8 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
     type,
     initialRecipe,
     imageFormData: blobImageFormData,
-    save: (values) => (type === "create" ? createRecipe(values) : updateRecipe(values)),
+    save: (values) =>
+      type === "create" ? createRecipe(values) : updateRecipe(values),
     onSaved: ({ id, title }) => {
       toast.add({
         title: type === "create" ? "Recipe created" : "Recipe saved",
@@ -240,7 +241,9 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
               <Field invalid={fieldState.invalid}>
                 <FieldLabel>Recipe title</FieldLabel>
                 <FieldControl render={<Input />} {...field} disabled={busy} />
-                <FieldError>{fieldMessage("title", fieldState.error)}</FieldError>
+                <FieldError>
+                  {fieldMessage("title", fieldState.error)}
+                </FieldError>
               </Field>
             )}
           />
@@ -285,7 +288,9 @@ export function RecipeForm({ initialRecipe, type }: Readonly<RecipeFormProps>) {
                       </InputGroupAddon>
                     </InputGroup>
                     <FieldDescription>{description}</FieldDescription>
-                    <FieldError>{fieldMessage(name, fieldState.error)}</FieldError>
+                    <FieldError>
+                      {fieldMessage(name, fieldState.error)}
+                    </FieldError>
                   </Field>
                 )}
               />

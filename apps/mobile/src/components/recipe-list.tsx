@@ -1,6 +1,9 @@
 import type { ReactElement } from "react";
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type {
+  InfiniteData,
+  UseInfiniteQueryResult,
+} from "@tanstack/react-query";
 import { CookingPot, TriangleAlert } from "lucide-react-native";
 import {
   Button,
@@ -44,7 +47,8 @@ export function RecipeList({
   const theme = useKkdsTheme();
   const recipes = flattenRecipePages(query.data);
   const loadMore = () => {
-    if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
+    if (query.hasNextPage && !query.isFetchingNextPage)
+      void query.fetchNextPage();
   };
 
   let body: ReactElement | null = null;
@@ -57,7 +61,11 @@ export function RecipeList({
     );
   } else if (query.isError) {
     body = (
-      <Empty icon={TriangleAlert} title="Couldn't load recipes" description={errorDescription(query.error)}>
+      <Empty
+        icon={TriangleAlert}
+        title="Couldn't load recipes"
+        description={errorDescription(query.error)}
+      >
         <Button variant="outline" onPress={() => void query.refetch()}>
           Try again
         </Button>
@@ -84,7 +92,11 @@ export function RecipeList({
         </View>
       }
       renderItem={({ item }) => (
-        <RecipeListCard recipe={item} headingLevel={2} showFavorite={showFavorites} />
+        <RecipeListCard
+          recipe={item}
+          headingLevel={2}
+          showFavorite={showFavorites}
+        />
       )}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
@@ -94,7 +106,11 @@ export function RecipeList({
             hasMore={Boolean(query.hasNextPage)}
             loading={query.isFetchingNextPage}
             onLoadMore={loadMore}
-            endMessage={(query.data?.pages.length ?? 0) > 1 ? "You've seen every recipe" : undefined}
+            endMessage={
+              (query.data?.pages.length ?? 0) > 1
+                ? "You've seen every recipe"
+                : undefined
+            }
           />
         ) : undefined
       }
@@ -112,7 +128,9 @@ export function RecipeList({
 
 /** The server's message, or a plain one when the request never got an answer. */
 export function errorDescription(error: Error): string {
-  return error instanceof ApiRequestError ? error.message : "Check your connection and try again.";
+  return error instanceof ApiRequestError
+    ? error.message
+    : "Check your connection and try again.";
 }
 
 const styles = StyleSheet.create({

@@ -44,7 +44,10 @@ const fixtureSchema = recipeInputBaseSchema
       const seen = new Set<string>();
       for (const recipe of recipes) {
         if (seen.has(recipe[key])) {
-          ctx.addIssue({ code: "custom", message: `Duplicate ${key}: ${recipe[key]}` });
+          ctx.addIssue({
+            code: "custom",
+            message: `Duplicate ${key}: ${recipe[key]}`,
+          });
         }
         seen.add(recipe[key]);
       }
@@ -78,7 +81,9 @@ async function main() {
   const apply = process.argv.includes("--apply");
   const databaseUrl = process.env.DEMO_DATABASE_URL?.trim();
   if (!databaseUrl) {
-    throw new Error("Set DEMO_DATABASE_URL to the demo database connection string.");
+    throw new Error(
+      "Set DEMO_DATABASE_URL to the demo database connection string.",
+    );
   }
 
   const recipes = fixtureSchema.parse(readJson("recipes.json"));
@@ -88,7 +93,9 @@ async function main() {
       .parse(readJson("images.json"))
       .map((image) => [image.slug, image]),
   );
-  const missingImages = recipes.filter((r) => !images.has(r.slug)).map((r) => r.slug);
+  const missingImages = recipes
+    .filter((r) => !images.has(r.slug))
+    .map((r) => r.slug);
   if (missingImages.length > 0) {
     console.warn(`No image for: ${missingImages.join(", ")}`);
   }
@@ -128,7 +135,9 @@ async function main() {
       console.log(`${apply ? "" : "[dry run] "}${action}: ${recipe.title}`);
     }
     if (!apply) {
-      console.log(`\n${recipes.length} recipes validated. Re-run with --apply to write.`);
+      console.log(
+        `\n${recipes.length} recipes validated. Re-run with --apply to write.`,
+      );
       return;
     }
 

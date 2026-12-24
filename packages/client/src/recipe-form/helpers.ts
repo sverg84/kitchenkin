@@ -47,7 +47,10 @@ const FIELD_MESSAGES: Record<string, string> = {
 };
 
 /** A field's message for people: the plain-language one where Zod's is generic. */
-export function fieldMessage(name: string, error: FieldError | undefined): string | undefined {
+export function fieldMessage(
+  name: string,
+  error: FieldError | undefined,
+): string | undefined {
   if (!error) return undefined;
   return FIELD_MESSAGES[name] ?? error.message;
 }
@@ -65,15 +68,19 @@ export const emptyIngredient = (): RecipeDraft["ingredients"][number] => ({
  * A recipe's stored ingredients as editor rows: a section row before each
  * run of rows that share a section, and blank strings for missing parts.
  */
-export function toFormIngredients(ingredients: RecipeDTO["ingredients"]): IngredientFormEntry[] {
-  const rows = ingredients.map(({ section, name, amount, unit, note, optional }) => ({
-    section,
-    name,
-    amount: amount ?? "",
-    unit: unit ?? "",
-    note: note ?? "",
-    optional,
-  }));
+export function toFormIngredients(
+  ingredients: RecipeDTO["ingredients"],
+): IngredientFormEntry[] {
+  const rows = ingredients.map(
+    ({ section, name, amount, unit, note, optional }) => ({
+      section,
+      name,
+      amount: amount ?? "",
+      unit: unit ?? "",
+      note: note ?? "",
+      optional,
+    }),
+  );
   // Rows have no `id` or `section` left, so they match the form schema.
   return toIngredientEditorEntries(rows) as IngredientFormEntry[];
 }
@@ -94,7 +101,9 @@ export function recipeFormDefaults(
     cookMinutes: initialRecipe?.cookMinutes ?? "",
     servings: initialRecipe?.servings ?? DEFAULT_SERVINGS,
     yieldLabel: initialRecipe?.yieldLabel ?? "",
-    instructions: initialRecipe?.instructions.length ? initialRecipe.instructions : [""],
+    instructions: initialRecipe?.instructions.length
+      ? initialRecipe.instructions
+      : [""],
     // Editor rows, section headings included. Rows need no id, so the form
     // holds exactly what the schema accepts.
     ingredients: initialRecipe?.ingredients.length
@@ -131,7 +140,9 @@ export type DraftField = (typeof DRAFT_FIELDS)[number];
 export function draftFormValues(draft: RecipeDraft): RecipeDraft {
   return {
     ...draft,
-    ingredients: draft.ingredients.length ? draft.ingredients : [emptyIngredient()],
+    ingredients: draft.ingredients.length
+      ? draft.ingredients
+      : [emptyIngredient()],
     instructions: draft.instructions.length ? draft.instructions : [""],
   };
 }

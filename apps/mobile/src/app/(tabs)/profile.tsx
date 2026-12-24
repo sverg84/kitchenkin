@@ -31,7 +31,12 @@ const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
 function ThemeSetting() {
   const theme = useKkdsTheme();
   return (
-    <Select label="Appearance" value={theme.preference} onValueChange={theme.setPreference} options={THEME_OPTIONS} />
+    <Select
+      label="Appearance"
+      value={theme.preference}
+      onValueChange={theme.setPreference}
+      options={THEME_OPTIONS}
+    />
   );
 }
 
@@ -45,7 +50,10 @@ export default function ProfileScreen() {
   if (!user) {
     return (
       <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
-        <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          contentContainerStyle={styles.page}
+          keyboardShouldPersistTaps="handled"
+        >
           <ScreenTitle>Profile</ScreenTitle>
           {isPending || DEMO_MODE ? null : (
             <Card>
@@ -86,7 +94,9 @@ export default function ProfileScreen() {
               <Button
                 variant="outline"
                 icon={LogOut}
-                onPress={() => void signOutAndClearQueries(authClient, queryClient)}
+                onPress={() =>
+                  void signOutAndClearQueries(authClient, queryClient)
+                }
               >
                 Sign out
               </Button>

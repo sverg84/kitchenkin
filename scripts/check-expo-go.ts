@@ -91,7 +91,8 @@ function findPackageDir(name: string, fromDir: string): string | undefined {
   let dir = fromDir;
   for (;;) {
     const candidate = join(dir, "node_modules", name);
-    if (existsSync(join(candidate, "package.json"))) return realpathSync(candidate);
+    if (existsSync(join(candidate, "package.json")))
+      return realpathSync(candidate);
     const parent = dirname(dir);
     if (parent === dir) return undefined;
     dir = parent;
@@ -99,26 +100,36 @@ function findPackageDir(name: string, fromDir: string): string | undefined {
 }
 
 function hasNativeCode(pkgDir: string): boolean {
-  return ["ios", "android", "expo-module.config.json", "react-native.config.js"].some((entry) =>
-    existsSync(join(pkgDir, entry)),
-  );
+  return [
+    "ios",
+    "android",
+    "expo-module.config.json",
+    "react-native.config.js",
+  ].some((entry) => existsSync(join(pkgDir, entry)));
 }
 
 // --- Dependencies -----------------------------------------------------------
 
 const expoDir = findPackageDir(SDK_PACKAGE, appRoot);
 if (!expoDir) {
-  console.error(`Cannot find the \`expo\` package from ${appName}. Run \`bun install\` first.`);
+  console.error(
+    `Cannot find the \`expo\` package from ${appName}. Run \`bun install\` first.`,
+  );
   process.exit(1);
 }
-const bundled = readJson<Record<string, string>>(join(expoDir, "bundledNativeModules.json"));
+const bundled = readJson<Record<string, string>>(
+  join(expoDir, "bundledNativeModules.json"),
+);
 const sdkVersion = readJson<PackageJson>(join(expoDir, "package.json")).version;
 
 function collectTree(pkgDir: string, into: Set<string>) {
   if (into.has(pkgDir)) return;
   into.add(pkgDir);
   const pkg = readJson<PackageJson>(join(pkgDir, "package.json"));
-  for (const dep of Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies })) {
+  for (const dep of Object.keys({
+    ...pkg.dependencies,
+    ...pkg.optionalDependencies,
+  })) {
     const depDir = findPackageDir(dep, pkgDir);
     if (depDir) collectTree(depDir, into);
   }
@@ -131,10 +142,18 @@ const visited = new Set<string>();
 let nativeCount = 0;
 
 /** Walks production dependencies (devDependencies only for the app itself). */
-function visit(name: string, fromDir: string, via: string[], optional: boolean) {
+function visit(
+  name: string,
+  fromDir: string,
+  via: string[],
+  optional: boolean,
+) {
   const pkgDir = findPackageDir(name, fromDir);
   if (!pkgDir) {
-    if (!optional) errors.push(`${[...via, name].join(" > ")}: not installed (run \`bun install\`).`);
+    if (!optional)
+      errors.push(
+        `${[...via, name].join(" > ")}: not installed (run \`bun install\`).`,
+      );
     return;
   }
   if (visited.has(pkgDir) || sdkDirs.has(pkgDir)) return;
@@ -144,7 +163,9 @@ function visit(name: string, fromDir: string, via: string[], optional: boolean) 
   const chain = [...via, `${name}@${pkg.version}`].join(" > ");
 
   if (FORBIDDEN.has(name)) {
-    errors.push(`${chain}: ${name} needs a development build; Expo Go cannot load it.`);
+    errors.push(
+      `${chain}: ${name} needs a development build; Expo Go cannot load it.`,
+    );
   }
 
   if (hasNativeCode(pkgDir)) {
@@ -163,8 +184,10 @@ function visit(name: string, fromDir: string, via: string[], optional: boolean) 
     }
   }
 
-  for (const dep of Object.keys(pkg.dependencies ?? {})) visit(dep, pkgDir, [...via, name], false);
-  for (const dep of Object.keys(pkg.optionalDependencies ?? {})) visit(dep, pkgDir, [...via, name], true);
+  for (const dep of Object.keys(pkg.dependencies ?? {}))
+    visit(dep, pkgDir, [...via, name], false);
+  for (const dep of Object.keys(pkg.optionalDependencies ?? {}))
+    visit(dep, pkgDir, [...via, name], true);
 }
 
 const directDeps = {
@@ -180,13 +203,17 @@ for (const name of Object.keys(directDeps)) {
 
 // @expo/config evaluates app.json and app.config.{js,ts} the way Expo CLI does.
 const requireFromExpo = createRequire(join(expoDir, "package.json"));
-const { getConfig } = requireFromExpo("@expo/config") as typeof import("@expo/config");
+const { getConfig } = requireFromExpo(
+  "@expo/config",
+) as typeof import("@expo/config");
 // Plugins must load for `exp.plugins` to be kept, as in `expo start`.
 let exp: ReturnType<typeof getConfig>["exp"];
 try {
   ({ exp } = getConfig(appRoot, { skipSDKVersionRequirement: true }));
 } catch (error) {
-  console.error(`Cannot read the app config of ${appName}: ${(error as Error).message}`);
+  console.error(
+    `Cannot read the app config of ${appName}: ${(error as Error).message}`,
+  );
   process.exit(1);
 }
 

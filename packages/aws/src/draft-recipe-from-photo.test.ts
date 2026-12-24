@@ -15,7 +15,10 @@ const photo = readFileSync(
 );
 
 /** In-memory stand-in for BedrockRuntimeClient.send: no AWS calls. */
-function stubBedrock(content: Array<{ type: string; text?: string }>, extra = {}) {
+function stubBedrock(
+  content: Array<{ type: string; text?: string }>,
+  extra = {},
+) {
   const calls: InvokeModelCommand[] = [];
   const client = {
     async send(command: unknown) {
@@ -23,7 +26,11 @@ function stubBedrock(content: Array<{ type: string; text?: string }>, extra = {}
         throw new Error("unexpected command");
       }
       calls.push(command);
-      const body = JSON.stringify({ content, stop_reason: "end_turn", ...extra });
+      const body = JSON.stringify({
+        content,
+        stop_reason: "end_turn",
+        ...extra,
+      });
       return { body: new TextEncoder().encode(body) };
     },
   };
@@ -45,10 +52,28 @@ const modelDraft = {
   ingredients: [
     { name: "large eggs", amount: "6", unit: "", note: "", optional: false },
     { name: "olive oil", amount: "2", unit: "tbsp", note: "", optional: false },
-    { name: "garlic", amount: "2-3", unit: "clove", note: "minced", optional: false },
-    { name: "crushed tomatoes", amount: "a can", unit: "can", note: "", optional: false },
+    {
+      name: "garlic",
+      amount: "2-3",
+      unit: "clove",
+      note: "minced",
+      optional: false,
+    },
+    {
+      name: "crushed tomatoes",
+      amount: "a can",
+      unit: "can",
+      note: "",
+      optional: false,
+    },
     { name: "salt", amount: "", unit: "", note: "to taste", optional: false },
-    { name: "feta", amount: "1/4", unit: "cup", note: "crumbled", optional: "yes" },
+    {
+      name: "feta",
+      amount: "1/4",
+      unit: "cup",
+      note: "crumbled",
+      optional: "yes",
+    },
   ],
   instructions: ["Soften the onion and pepper.", "Add the tomatoes.", ""],
   tags: ["Vegetarian", "Breakfast", "Brunchy"],
@@ -69,15 +94,51 @@ describe("draftRecipeFromPhoto", () => {
         cookMinutes: 25,
         ingredients: [
           // Counted items have no unit.
-          { name: "large eggs", amount: "6", unit: "", note: "", optional: false },
-          { name: "olive oil", amount: "2", unit: "tbsp", note: "", optional: false },
+          {
+            name: "large eggs",
+            amount: "6",
+            unit: "",
+            note: "",
+            optional: false,
+          },
+          {
+            name: "olive oil",
+            amount: "2",
+            unit: "tbsp",
+            note: "",
+            optional: false,
+          },
           // Ranges are kept.
-          { name: "garlic", amount: "2-3", unit: "clove", note: "minced", optional: false },
+          {
+            name: "garlic",
+            amount: "2-3",
+            unit: "clove",
+            note: "minced",
+            optional: false,
+          },
           // Not a valid amount: kept as written, so the form flags it.
-          { name: "crushed tomatoes", amount: "a can", unit: "can", note: "", optional: false },
-          { name: "salt", amount: "", unit: "", note: "to taste", optional: false },
+          {
+            name: "crushed tomatoes",
+            amount: "a can",
+            unit: "can",
+            note: "",
+            optional: false,
+          },
+          {
+            name: "salt",
+            amount: "",
+            unit: "",
+            note: "to taste",
+            optional: false,
+          },
           // A non-boolean `optional` falls back to false.
-          { name: "feta", amount: "1/4", unit: "cup", note: "crumbled", optional: false },
+          {
+            name: "feta",
+            amount: "1/4",
+            unit: "cup",
+            note: "crumbled",
+            optional: false,
+          },
         ],
         instructions: ["Soften the onion and pepper.", "Add the tomatoes."],
         // Unknown tag dropped, the rest sorted.
@@ -108,14 +169,24 @@ describe("draftRecipeFromPhoto", () => {
     expect(body.output_config.format.type).toBe("json_schema");
     expect(body.output_config.format.schema.required).toContain("ingredients");
     const row = body.output_config.format.schema.properties.ingredients.items;
-    expect(row.required).toEqual(["name", "amount", "unit", "note", "optional"]);
+    expect(row.required).toEqual([
+      "name",
+      "amount",
+      "unit",
+      "note",
+      "optional",
+    ]);
 
     const image = body.messages[0].content[0];
     expect(image.type).toBe("image");
     expect(image.source.media_type).toBe("image/jpeg");
-    const meta = await sharp(Buffer.from(image.source.data, "base64")).metadata();
+    const meta = await sharp(
+      Buffer.from(image.source.data, "base64"),
+    ).metadata();
     expect(meta.format).toBe("jpeg");
-    expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBeLessThanOrEqual(1568);
+    expect(Math.max(meta.width ?? 0, meta.height ?? 0)).toBeLessThanOrEqual(
+      1568,
+    );
     expect(meta.exif).toBeUndefined();
   });
 
@@ -146,9 +217,9 @@ describe("draftRecipeFromPhoto", () => {
 
   test("throws PhotoDraftError on non-JSON output", async () => {
     const { target } = stubBedrock([textBlock("Looks like shakshuka!")]);
-    await expect(draftRecipeFromPhoto({ buffer: photo }, target)).rejects.toBeInstanceOf(
-      PhotoDraftError,
-    );
+    await expect(
+      draftRecipeFromPhoto({ buffer: photo }, target),
+    ).rejects.toBeInstanceOf(PhotoDraftError);
   });
 
   test("throws PhotoDraftError when the photo can't be decoded", async () => {
@@ -161,8 +232,8 @@ describe("draftRecipeFromPhoto", () => {
 
   test("throws PhotoDraftError on a refusal", async () => {
     const { target } = stubBedrock([], { stop_reason: "refusal" });
-    await expect(draftRecipeFromPhoto({ buffer: photo }, target)).rejects.toBeInstanceOf(
-      PhotoDraftError,
-    );
+    await expect(
+      draftRecipeFromPhoto({ buffer: photo }, target),
+    ).rejects.toBeInstanceOf(PhotoDraftError);
   });
 });

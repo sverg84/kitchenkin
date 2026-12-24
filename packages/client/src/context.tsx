@@ -23,7 +23,11 @@ export function KkClientProvider({
   children,
   ...config
 }: KkClientConfig & { children: ReactNode }) {
-  return <KkClientContext.Provider value={config}>{children}</KkClientContext.Provider>;
+  return (
+    <KkClientContext.Provider value={config}>
+      {children}
+    </KkClientContext.Provider>
+  );
 }
 
 export function useKkClient(): KkClientConfig {

@@ -28,7 +28,8 @@ function socialProviders() {
   const configured = (id: string, secret: string) =>
     Boolean(envStr([id]) && envStr([secret]));
   // In E2E mode a provider without credentials is left out instead of failing startup.
-  const include = (id: string, secret: string) => !e2eAuth || configured(id, secret);
+  const include = (id: string, secret: string) =>
+    !e2eAuth || configured(id, secret);
   return {
     ...(include("AUTH_GOOGLE_ID", "AUTH_GOOGLE_SECRET")
       ? {

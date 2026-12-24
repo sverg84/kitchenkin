@@ -46,8 +46,12 @@ export async function createRecipeForUser(
 ): Promise<{ id: string }> {
   assertWritable();
 
-  const { image: imageData, ingredients, tags: inputTags, ...recipeData } =
-    input;
+  const {
+    image: imageData,
+    ingredients,
+    tags: inputTags,
+    ...recipeData
+  } = input;
 
   const allergens = await detectAllergens(input);
   const tags = await resolveTags(inputTags, input);
@@ -84,9 +88,7 @@ export async function updateRecipeForUser(
   } = input;
 
   const allergens =
-    recipeData.title && ingredients
-      ? await detectAllergens(input)
-      : undefined;
+    recipeData.title && ingredients ? await detectAllergens(input) : undefined;
 
   let detectInput: Pick<
     UpdateRecipeInput,
@@ -100,9 +102,7 @@ export async function updateRecipeForUser(
   if (
     inputTags !== undefined &&
     inputTags.length === 0 &&
-    (!detectInput.title ||
-      !detectInput.description ||
-      !detectInput.ingredients)
+    (!detectInput.title || !detectInput.description || !detectInput.ingredients)
   ) {
     const existing = await prisma.recipe.findUniqueOrThrow({
       where: { id },

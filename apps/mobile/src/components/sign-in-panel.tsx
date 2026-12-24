@@ -51,7 +51,13 @@ export function SignInPanel({ onSignedIn }: { onSignedIn?: () => void }) {
           {`Continue with ${provider.label}`}
         </Button>
       ))}
-      {error ? <Alert variant="destructive" title="Couldn't sign in" description={error} /> : null}
+      {error ? (
+        <Alert
+          variant="destructive"
+          title="Couldn't sign in"
+          description={error}
+        />
+      ) : null}
       {E2E_AUTH ? <TestSignIn onSignedIn={finish} /> : null}
     </View>
   );
@@ -67,8 +73,19 @@ function TestSignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
       <Text size="sm" weight="semibold">
         Test account (local E2E only)
       </Text>
-      <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
-      <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry />
+      <TextField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        autoCapitalize="none"
+        keyboardType="email-address"
+      />
+      <TextField
+        label="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      />
       <Button
         loading={busy}
         onPress={async () => {
@@ -76,10 +93,13 @@ function TestSignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
           setError(null);
           try {
             const result = await authClient.signIn.email({ email, password });
-            if (result.error) setError(result.error.message ?? "Couldn't sign in");
+            if (result.error)
+              setError(result.error.message ?? "Couldn't sign in");
             else await onSignedIn();
           } catch {
-            setError("Couldn't reach KitchenKin. Check your connection and try again.");
+            setError(
+              "Couldn't reach KitchenKin. Check your connection and try again.",
+            );
           } finally {
             setBusy(false);
           }
@@ -87,7 +107,13 @@ function TestSignIn({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
       >
         Sign in with email
       </Button>
-      {error ? <Alert variant="destructive" title="Couldn't sign in" description={error} /> : null}
+      {error ? (
+        <Alert
+          variant="destructive"
+          title="Couldn't sign in"
+          description={error}
+        />
+      ) : null}
     </View>
   );
 }

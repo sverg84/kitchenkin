@@ -3,7 +3,12 @@
  * apps/mobile (Expo). React, TanStack Query and react-hook-form only: no DOM,
  * Next.js or React Native imports, so both apps run the same code.
  */
-export { KkClientProvider, useKkClient, type FavoriteChange, type KkClientConfig } from "./context";
+export {
+  KkClientProvider,
+  useKkClient,
+  type FavoriteChange,
+  type KkClientConfig,
+} from "./context";
 export {
   RECIPE_PAGE_SIZE,
   flattenRecipePages,

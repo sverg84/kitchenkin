@@ -18,9 +18,7 @@ export function HeroSearch() {
         event.preventDefault();
         const search = query.trim();
         router.push(
-          search
-            ? `/recipes?${new URLSearchParams({ search })}`
-            : "/recipes",
+          search ? `/recipes?${new URLSearchParams({ search })}` : "/recipes",
         );
       }}
     >

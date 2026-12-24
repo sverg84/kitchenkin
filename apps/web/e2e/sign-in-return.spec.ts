@@ -24,7 +24,9 @@ test("a heart comes back to the same search", async ({ page }) => {
   );
 });
 
-test("switching between login and sign-up keeps the way back", async ({ page }) => {
+test("switching between login and sign-up keeps the way back", async ({
+  page,
+}) => {
   await open(page, "/login?next=/recipe/new");
   await page.getByRole("main").getByRole("link", { name: "Sign up" }).click();
   await expect(page).toHaveURL("/register?next=%2Frecipe%2Fnew");
@@ -38,7 +40,11 @@ test("pages that need an account come back after sign-in", async ({ page }) => {
   await expect(page).toHaveURL("/login?next=%2Frecipe%2Fnew");
 });
 
-for (const next of ["https://evil.example", "//evil.example", "/a/..//evil.example"]) {
+for (const next of [
+  "https://evil.example",
+  "//evil.example",
+  "/a/..//evil.example",
+]) {
   test(`${next} is not a way back`, async ({ page }) => {
     await open(page, `/login?${new URLSearchParams({ next })}`);
     expect(await returnAddress(page, "Sign in with Google")).toBe("/");

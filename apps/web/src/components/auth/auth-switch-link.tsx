@@ -8,8 +8,7 @@ import { safeReturnPath, signInHref } from "@/lib/auth/return-path";
 
 type Props = Readonly<{ href: "/login" | "/register"; children: string }>;
 
-const className =
-  "font-medium text-primary-text underline underline-offset-4";
+const className = "font-medium text-primary-text underline underline-offset-4";
 
 /** Link between login and sign-up that keeps the page to return to. */
 export function AuthSwitchLink(props: Props) {

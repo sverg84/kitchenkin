@@ -45,6 +45,10 @@ async function render(svg: string, size: number, file: string) {
 
 await render(square, 1024, "icon.png");
 await render(centered(mark, 0.62), 1024, "android-icon-foreground.png");
-await render(monochrome(centered(mark, 0.62)), 1024, "android-icon-monochrome.png");
+await render(
+  monochrome(centered(mark, 0.62)),
+  1024,
+  "android-icon-monochrome.png",
+);
 await render(source, 512, "splash-icon.png");
 await render(source, 48, "favicon.png");

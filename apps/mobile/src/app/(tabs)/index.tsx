@@ -15,10 +15,17 @@ import { DEMO_MODE } from "@/lib/demo-mode";
 export default function HomeScreen() {
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+      >
         {DEMO_MODE ? (
           <View style={styles.demo}>
-            <Alert icon={Info} title="Demo" description={DEMO_READ_ONLY_MESSAGE} />
+            <Alert
+              icon={Info}
+              title="Demo"
+              description={DEMO_READ_ONLY_MESSAGE}
+            />
           </View>
         ) : null}
         <Hero />

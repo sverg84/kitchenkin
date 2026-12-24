@@ -11,7 +11,9 @@ import { runE2eScript } from "./scripts";
 
 test.beforeAll(() => runE2eScript("clear-recipes.ts"));
 
-test("without recipes, the home page leaves their section out", async ({ page }) => {
+test("without recipes, the home page leaves their section out", async ({
+  page,
+}) => {
   await open(page, "/");
   await page.waitForLoadState("networkidle");
   await expect(

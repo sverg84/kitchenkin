@@ -1,8 +1,21 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { AccessibilityInfo, StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+  AccessibilityInfo,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Image } from "expo-image";
 import { Sparkles } from "lucide-react-native";
-import { Button, Card, Heading, Skeleton, Text, useKkdsTheme, type TextProps } from "@sverg84/kkds-mobile";
+import {
+  Button,
+  Card,
+  Heading,
+  Skeleton,
+  Text,
+  useKkdsTheme,
+  type TextProps,
+} from "@sverg84/kkds-mobile";
 import {
   EXAMPLE_DRAFT,
   EXAMPLE_DRAFT_ANNOUNCEMENTS,
@@ -17,19 +30,32 @@ const STACK_SCALE = 1.4;
 
 /** Queued, so it follows what the screen reader is already saying about a button. */
 function announcePhase(phase: ExampleDraftPhase) {
-  AccessibilityInfo.announceForAccessibilityWithOptions(EXAMPLE_DRAFT_ANNOUNCEMENTS[phase], { queue: true });
+  AccessibilityInfo.announceForAccessibilityWithOptions(
+    EXAMPLE_DRAFT_ANNOUNCEMENTS[phase],
+    { queue: true },
+  );
 }
 
-type FocusTarget = Parameters<typeof AccessibilityInfo.sendAccessibilityEvent>[0];
+type FocusTarget = Parameters<
+  typeof AccessibilityInfo.sendAccessibilityEvent
+>[0];
 
 /** Moves the screen reader to `button`. */
 function focusOn(button: ComponentRef<typeof Button> | null) {
   // KKDS's types carry their own copy of React Native's element type.
-  if (button) AccessibilityInfo.sendAccessibilityEvent(button as unknown as FocusTarget, "focus");
+  if (button)
+    AccessibilityInfo.sendAccessibilityEvent(
+      button as unknown as FocusTarget,
+      "focus",
+    );
 }
 
 /** The example's text, or a bar of the same size while there is no draft. */
-function DraftText({ phase, children, ...props }: TextProps & { phase: ExampleDraftPhase; children: string }) {
+function DraftText({
+  phase,
+  children,
+  ...props
+}: TextProps & { phase: ExampleDraftPhase; children: string }) {
   const theme = useKkdsTheme();
   if (phase === "filled") return <Text {...props}>{children}</Text>;
   return (
@@ -43,7 +69,10 @@ function DraftText({ phase, children, ...props }: TextProps & { phase: ExampleDr
         <View
           style={[
             StyleSheet.absoluteFill,
-            { backgroundColor: theme.colors.muted, borderRadius: theme.tokens.radius.md },
+            {
+              backgroundColor: theme.colors.muted,
+              borderRadius: theme.tokens.radius.md,
+            },
           ]}
         />
       )}
@@ -69,7 +98,15 @@ function DraftField({ label, phase, inRow, children }: DraftFieldProps) {
       style={[styles.field, inRow && styles.fieldInRow]}
     >
       <Text weight="medium">{label}</Text>
-      <View style={[styles.value, { borderColor: theme.colors.input, borderRadius: theme.tokens.radius.md }]}>
+      <View
+        style={[
+          styles.value,
+          {
+            borderColor: theme.colors.input,
+            borderRadius: theme.tokens.radius.md,
+          },
+        ]}
+      >
         <DraftText phase={phase}>{children}</DraftText>
       </View>
     </View>
@@ -87,13 +124,20 @@ function DraftIngredients({ phase }: { phase: ExampleDraftPhase }) {
         Ingredients
       </Heading>
       {/* Without a draft the whole list is one item, "Ingredients: Empty". */}
-      <View accessible={empty} aria-label={empty ? "Ingredients: Empty" : undefined}>
+      <View
+        accessible={empty}
+        aria-label={empty ? "Ingredients: Empty" : undefined}
+      >
         {EXAMPLE_DRAFT.ingredients.map(({ amount, name }) => (
           <View
             key={name}
             accessible={!empty}
             aria-label={empty ? undefined : `${amount} ${name}`}
-            style={[styles.ingredient, inRow && styles.ingredientInRow, { borderColor: theme.colors.border }]}
+            style={[
+              styles.ingredient,
+              inRow && styles.ingredientInRow,
+              { borderColor: theme.colors.border },
+            ]}
           >
             <View style={inRow && { width: 64 * fontScale }}>
               <DraftText phase={phase} weight="semibold">
@@ -106,7 +150,11 @@ function DraftIngredients({ phase }: { phase: ExampleDraftPhase }) {
           </View>
         ))}
       </View>
-      <Text aria-hidden={empty} tone="muted" style={[styles.note, empty && styles.invisible]}>
+      <Text
+        aria-hidden={empty}
+        tone="muted"
+        style={[styles.note, empty && styles.invisible]}
+      >
         {EXAMPLE_DRAFT.note}
       </Text>
     </View>
@@ -139,8 +187,9 @@ export function PhotoDraftExample() {
     <HomeSection background="muted">
       <SectionTitle>Add a photo and we’ll draft the recipe</SectionTitle>
       <Text size="lg" tone="muted">
-        Take a picture of the finished dish. KitchenKin fills in the title, ingredients, steps and times, and you fix
-        whatever it got wrong before you share it.
+        Take a picture of the finished dish. KitchenKin fills in the title,
+        ingredients, steps and times, and you fix whatever it got wrong before
+        you share it.
       </Text>
       <Image
         source={require("../../../assets/images/home/shakshuka.jpg")}
@@ -150,7 +199,15 @@ export function PhotoDraftExample() {
         accessibilityLabel={EXAMPLE_DRAFT.photoAlt}
       />
       <View style={styles.actions}>
-        <View style={[styles.fillBackground, { backgroundColor: theme.colors.background, borderRadius: theme.tokens.radius.md }]}>
+        <View
+          style={[
+            styles.fillBackground,
+            {
+              backgroundColor: theme.colors.background,
+              borderRadius: theme.tokens.radius.md,
+            },
+          ]}
+        >
           <Button
             ref={fillRef}
             variant="outline"
@@ -165,7 +222,9 @@ export function PhotoDraftExample() {
           >
             {/* Its own Text, so that large text wraps beside the icon. */}
             <Text weight="medium" style={styles.fillLabel}>
-              {reading ? EXAMPLE_DRAFT_ANNOUNCEMENTS.reading : "Fill in from photo"}
+              {reading
+                ? EXAMPLE_DRAFT_ANNOUNCEMENTS.reading
+                : "Fill in from photo"}
             </Text>
           </Button>
         </View>
@@ -212,7 +271,12 @@ export function PhotoDraftExample() {
 
 const styles = StyleSheet.create({
   photo: { width: "100%", aspectRatio: 16 / 9 },
-  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+  },
   fillBackground: { maxWidth: "100%" },
   fill: { paddingHorizontal: 20 },
   fillLabel: { flexShrink: 1 },

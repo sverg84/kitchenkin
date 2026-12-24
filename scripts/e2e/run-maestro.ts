@@ -20,7 +20,9 @@ import { E2E_ACCOUNT } from "./test-account";
 const flowsDir = join(import.meta.dir, "../../apps/mobile/e2e");
 const filter = process.argv[2];
 const flows = readdirSync(flowsDir)
-  .filter((file) => /^\d.*\.yaml$/.test(file) && (!filter || file.includes(filter)))
+  .filter(
+    (file) => /^\d.*\.yaml$/.test(file) && (!filter || file.includes(filter)),
+  )
   .map((file) => join(flowsDir, file));
 
 if (flows.length === 0) {
@@ -37,7 +39,11 @@ const env = {
 /** Expo Go's floating tools button covers the header's right-hand button. */
 const TOOLS_BUTTON = ["host.exp.Exponent", "EXDevMenuShowFloatingActionButton"];
 function simulatorDefaults(...args: string[]) {
-  return spawnSync("xcrun", ["simctl", "spawn", "booted", "defaults", ...args], { encoding: "utf8" });
+  return spawnSync(
+    "xcrun",
+    ["simctl", "spawn", "booted", "defaults", ...args],
+    { encoding: "utf8" },
+  );
 }
 const before = simulatorDefaults("read", ...TOOLS_BUTTON);
 simulatorDefaults("write", ...TOOLS_BUTTON, "-bool", "false");
@@ -56,7 +62,12 @@ const result = spawnSync(
 
 // Put the developer's own setting back.
 if (before.status === 0) {
-  simulatorDefaults("write", ...TOOLS_BUTTON, "-bool", before.stdout.trim() === "1" ? "true" : "false");
+  simulatorDefaults(
+    "write",
+    ...TOOLS_BUTTON,
+    "-bool",
+    before.stdout.trim() === "1" ? "true" : "false",
+  );
 } else {
   simulatorDefaults("delete", ...TOOLS_BUTTON);
 }

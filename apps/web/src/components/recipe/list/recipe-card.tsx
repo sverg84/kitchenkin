@@ -27,7 +27,10 @@ interface RecipeCardProps {
   headingLevel: RecipeCardHeadingLevel;
 }
 
-export function RecipeCard({ recipe, headingLevel }: Readonly<RecipeCardProps>) {
+export function RecipeCard({
+  recipe,
+  headingLevel,
+}: Readonly<RecipeCardProps>) {
   return (
     <KkdsRecipeCard
       id={recipe.id}

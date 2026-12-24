@@ -19,12 +19,12 @@ Implement frontend features in the Next.js app using Tailwind CSS and KKDS compo
 
 ## Data fetching patterns
 
-| Use case | Pattern |
-|----------|---------|
-| Server-rendered detail page | RSC calls `@kk/domain` directly |
-| Interactive lists / infinite scroll | `"use client"` + `useInfiniteQuery` + `/api/*` |
-| Form create/update | Server Actions → `@kk/domain` |
-| URL-driven search | `?search=` in router; include `search` in TanStack `queryKey` |
+| Use case                            | Pattern                                                       |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Server-rendered detail page         | RSC calls `@kk/domain` directly                               |
+| Interactive lists / infinite scroll | `"use client"` + `useInfiniteQuery` + `/api/*`                |
+| Form create/update                  | Server Actions → `@kk/domain`                                 |
+| URL-driven search                   | `?search=` in router; include `search` in TanStack `queryKey` |
 
 Mobile uses the same REST routes via `@kk/shared` `createApiClient` — see `.cursor/skills/tanstack-query/SKILL.md`.
 

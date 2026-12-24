@@ -57,8 +57,7 @@ Rules:
 - "instructions": short steps in order, one action per step, without step numbers.
 - "tags": only those that clearly fit, from ${RECIPE_TAG_LABELS.join(", ")}.`;
 
-const userPrompt =
-  "Write the recipe for the dish in this photo.";
+const userPrompt = "Write the recipe for the dish in this photo.";
 
 /**
  * Shrinks a photo for the model: long edge at most 1568 px, JPEG, with
@@ -105,7 +104,8 @@ export async function draftRecipeFromPhoto(
     imageData = await prepareImage(buffer);
   } catch (err) {
     // sharp failed to load or couldn't decode the photo.
-    const message = err instanceof Error ? err.message : "Image processing failed";
+    const message =
+      err instanceof Error ? err.message : "Image processing failed";
     throw new PhotoDraftError(`Couldn't prepare the photo: ${message}`);
   }
 

@@ -17,7 +17,12 @@ interface FavoriteToggleProps {
  * The favorite heart, saved through the optimistic mutation. Signed-out
  * users get a button to the sign-in screen instead; the demo shows neither.
  */
-export function FavoriteToggle({ recipeId, recipeTitle, favorited, showLabel }: FavoriteToggleProps) {
+export function FavoriteToggle({
+  recipeId,
+  recipeTitle,
+  favorited,
+  showLabel,
+}: FavoriteToggleProps) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const setFavorite = useSetFavorite();

@@ -60,20 +60,23 @@ async function apiRequest<T>(
   // The runtime sets a multipart Content-Type (with its boundary) for FormData.
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
-  const response = await fetch(buildUrl(path, config.baseUrl, options.searchParams), {
-    method,
-    credentials: options.credentials ?? config.credentials ?? "include",
-    headers: {
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
-      ...extraHeaders,
-      ...options.headers,
+  const response = await fetch(
+    buildUrl(path, config.baseUrl, options.searchParams),
+    {
+      method,
+      credentials: options.credentials ?? config.credentials ?? "include",
+      headers: {
+        ...(isFormData ? {} : { "Content-Type": "application/json" }),
+        ...extraHeaders,
+        ...options.headers,
+      },
+      body: isFormData
+        ? (options.body as FormData)
+        : options.body !== undefined
+          ? JSON.stringify(options.body)
+          : undefined,
     },
-    body: isFormData
-      ? (options.body as FormData)
-      : options.body !== undefined
-        ? JSON.stringify(options.body)
-        : undefined,
-  });
+  );
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
