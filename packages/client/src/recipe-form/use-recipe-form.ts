@@ -13,7 +13,11 @@ import {
 import { fromIngredientEditorEntries } from "@sverg84/kkds-common";
 
 import { useKkClient } from "../context";
-import { draftRecipeFromPhoto, uploadRecipeImage, type ImageFormDataBuilder } from "../uploads";
+import {
+  draftRecipeFromPhoto,
+  uploadRecipeImage,
+  type ImageFormDataBuilder,
+} from "../uploads";
 import {
   DRAFT_FIELDS,
   draftFormValues,
@@ -24,7 +28,9 @@ import {
 } from "./helpers";
 
 /** What saving returned: the recipe's id, or a message for the user. */
-export type RecipeSaveResult = { ok: true; id: string } | { ok: false; error: string };
+export type RecipeSaveResult =
+  | { ok: true; id: string }
+  | { ok: false; error: string };
 
 export interface UseRecipeFormOptions {
   type: "create" | "update";
@@ -37,7 +43,11 @@ export interface UseRecipeFormOptions {
    */
   save: (values: Record<string, unknown>) => Promise<RecipeSaveResult>;
   /** After a successful save (caches are already invalidated): navigate, toast. */
-  onSaved?: (result: { id: string; title: string; type: "create" | "update" }) => void | Promise<void>;
+  onSaved?: (result: {
+    id: string;
+    title: string;
+    type: "create" | "update";
+  }) => void | Promise<void>;
 }
 
 /**
@@ -101,7 +111,8 @@ export function useRecipeForm({
   const { control, getValues, setValue, trigger, formState } = form;
   const busy = formState.isSubmitting;
   const pickedImage = useWatch({ control, name: "image" });
-  const removingExistingImage = type === "update" && imageRemoved && !!initialRecipe?.image;
+  const removingExistingImage =
+    type === "update" && imageRemoved && !!initialRecipe?.image;
 
   const setPreparing = (value: boolean) => {
     preparingImageRef.current = value;
@@ -189,7 +200,9 @@ export function useRecipeForm({
       void trigger([...DRAFT_FIELDS]);
     } catch (error) {
       if (version !== imageVersion.current) return;
-      setImageError(error instanceof Error ? error.message : "Couldn't read the photo.");
+      setImageError(
+        error instanceof Error ? error.message : "Couldn't read the photo.",
+      );
     } finally {
       draftingRef.current = false;
       setDrafting(false);
@@ -209,11 +222,15 @@ export function useRecipeForm({
 
   const handleValidSubmit = form.handleSubmit(async () => {
     setServerError(null);
-    const { image, ...rest } = getSubmitValues() as { image?: ClientImageInput };
+    const { image, ...rest } = getSubmitValues() as {
+      image?: ClientImageInput;
+    };
     const values: Record<string, unknown> = { ...rest };
     // Stored rows carry their section; the editor's heading rows don't.
     if (Array.isArray(values.ingredients)) {
-      values.ingredients = fromIngredientEditorEntries(values.ingredients as IngredientFormEntry[]);
+      values.ingredients = fromIngredientEditorEntries(
+        values.ingredients as IngredientFormEntry[],
+      );
     }
     if (type === "update") values.id = initialRecipe!.id;
 
@@ -223,7 +240,8 @@ export function useRecipeForm({
       try {
         values.image = await uploadRecipeImage(apiClient, imageFormData(image));
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Photo upload failed.";
+        const message =
+          error instanceof Error ? error.message : "Photo upload failed.";
         setImageError(message);
         setServerError(message);
         return;
@@ -236,7 +254,10 @@ export function useRecipeForm({
     } catch (error) {
       result = {
         ok: false,
-        error: error instanceof Error ? error.message : "Something went wrong. Try again.",
+        error:
+          error instanceof Error
+            ? error.message
+            : "Something went wrong. Try again.",
       };
     }
     if (!result.ok) {
@@ -265,7 +286,12 @@ export function useRecipeForm({
     const errors = formState.errors.ingredients;
     // Errors of either kind of row: section rows only have `title`.
     const row = (Array.isArray(errors) ? errors[index] : undefined) as
-      | Partial<Record<"title" | "name" | "amount" | "unit" | "note", { message?: string }>>
+      | Partial<
+          Record<
+            "title" | "name" | "amount" | "unit" | "note",
+            { message?: string }
+          >
+        >
       | undefined;
     if (!row) return undefined;
     return {

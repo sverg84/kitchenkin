@@ -1,13 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "import",
-    "react",
-    "jsx-a11y",
-    "nextjs"
-  ],
+  "plugins": ["eslint", "typescript", "import", "react", "jsx-a11y", "nextjs"],
   "categories": {
     "correctness": "error"
   },
@@ -104,12 +97,8 @@
     "jsx-a11y/alt-text": [
       "warn",
       {
-        "elements": [
-          "img"
-        ],
-        "img": [
-          "Image"
-        ]
+        "elements": ["img"],
+        "img": ["Image"]
       }
     ],
     "jsx-a11y/aria-props": "warn",
@@ -150,9 +139,7 @@
       }
     },
     {
-      "files": [
-        "apps/web/**"
-      ],
+      "files": ["apps/web/**"],
       "rules": {
         "nextjs/google-font-display": "warn",
         "nextjs/google-font-preconnect": "warn",

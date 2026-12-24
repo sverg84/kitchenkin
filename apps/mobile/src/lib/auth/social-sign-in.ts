@@ -12,13 +12,14 @@ export interface UseSocialSignInResult {
   signIn: () => Promise<void>;
 }
 
-const UNCONFIGURED_MSG =
-  "Set EXPO_PUBLIC_AUTH_ORIGIN to your Next.js origin.";
+const UNCONFIGURED_MSG = "Set EXPO_PUBLIC_AUTH_ORIGIN to your Next.js origin.";
 
 /**
  * Starts Better Auth OAuth via the Next app (`EXPO_PUBLIC_AUTH_ORIGIN` + expo plugin).
  */
-export function useSocialSignIn(provider: SocialProvider): UseSocialSignInResult {
+export function useSocialSignIn(
+  provider: SocialProvider,
+): UseSocialSignInResult {
   const configured = Boolean(process.env.EXPO_PUBLIC_AUTH_ORIGIN?.trim());
 
   const [status, setStatus] = useState<SocialSignInStatus>(

@@ -20,11 +20,11 @@ cp apps/mobile/.env.example apps/mobile/.env.local
 bun run dev:mobile                      # Metro; press i for the iOS simulator
 ```
 
-| Variable (`apps/mobile/.env.local`) | Purpose |
-| --- | --- |
-| `EXPO_PUBLIC_AUTH_ORIGIN` | The web app: `http://127.0.0.1:3000` for the simulator; see below for a phone |
-| `EXPO_PUBLIC_KITCHENKIN_DEMO_MODE` | `true` hides sign-in and editing, like the web demo |
-| `EXPO_PUBLIC_E2E_AUTH` | `1` shows the local test account's email sign-in (E2E only) |
+| Variable (`apps/mobile/.env.local`) | Purpose                                                                       |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_AUTH_ORIGIN`           | The web app: `http://127.0.0.1:3000` for the simulator; see below for a phone |
+| `EXPO_PUBLIC_KITCHENKIN_DEMO_MODE`  | `true` hides sign-in and editing, like the web demo                           |
+| `EXPO_PUBLIC_E2E_AUTH`              | `1` shows the local test account's email sign-in (E2E only)                   |
 
 ### On your phone (Expo Go)
 

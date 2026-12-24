@@ -14,7 +14,11 @@ interface RecipeListCardProps {
 }
 
 /** A recipe from the API as a card that opens it. */
-export function RecipeListCard({ recipe, headingLevel, showFavorite = true }: RecipeListCardProps) {
+export function RecipeListCard({
+  recipe,
+  headingLevel,
+  showFavorite = true,
+}: RecipeListCardProps) {
   const router = useRouter();
   return (
     <RecipeCard
@@ -30,7 +34,11 @@ export function RecipeListCard({ recipe, headingLevel, showFavorite = true }: Re
       renderImage={renderExpoImage}
       action={
         showFavorite ? (
-          <FavoriteToggle recipeId={recipe.id} recipeTitle={recipe.title} favorited={recipe.isFavorited} />
+          <FavoriteToggle
+            recipeId={recipe.id}
+            recipeTitle={recipe.title}
+            favorited={recipe.isFavorited}
+          />
         ) : undefined
       }
     />

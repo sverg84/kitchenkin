@@ -21,15 +21,21 @@ export function NewestRecipes() {
     <HomeSection>
       <SectionTitle>See what’s in it before you start</SectionTitle>
       <Text size="lg" tone="muted">
-        Every card shows how long the recipe takes. KitchenKin also reads the ingredients and flags nine common
-        allergens. The flags are automatic, so still check your labels.
+        Every card shows how long the recipe takes. KitchenKin also reads the
+        ingredients and flags nine common allergens. The flags are automatic, so
+        still check your labels.
       </Text>
       <View style={styles.cards}>
         {recipes.map((recipe) => (
           <RecipeListCard key={recipe.id} recipe={recipe} headingLevel={3} />
         ))}
       </View>
-      <Button size="lg" onPress={() => router.navigate({ pathname: "/recipes", params: { search: "" } })}>
+      <Button
+        size="lg"
+        onPress={() =>
+          router.navigate({ pathname: "/recipes", params: { search: "" } })
+        }
+      >
         Browse all recipes
       </Button>
     </HomeSection>

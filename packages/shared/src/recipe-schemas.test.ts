@@ -12,8 +12,14 @@ import {
   updateRecipeInputSchema,
 } from "./recipe-schemas";
 
-const issuesOf = (result: { success: boolean; error?: { issues: unknown[] } }) =>
-  (result.error?.issues ?? []) as Array<{ path: PropertyKey[]; message: string }>;
+const issuesOf = (result: {
+  success: boolean;
+  error?: { issues: unknown[] };
+}) =>
+  (result.error?.issues ?? []) as Array<{
+    path: PropertyKey[];
+    message: string;
+  }>;
 
 describe("ingredientAmountPattern", () => {
   test.each([
@@ -32,12 +38,19 @@ describe("ingredientAmountPattern", () => {
     expect(ingredientAmountPattern.test(amount)).toBe(true);
   });
 
-  test.each(["", "a can", "½", "1.255", "2-", "-3", "2 or 3", "2to3", "2 - 3 - 4"])(
-    "rejects %p",
-    (amount: string) => {
-      expect(ingredientAmountPattern.test(amount)).toBe(false);
-    },
-  );
+  test.each([
+    "",
+    "a can",
+    "½",
+    "1.255",
+    "2-",
+    "-3",
+    "2 or 3",
+    "2to3",
+    "2 - 3 - 4",
+  ])("rejects %p", (amount: string) => {
+    expect(ingredientAmountPattern.test(amount)).toBe(false);
+  });
 });
 
 describe("ingredientInputSchema", () => {
@@ -61,18 +74,26 @@ describe("ingredientInputSchema", () => {
   });
 
   test("accepts a count with no unit", () => {
-    const row = ingredientInputSchema.parse({ name: "large eggs", amount: "3" });
+    const row = ingredientInputSchema.parse({
+      name: "large eggs",
+      amount: "3",
+    });
     expect(row).toMatchObject({ amount: "3", unit: null });
   });
 
   test("accepts ranges", () => {
     for (const amount of ["2-3", "2–3", "2 to 3"]) {
-      expect(ingredientInputSchema.parse({ name: "garlic", amount }).amount).toBe(amount);
+      expect(
+        ingredientInputSchema.parse({ name: "garlic", amount }).amount,
+      ).toBe(amount);
     }
   });
 
   test("rejects a unit without an amount", () => {
-    const result = ingredientInputSchema.safeParse({ name: "flour", unit: "cup" });
+    const result = ingredientInputSchema.safeParse({
+      name: "flour",
+      unit: "cup",
+    });
     expect(result.success).toBe(false);
     expect(issuesOf(result)).toEqual([
       expect.objectContaining({
@@ -83,14 +104,19 @@ describe("ingredientInputSchema", () => {
   });
 
   test("rejects an amount in words", () => {
-    const result = ingredientInputSchema.safeParse({ name: "tomatoes", amount: "a can" });
+    const result = ingredientInputSchema.safeParse({
+      name: "tomatoes",
+      amount: "a can",
+    });
     expect(result.success).toBe(false);
     expect(issuesOf(result)[0].path).toEqual(["amount"]);
   });
 
   test("rejects a blank name and unknown keys", () => {
     expect(ingredientInputSchema.safeParse({ name: "  " }).success).toBe(false);
-    expect(ingredientInputSchema.safeParse({ name: "salt", qty: "1" }).success).toBe(false);
+    expect(
+      ingredientInputSchema.safeParse({ name: "salt", qty: "1" }).success,
+    ).toBe(false);
   });
 });
 
@@ -161,7 +187,9 @@ describe("findNonContiguousSections", () => {
   });
 
   test("treats undefined like null", () => {
-    expect(findNonContiguousSections([{}, { section: null }, { section: "A" }])).toEqual([]);
+    expect(
+      findNonContiguousSections([{}, { section: null }, { section: "A" }]),
+    ).toEqual([]);
   });
 });
 
@@ -184,14 +212,18 @@ describe("recipe times and yield", () => {
   });
 
   test.each([-1, 1.5, 10_081])("rejects %p minutes", (prepMinutes: number) => {
-    expect(createRecipeInputSchema.safeParse({ ...base, prepMinutes }).success).toBe(false);
+    expect(
+      createRecipeInputSchema.safeParse({ ...base, prepMinutes }).success,
+    ).toBe(false);
   });
 
   // Each case is wrapped in an array, so `[]` reaches the test as a value.
   test.each([[null], [""], ["  "], [false], [true], [[]], ["soon"]])(
     "rejects %p instead of coercing it to a number of minutes",
     (prepMinutes: unknown) => {
-      expect(issuesOf(createRecipeInputSchema.safeParse({ ...base, prepMinutes }))).toEqual([
+      expect(
+        issuesOf(createRecipeInputSchema.safeParse({ ...base, prepMinutes })),
+      ).toEqual([
         expect.objectContaining({
           path: ["prepMinutes"],
           message: "Enter a whole number of minutes.",
@@ -201,18 +233,27 @@ describe("recipe times and yield", () => {
   );
 
   test("trims the yield label, clears it when blank and caps it at 40 characters", () => {
-    expect(createRecipeInputSchema.parse({ ...base, yieldLabel: " 12 pancakes " }).yieldLabel).toBe(
-      "12 pancakes",
-    );
-    expect(createRecipeInputSchema.parse({ ...base, yieldLabel: "  " }).yieldLabel).toBeNull();
     expect(
-      createRecipeInputSchema.safeParse({ ...base, yieldLabel: "x".repeat(41) }).success,
+      createRecipeInputSchema.parse({ ...base, yieldLabel: " 12 pancakes " })
+        .yieldLabel,
+    ).toBe("12 pancakes");
+    expect(
+      createRecipeInputSchema.parse({ ...base, yieldLabel: "  " }).yieldLabel,
+    ).toBeNull();
+    expect(
+      createRecipeInputSchema.safeParse({ ...base, yieldLabel: "x".repeat(41) })
+        .success,
     ).toBe(false);
   });
 
   test("leaves the yield label out of an update that doesn't send it", () => {
-    const update = updateRecipeInputSchema.parse({ id: "ckrecipe00000000000000001", title: "New" });
-    expect("yieldLabel" in update && update.yieldLabel !== undefined).toBe(false);
+    const update = updateRecipeInputSchema.parse({
+      id: "ckrecipe00000000000000001",
+      title: "New",
+    });
+    expect("yieldLabel" in update && update.yieldLabel !== undefined).toBe(
+      false,
+    );
   });
 });
 
@@ -227,7 +268,12 @@ describe("ingredientFormEntriesSchema", () => {
       salt,
     ]);
     expect(entries[1]).toEqual({ kind: "section", title: "For the sauce" });
-    expect(entries[2]).toMatchObject({ name: "salt", amount: null, unit: null, note: "to taste" });
+    expect(entries[2]).toMatchObject({
+      name: "salt",
+      amount: null,
+      unit: null,
+      note: "to taste",
+    });
   });
 
   test("puts row errors on the field they're about", () => {
@@ -263,19 +309,24 @@ describe("ingredientFormEntriesSchema", () => {
       { kind: "section", title: "Sauce " },
       salt,
     ]);
-    expect(issuesOf(result)).toEqual([expect.objectContaining({ path: [2, "title"] })]);
+    expect(issuesOf(result)).toEqual([
+      expect.objectContaining({ path: [2, "title"] }),
+    ]);
   });
 
   test("needs at least one ingredient", () => {
     expect(ingredientFormEntriesSchema.safeParse([]).success).toBe(false);
     expect(
-      ingredientFormEntriesSchema.safeParse([{ kind: "section", title: "Sauce" }]).success,
+      ingredientFormEntriesSchema.safeParse([
+        { kind: "section", title: "Sauce" },
+      ]).success,
     ).toBe(false);
   });
 
   test("rejects a stored row's section field", () => {
     expect(
-      ingredientFormEntriesSchema.safeParse([{ ...flour, section: "Sauce" }]).success,
+      ingredientFormEntriesSchema.safeParse([{ ...flour, section: "Sauce" }])
+        .success,
     ).toBe(false);
   });
 });
@@ -299,14 +350,24 @@ describe("recipeFormSchema minutes", () => {
     expect(parsed.cookMinutes).toBe(0);
   });
 
-  test.each(["", "  ", null])("asks for minutes when the field is %p", (prepMinutes) => {
-    expect(issuesOf(recipeFormSchema.safeParse({ ...form, prepMinutes }))).toEqual([
-      expect.objectContaining({ path: ["prepMinutes"], message: "Enter minutes, or 0 for none." }),
-    ]);
-  });
+  test.each(["", "  ", null])(
+    "asks for minutes when the field is %p",
+    (prepMinutes) => {
+      expect(
+        issuesOf(recipeFormSchema.safeParse({ ...form, prepMinutes })),
+      ).toEqual([
+        expect.objectContaining({
+          path: ["prepMinutes"],
+          message: "Enter minutes, or 0 for none.",
+        }),
+      ]);
+    },
+  );
 
   test("says what's wrong with text that isn't a number", () => {
-    expect(issuesOf(recipeFormSchema.safeParse({ ...form, cookMinutes: "soon" }))).toEqual([
+    expect(
+      issuesOf(recipeFormSchema.safeParse({ ...form, cookMinutes: "soon" })),
+    ).toEqual([
       expect.objectContaining({
         path: ["cookMinutes"],
         message: "Enter a whole number of minutes.",
@@ -317,16 +378,23 @@ describe("recipeFormSchema minutes", () => {
 
 describe("formatIngredientLine", () => {
   test("joins amount, unit and name", () => {
-    expect(formatIngredientLine({ name: "flour", amount: "2", unit: "cup" })).toBe("2 cup flour");
+    expect(
+      formatIngredientLine({ name: "flour", amount: "2", unit: "cup" }),
+    ).toBe("2 cup flour");
   });
 
   test("leaves out missing parts", () => {
-    expect(formatIngredientLine({ name: "large eggs", amount: "3", unit: null })).toBe(
-      "3 large eggs",
-    );
-    expect(formatIngredientLine({ name: "salt", amount: null, unit: null, note: "to taste" })).toBe(
-      "salt, to taste",
-    );
+    expect(
+      formatIngredientLine({ name: "large eggs", amount: "3", unit: null }),
+    ).toBe("3 large eggs");
+    expect(
+      formatIngredientLine({
+        name: "salt",
+        amount: null,
+        unit: null,
+        note: "to taste",
+      }),
+    ).toBe("salt, to taste");
   });
 
   test("appends the note and (optional)", () => {
@@ -342,6 +410,8 @@ describe("formatIngredientLine", () => {
   });
 
   test("ignores blank parts", () => {
-    expect(formatIngredientLine({ name: "salt", amount: " ", unit: "", note: "  " })).toBe("salt");
+    expect(
+      formatIngredientLine({ name: "salt", amount: " ", unit: "", note: "  " }),
+    ).toBe("salt");
   });
 });

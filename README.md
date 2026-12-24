@@ -61,17 +61,17 @@ flowchart LR
 
 The repo is a Bun workspace:
 
-| Path | Role |
-| --- | --- |
-| [`apps/web`](apps/web) | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint |
-| [`apps/mobile`](apps/mobile) | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic |
-| [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites |
-| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys, and the home page's fixed content. Used by web, mobile, and server. |
+| Path                                 | Role                                                                                                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`apps/web`](apps/web)               | Next.js App Router app: pages, REST route handlers, Server Actions, Better Auth endpoint                                                                                                |
+| [`apps/mobile`](apps/mobile)         | Expo Router app (runs in Expo Go) using the same REST API, auth and client logic                                                                                                        |
+| [`packages/domain`](packages/domain) | Server-only recipe services: queries, mutations, ownership checks, favorites                                                                                                            |
+| [`packages/shared`](packages/shared) | Zod schemas, API DTOs, typed API client, query keys, and the home page's fixed content. Used by web, mobile, and server.                                                                |
 | [`packages/client`](packages/client) | React data and form logic shared by web and mobile: TanStack Query hooks (optimistic favorites), photo upload and drafts, and `useRecipeForm`. No DOM, Next.js or React Native imports. |
-| [`packages/aws`](packages/aws) | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3 |
-| [`packages/auth`](packages/auth) | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin) |
-| [`packages/redis`](packages/redis) | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts) |
-| [`packages/db`](packages/db) | Prisma schema, migrations, generated client |
+| [`packages/aws`](packages/aws)       | Bedrock tag and allergen detection, image upload (sharp → WebP) and delete in S3                                                                                                        |
+| [`packages/auth`](packages/auth)     | Better Auth configuration (Prisma adapter, Redis secondary storage, Expo plugin)                                                                                                        |
+| [`packages/redis`](packages/redis)   | Shared ioredis client (auth's secondary storage) and a fail-open fixed-window rate limit (photo drafts)                                                                                 |
+| [`packages/db`](packages/db)         | Prisma schema, migrations, generated client                                                                                                                                             |
 
 ### Design decisions
 
@@ -95,7 +95,7 @@ The repo is a Bun workspace:
 - **Mobile** has the web app's home page, recipe and account features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. Store builds (EAS) are configured but not yet published.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
-- Pull requests run lint, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.
+- Pull requests run lint, a format check, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.
 
 ## Running locally
 
@@ -109,23 +109,23 @@ cd packages/db && bunx prisma migrate deploy && cd ../..
 bun run dev                  # http://localhost:3000
 ```
 
-| Variable (`apps/web/.env`) | Used for |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL (also needed by `prisma generate`) |
-| `AUTH_SECRET`, `BETTER_AUTH_URL` | Better Auth |
-| `AUTH_GOOGLE_ID` / `_SECRET`, `AUTH_REDDIT_ID` / `_SECRET` | OAuth sign-in |
-| `REDIS_URL` | Session secondary storage |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development) |
-| `AWS_CLOUDFRONT_URL` | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development) |
-| `AWS_BEDROCK_MODEL_ID` (optional) | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0` |
-| `AWS_BEDROCK_VISION_MODEL_ID` (optional) | Bedrock model or inference-profile ID for **Fill in from photo**. Falls back to `AWS_BEDROCK_MODEL_ID`. Recommended: the Claude Haiku 5.5 global inference profile (look up its ID with `aws bedrock list-inference-profiles`) |
-| `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional) | Defaults `us-west-2` and `us-west-1` |
+| Variable (`apps/web/.env`)                                    | Used for                                                                                                                                                                                                                       |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                                | PostgreSQL (also needed by `prisma generate`)                                                                                                                                                                                  |
+| `AUTH_SECRET`, `BETTER_AUTH_URL`                              | Better Auth                                                                                                                                                                                                                    |
+| `AUTH_GOOGLE_ID` / `_SECRET`, `AUTH_REDDIT_ID` / `_SECRET`    | OAuth sign-in                                                                                                                                                                                                                  |
+| `REDIS_URL`                                                   | Session secondary storage                                                                                                                                                                                                      |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` | Bedrock and S3 via `@kk/aws` (bucket defaults to `kitchenkin-local` in development)                                                                                                                                            |
+| `AWS_CLOUDFRONT_URL`                                          | CloudFront base URL for the bucket, used in uploaded image URLs (defaults to the dev distribution in development)                                                                                                              |
+| `AWS_BEDROCK_MODEL_ID` (optional)                             | Bedrock model or inference-profile ID for tags and allergens. Default `global.anthropic.claude-haiku-4-5-20251001-v1:0`                                                                                                        |
+| `AWS_BEDROCK_VISION_MODEL_ID` (optional)                      | Bedrock model or inference-profile ID for **Fill in from photo**. Falls back to `AWS_BEDROCK_MODEL_ID`. Recommended: the Claude Haiku 5.5 global inference profile (look up its ID with `aws bedrock list-inference-profiles`) |
+| `AWS_BEDROCK_REGION`, `AWS_S3_REGION` (optional)              | Defaults `us-west-2` and `us-west-1`                                                                                                                                                                                           |
 
 To explore the UI without any of those services, run the [read-only demo mode](docs/demo.md) against a local database seeded with `bun run demo:seed`.
 
 Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, then `bun run dev:mobile` and open it in Expo Go or the iOS simulator. Testing on a phone, signing in, and the simulator E2E flows are in [apps/mobile/README.md](apps/mobile/README.md).
 
-Checks: `bun run lint`, `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
+Checks: `bun run lint`, `bun run format:check` (`bun run format` fixes it), `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
 
 Web page tests: `createdb -T template0 kitchenkin_web_e2e`, `bunx playwright install chromium` in `apps/web`, then `bun run e2e:web`. The tests reseed and empty that database, and start their own server on port 3100 (stop any other `next dev` for this checkout first). `WEB_E2E_DATABASE_URL` points them at another local database whose name contains "e2e".
 

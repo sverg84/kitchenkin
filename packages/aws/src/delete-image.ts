@@ -1,9 +1,6 @@
 import "server-only";
 
-import {
-  DeleteObjectCommand,
-  ListObjectsV2Command,
-} from "@aws-sdk/client-s3";
+import { DeleteObjectCommand, ListObjectsV2Command } from "@aws-sdk/client-s3";
 
 import { getS3Client } from "./clients";
 import { getS3Bucket } from "./env";

@@ -21,8 +21,12 @@ type Recipe = { slug: string; title: string };
 const here = import.meta.dir;
 const outFile = join(here, "../../docs/demo-photo-credits.md");
 
-const credits: Credit[] = JSON.parse(readFileSync(join(here, "images.json"), "utf8"));
-const recipes: Recipe[] = JSON.parse(readFileSync(join(here, "recipes.json"), "utf8"));
+const credits: Credit[] = JSON.parse(
+  readFileSync(join(here, "images.json"), "utf8"),
+);
+const recipes: Recipe[] = JSON.parse(
+  readFileSync(join(here, "recipes.json"), "utf8"),
+);
 const titles = new Map(recipes.map((r) => [r.slug, r.title]));
 
 /** Escape characters that would break a Markdown table cell. */
@@ -37,8 +41,11 @@ function commonsTitle(source: string): string {
 
 const rows = credits.map((c) => {
   const recipe = titles.get(c.slug);
-  if (!recipe) throw new Error(`images.json has no matching recipe for "${c.slug}"`);
-  const license = c.licenseUrl ? `[${cell(c.license)}](${c.licenseUrl})` : cell(c.license);
+  if (!recipe)
+    throw new Error(`images.json has no matching recipe for "${c.slug}"`);
+  const license = c.licenseUrl
+    ? `[${cell(c.license)}](${c.licenseUrl})`
+    : cell(c.license);
   return `| ${cell(recipe)} | [${cell(commonsTitle(c.source))}](${c.source}) | ${cell(c.author)} | ${license} |`;
 });
 
@@ -59,7 +66,9 @@ if (process.argv.includes("--check")) {
     current = readFileSync(outFile, "utf8");
   } catch {}
   if (current !== page) {
-    console.error("docs/demo-photo-credits.md is out of date. Run: bun run demo:credits");
+    console.error(
+      "docs/demo-photo-credits.md is out of date. Run: bun run demo:credits",
+    );
     process.exit(1);
   }
   console.log("docs/demo-photo-credits.md is up to date.");

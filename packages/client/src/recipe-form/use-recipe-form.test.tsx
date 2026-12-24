@@ -4,7 +4,11 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { useRecipeForm, type RecipeSaveResult } from "./use-recipe-form";
 import { createWrapper, fakeApiClient, recipe } from "../test-utils";
 
-const IMAGE = { encoded: "aGVsbG8=", fileName: "dish.jpg", fileType: "image/jpeg" };
+const IMAGE = {
+  encoded: "aGVsbG8=",
+  fileName: "dish.jpg",
+  fileType: "image/jpeg",
+};
 const DRAFT = {
   title: "Leek soup",
   description: "Silky and green.",
@@ -12,7 +16,9 @@ const DRAFT = {
   prepMinutes: 10,
   cookMinutes: 25,
   tags: ["Soup"],
-  ingredients: [{ name: "leeks", amount: "2", unit: "", note: "", optional: false }],
+  ingredients: [
+    { name: "leeks", amount: "2", unit: "", note: "", optional: false },
+  ],
   instructions: ["Sweat the leeks.", "Simmer and blend."],
 };
 
@@ -23,7 +29,10 @@ function setup(
 ) {
   const api = fakeApiClient({
     "POST /api/recipe-drafts": () => ({ draft: DRAFT }),
-    "POST /api/image-upload": () => ({ id: "new", src: "https://cdn.example/new.webp" }),
+    "POST /api/image-upload": () => ({
+      id: "new",
+      src: "https://cdn.example/new.webp",
+    }),
     ...routes,
   });
   const { Wrapper } = createWrapper({ apiClient: api.client });
@@ -95,9 +104,16 @@ describe("useRecipeForm", () => {
       ] as never);
     });
     await act(() => result.current.submit());
-    expect(sent.image).toEqual({ id: "new", src: "https://cdn.example/new.webp" });
-    expect((sent.ingredients as { section: string | null }[])[0]?.section).toBe("Soup");
-    expect(saved).toEqual([{ id: "created", title: "Leek soup", type: "create" }]);
+    expect(sent.image).toEqual({
+      id: "new",
+      src: "https://cdn.example/new.webp",
+    });
+    expect((sent.ingredients as { section: string | null }[])[0]?.section).toBe(
+      "Soup",
+    );
+    expect(saved).toEqual([
+      { id: "created", title: "Leek soup", type: "create" },
+    ]);
   });
 
   it("updates only what changed, and removes the stored photo", async () => {
@@ -108,19 +124,32 @@ describe("useRecipeForm", () => {
     });
     expect(result.current.submitDisabled).toBe(true);
     act(() => {
-      result.current.form.setValue("title", "Better carbonara", { shouldDirty: true });
+      result.current.form.setValue("title", "Better carbonara", {
+        shouldDirty: true,
+      });
       result.current.clearImage();
     });
     expect(result.current.removingExistingImage).toBe(true);
     await act(() => result.current.submit());
-    expect(sent).toEqual({ title: "Better carbonara", id: recipe().id, image: null });
+    expect(sent).toEqual({
+      title: "Better carbonara",
+      id: recipe().id,
+      image: null,
+    });
   });
 
   it("shows the save error and keeps the form", async () => {
-    const { result, saved } = setup("update", async () => ({ ok: false, error: "Not your recipe." }));
-    act(() => result.current.form.setValue("title", "Mine now", { shouldDirty: true }));
+    const { result, saved } = setup("update", async () => ({
+      ok: false,
+      error: "Not your recipe.",
+    }));
+    act(() =>
+      result.current.form.setValue("title", "Mine now", { shouldDirty: true }),
+    );
     await act(() => result.current.submit());
-    await waitFor(() => expect(result.current.serverError).toBe("Not your recipe."));
+    await waitFor(() =>
+      expect(result.current.serverError).toBe("Not your recipe."),
+    );
     expect(saved).toEqual([]);
   });
 
@@ -128,7 +157,11 @@ describe("useRecipeForm", () => {
     const { result } = setup("create", async () => ({ ok: true, id: "x" }));
     act(() => result.current.form.setValue("title", "Toast"));
     await act(() => result.current.submit());
-    expect(result.current.stepRowErrors(undefined, 0)).toEqual({ instruction: "Write this step, or remove it." });
-    expect(result.current.ingredientRowErrors({} as never, 0)?.name).toBe("Enter the ingredient.");
+    expect(result.current.stepRowErrors(undefined, 0)).toEqual({
+      instruction: "Write this step, or remove it.",
+    });
+    expect(result.current.ingredientRowErrors({} as never, 0)?.name).toBe(
+      "Enter the ingredient.",
+    );
   });
 });

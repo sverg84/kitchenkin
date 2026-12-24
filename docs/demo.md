@@ -23,15 +23,15 @@ flowchart LR
   demoweb --> ddb[(Demo Postgres)]
 ```
 
-| Concern | Production | Demo |
-| --- | --- | --- |
-| Code | `main`, Root Directory `apps/web` | Same repo, branch, and root directory |
-| Database | Production Postgres | Separate Postgres database |
-| Sign-in | Google, Reddit (Better Auth) | None: no providers are registered |
-| Sessions / Redis | Redis secondary storage | Not used |
-| Writes | Authenticated users | Rejected (403) |
-| Bedrock (allergens, tags) | Called on create/update | Never called; tags and allergens are precomputed |
-| Image upload (sharp → S3) | Authenticated users | Rejected; seed photos ship with the app in `apps/web/public/demo/` |
+| Concern                   | Production                        | Demo                                                               |
+| ------------------------- | --------------------------------- | ------------------------------------------------------------------ |
+| Code                      | `main`, Root Directory `apps/web` | Same repo, branch, and root directory                              |
+| Database                  | Production Postgres               | Separate Postgres database                                         |
+| Sign-in                   | Google, Reddit (Better Auth)      | None: no providers are registered                                  |
+| Sessions / Redis          | Redis secondary storage           | Not used                                                           |
+| Writes                    | Authenticated users               | Rejected (403)                                                     |
+| Bedrock (allergens, tags) | Called on create/update           | Never called; tags and allergens are precomputed                   |
+| Image upload (sharp → S3) | Authenticated users               | Rejected; seed photos ship with the app in `apps/web/public/demo/` |
 
 ## What demo mode changes
 
@@ -98,12 +98,12 @@ This writes to the live demo, so run it on purpose. Since it matches recipes by 
 2. Set **Root Directory** to `apps/web`. Keep the framework preset, build command, and production branch (`main`) the same as production.
 3. Add these environment variables (Production scope):
 
-| Variable | Value |
-| --- | --- |
-| `KITCHENKIN_DEMO_MODE` | `true` |
-| `DATABASE_URL` | Demo database URL |
-| `AUTH_SECRET` | A new random value (`openssl rand -base64 32`), different from production |
-| `BETTER_AUTH_URL` | `https://demo.kitchenkin.app` |
+| Variable               | Value                                                                     |
+| ---------------------- | ------------------------------------------------------------------------- |
+| `KITCHENKIN_DEMO_MODE` | `true`                                                                    |
+| `DATABASE_URL`         | Demo database URL                                                         |
+| `AUTH_SECRET`          | A new random value (`openssl rand -base64 32`), different from production |
+| `BETTER_AUTH_URL`      | `https://demo.kitchenkin.app`                                             |
 
 Leave everything else **unset**: `REDIS_URL`, `AUTH_GOOGLE_*`, `AUTH_REDDIT_*`, `AWS_*`.
 

@@ -40,7 +40,5 @@ async function EditRecipePageContent({
     redirect(`/recipe/${id}`);
   }
 
-  return (
-    <RecipeFormWrapper formMode="update" initialRecipe={recipe} />
-  );
+  return <RecipeFormWrapper formMode="update" initialRecipe={recipe} />;
 }

@@ -11,7 +11,10 @@ jest.mock("lucide-react-native", () => {
         name === "__esModule"
           ? true
           : (props: Record<string, unknown>) =>
-              React.createElement(View, { testID: `icon-${name}`, "aria-hidden": props["aria-hidden"] }),
+              React.createElement(View, {
+                testID: `icon-${name}`,
+                "aria-hidden": props["aria-hidden"],
+              }),
     },
   );
 });
@@ -33,13 +36,13 @@ jest.mock("expo-router", () => {
 jest.mock("@/lib/auth/auth-client", () => {
   const { mocks } = require("./mocks");
   return {
-  authClient: {
-    useSession: () => ({ data: mocks.session.current, isPending: false }),
-    getSession: jest.fn(async () => ({ data: mocks.session.current })),
-    signIn: { social: jest.fn(), email: jest.fn() },
-    signOut: jest.fn(),
-  },
-  getAuthCookie: () => "",
+    authClient: {
+      useSession: () => ({ data: mocks.session.current, isPending: false }),
+      getSession: jest.fn(async () => ({ data: mocks.session.current })),
+      signIn: { social: jest.fn(), email: jest.fn() },
+      signOut: jest.fn(),
+    },
+    getAuthCookie: () => "",
   };
 });
 
@@ -48,7 +51,9 @@ jest.mock("expo-image", () => {
   return { Image: View };
 });
 
-jest.mock("expo-web-browser", () => ({ openBrowserAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-web-browser", () => ({
+  openBrowserAsync: jest.fn(async () => undefined),
+}));
 
 jest.mock("@/lib/image", () => ({
   pickRecipeImage: jest.fn(),
@@ -57,9 +62,15 @@ jest.mock("@/lib/image", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  jest.spyOn(AccessibilityInfo, "announceForAccessibility").mockImplementation(() => undefined);
-  jest.spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions").mockImplementation(() => undefined);
-  jest.spyOn(AccessibilityInfo, "sendAccessibilityEvent").mockImplementation(() => undefined);
+  jest
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
+    .mockImplementation(() => undefined);
+  jest
+    .spyOn(AccessibilityInfo, "announceForAccessibilityWithOptions")
+    .mockImplementation(() => undefined);
+  jest
+    .spyOn(AccessibilityInfo, "sendAccessibilityEvent")
+    .mockImplementation(() => undefined);
   mocks.session.current = null;
   mocks.params.current = {};
 });

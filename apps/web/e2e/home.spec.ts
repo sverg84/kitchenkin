@@ -40,7 +40,9 @@ test("shows the three newest recipes, which open", async ({ page }) => {
   await open(page, "/");
   const section = page.getByRole("region", { name: "See what’s in it" });
   await expect(section.getByRole("heading", { level: 3 })).toHaveCount(3);
-  await section.getByRole("link", { name: "E2E Test Pancakes", exact: true }).click();
+  await section
+    .getByRole("link", { name: "E2E Test Pancakes", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "E2E Test Pancakes" }),
   ).toBeVisible();
@@ -48,7 +50,9 @@ test("shows the three newest recipes, which open", async ({ page }) => {
   await expect(page).toHaveURL("/recipes");
 });
 
-test("the photo example announces changes and keeps focus", async ({ page }) => {
+test("the photo example announces changes and keeps focus", async ({
+  page,
+}) => {
   await open(page, "/");
   const section = page.getByRole("region", { name: "Add a photo" });
   const status = section.getByRole("status");
@@ -66,7 +70,9 @@ test("the photo example announces changes and keeps focus", async ({ page }) => 
   await expect(section.getByText("Shakshuka", { exact: true })).toBeVisible();
 });
 
-test("sharing a recipe goes through sign-up when signed out", async ({ page }) => {
+test("sharing a recipe goes through sign-up when signed out", async ({
+  page,
+}) => {
   await open(page, "/");
   await page.getByRole("link", { name: "Share a recipe" }).click();
   await expect(page).toHaveURL("/register?next=%2Frecipe%2Fnew");

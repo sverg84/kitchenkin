@@ -44,7 +44,12 @@ export default function RecipesScreen() {
             <ScreenTitle
               action={
                 canCreate ? (
-                  <Button size="icon" icon={Plus} aria-label="New recipe" onPress={() => router.push("/recipe/new")}>
+                  <Button
+                    size="icon"
+                    icon={Plus}
+                    aria-label="New recipe"
+                    onPress={() => router.push("/recipe/new")}
+                  >
                     {null}
                   </Button>
                 ) : null
@@ -52,13 +57,23 @@ export default function RecipesScreen() {
             >
               Recipes
             </ScreenTitle>
-            {DEMO_MODE ? <Alert icon={Info} title="Demo" description={DEMO_READ_ONLY_MESSAGE} /> : null}
+            {DEMO_MODE ? (
+              <Alert
+                icon={Info}
+                title="Demo"
+                description={DEMO_READ_ONLY_MESSAGE}
+              />
+            ) : null}
             <RecipeSearchBar value={search} onValueChange={setSearch} />
           </>
         }
         emptyIcon={term ? SearchX : undefined}
         emptyTitle={term ? `No recipes match "${term}"` : "No recipes yet"}
-        emptyDescription={term ? "Try another word, or clear the search." : "Recipes people share show up here."}
+        emptyDescription={
+          term
+            ? "Try another word, or clear the search."
+            : "Recipes people share show up here."
+        }
       />
     </SafeAreaView>
   );

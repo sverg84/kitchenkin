@@ -1,5 +1,11 @@
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { Controller } from "react-hook-form";
 import { AlertCircle, Sparkles } from "lucide-react-native";
@@ -56,7 +62,10 @@ const errorMessage = (error: unknown) =>
  * behaviour as web) rendered with kkds-mobile, with photos from the camera
  * or library and saves through the REST API.
  */
-export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps) {
+export function RecipeFormScreen({
+  type,
+  initialRecipe,
+}: RecipeFormScreenProps) {
   const router = useRouter();
   const createRecipe = useCreateRecipe();
   const updateRecipe = useUpdateRecipe();
@@ -64,7 +73,9 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
   const files = useRef(new Map<string, string>());
   const [previewUri, setPreviewUri] = useState<string | null | undefined>();
 
-  const save = async (values: Record<string, unknown>): Promise<RecipeSaveResult> => {
+  const save = async (
+    values: Record<string, unknown>,
+  ): Promise<RecipeSaveResult> => {
     try {
       const { id } =
         type === "create"
@@ -81,7 +92,9 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
     initialRecipe,
     // The callback reads the ref when a photo uploads, not while rendering.
     // oxlint-disable-next-line react/refs
-    imageFormData: nativeImageFormData((image: ClientImageInput) => files.current.get(image.encoded)),
+    imageFormData: nativeImageFormData((image: ClientImageInput) =>
+      files.current.get(image.encoded),
+    ),
     save,
     onSaved: ({ id }) => {
       announce(type === "create" ? "Recipe created" : "Recipe saved");
@@ -113,11 +126,19 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
   };
 
   const imageUri =
-    previewUri === null ? null : (previewUri ?? resolveImageUrl(initialRecipe?.image?.src));
+    previewUri === null
+      ? null
+      : (previewUri ?? resolveImageUrl(initialRecipe?.image?.src));
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.page}
+        keyboardShouldPersistTaps="handled"
+      >
         <ImagePickerField
           imageUri={imageUri}
           description="A photo of the finished dish."
@@ -145,7 +166,8 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
               {drafting ? "Reading your photo…" : "Fill in from photo"}
             </Button>
             <Text size="sm" tone="muted">
-              KitchenKin drafts the recipe from your photo. You can change anything.
+              KitchenKin drafts the recipe from your photo. You can change
+              anything.
             </Text>
           </View>
         ) : null}
@@ -158,7 +180,12 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
               description="Amounts, times and steps are estimates. Check them before you save."
             />
             {recipeForm.canUndoDraft ? (
-              <Button variant="link" size="sm" disabled={disabled} onPress={recipeForm.undoPhotoDraft}>
+              <Button
+                variant="link"
+                size="sm"
+                disabled={disabled}
+                onPress={recipeForm.undoPhotoDraft}
+              >
                 Undo
               </Button>
             ) : null}
@@ -253,7 +280,9 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
               description={TAGS_DESCRIPTION}
               options={RECIPE_TAG_OPTIONS}
               value={field.value}
-              onValueChange={(next) => field.onChange(sortTags(next as RecipeTagLabel[]))}
+              onValueChange={(next) =>
+                field.onChange(sortTags(next as RecipeTagLabel[]))
+              }
               disabled={busy}
             />
           )}
@@ -281,7 +310,9 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
           render={({ field }) => (
             <StepEditor
               steps={toStepEditorItems(field.value)}
-              onStepsChange={(items) => field.onChange(items.map((item) => item.instruction))}
+              onStepsChange={(items) =>
+                field.onChange(items.map((item) => item.instruction))
+              }
               getRowErrors={recipeForm.stepRowErrors}
               reorderable
             />
@@ -292,13 +323,21 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
           <Alert
             variant="destructive"
             icon={AlertCircle}
-            title={type === "create" ? "Couldn't create the recipe" : "Couldn't save your changes"}
+            title={
+              type === "create"
+                ? "Couldn't create the recipe"
+                : "Couldn't save your changes"
+            }
             description={recipeForm.serverError}
           />
         ) : null}
 
         <View style={styles.actions}>
-          <Button variant="outline" disabled={busy} onPress={() => router.back()}>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onPress={() => router.back()}
+          >
             Cancel
           </Button>
           <Button

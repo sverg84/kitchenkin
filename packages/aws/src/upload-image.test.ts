@@ -3,10 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import {
-  ListObjectsV2Command,
-  PutObjectCommand,
-} from "@aws-sdk/client-s3";
+import { ListObjectsV2Command, PutObjectCommand } from "@aws-sdk/client-s3";
 import sharp from "sharp";
 
 import { convertToWebp, uploadRecipeImage } from "./upload-image";
@@ -58,7 +55,10 @@ describe("uploadRecipeImage", () => {
     });
     expect(calls).toHaveLength(2);
     const list = calls[0] as ListObjectsV2Command;
-    expect(list.input).toMatchObject({ Bucket: "test-bucket", Prefix: expectedHash });
+    expect(list.input).toMatchObject({
+      Bucket: "test-bucket",
+      Prefix: expectedHash,
+    });
     const put = calls[1] as PutObjectCommand;
     expect(put).toBeInstanceOf(PutObjectCommand);
     expect(put.input).toMatchObject({

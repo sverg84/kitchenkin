@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Heading, useKkdsTheme, type HeadingProps, type KkdsTheme } from "@sverg84/kkds-mobile";
+import {
+  Heading,
+  useKkdsTheme,
+  type HeadingProps,
+  type KkdsTheme,
+} from "@sverg84/kkds-mobile";
 
 /**
  * The largest Dynamic Type sizes triple the text. Headings start large, so
@@ -15,7 +20,10 @@ interface HomeSectionProps {
 }
 
 /** A full-width band of the home screen, with its content in a readable column. */
-export function HomeSection({ background = "background", children }: HomeSectionProps) {
+export function HomeSection({
+  background = "background",
+  children,
+}: HomeSectionProps) {
   const theme = useKkdsTheme();
   return (
     <View style={[styles.band, { backgroundColor: theme.colors[background] }]}>
@@ -25,9 +33,21 @@ export function HomeSection({ background = "background", children }: HomeSection
 }
 
 /** A section's heading (level 2). */
-export function SectionTitle({ children, color }: { children: string; color?: HeadingProps["color"] }) {
+export function SectionTitle({
+  children,
+  color,
+}: {
+  children: string;
+  color?: HeadingProps["color"];
+}) {
   return (
-    <Heading level={2} size="3xl" weight="bold" color={color} maxFontSizeMultiplier={HEADING_MAX_SCALE}>
+    <Heading
+      level={2}
+      size="3xl"
+      weight="bold"
+      color={color}
+      maxFontSizeMultiplier={HEADING_MAX_SCALE}
+    >
       {children}
     </Heading>
   );

@@ -63,7 +63,9 @@ export function DeleteRecipeButton({
       }}
     >
       <AlertDialogTrigger
-        render={<Button variant="destructive" aria-label={`Delete ${recipeTitle}`} />}
+        render={
+          <Button variant="destructive" aria-label={`Delete ${recipeTitle}`} />
+        }
       >
         <Trash2 aria-hidden="true" />
       </AlertDialogTrigger>
@@ -71,8 +73,8 @@ export function DeleteRecipeButton({
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this recipe?</AlertDialogTitle>
           <AlertDialogDescription>
-            &ldquo;{recipeTitle}&rdquo; will be deleted for good. This can&apos;t
-            be undone.
+            &ldquo;{recipeTitle}&rdquo; will be deleted for good. This
+            can&apos;t be undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error ? (

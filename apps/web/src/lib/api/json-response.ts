@@ -1,25 +1,14 @@
 import { NextResponse } from "next/server";
 import { unstable_rethrow } from "next/navigation";
 
-import {
-  apiErrorCodes,
-  type ApiError,
-} from "@kk/shared";
-import {
-  ForbiddenError,
-  NotFoundError,
-  UnauthorizedError,
-} from "@kk/domain";
+import { apiErrorCodes, type ApiError } from "@kk/shared";
+import { ForbiddenError, NotFoundError, UnauthorizedError } from "@kk/domain";
 
 export function jsonResponse<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
 }
 
-export function jsonError(
-  error: string,
-  status: number,
-  code?: string,
-) {
+export function jsonError(error: string, status: number, code?: string) {
   const body: ApiError = code ? { error, code } : { error };
   return NextResponse.json(body, { status });
 }

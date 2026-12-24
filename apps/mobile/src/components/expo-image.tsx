@@ -2,7 +2,13 @@ import { Image } from "expo-image";
 import type { RecipeImageRenderProps } from "@sverg84/kkds-mobile";
 
 /** KKDS `renderImage` with expo-image: disk cache and a short fade-in. */
-export function renderExpoImage({ uri, alt, priority, style, onError }: RecipeImageRenderProps) {
+export function renderExpoImage({
+  uri,
+  alt,
+  priority,
+  style,
+  onError,
+}: RecipeImageRenderProps) {
   return (
     <Image
       source={{ uri }}

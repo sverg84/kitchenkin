@@ -15,11 +15,19 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-  use: { ...devices["Desktop Chrome"], baseURL: BASE_URL, trace: "retain-on-failure" },
+  use: {
+    ...devices["Desktop Chrome"],
+    baseURL: BASE_URL,
+    trace: "retain-on-failure",
+  },
   projects: [
     { name: "pages", testIgnore: "no-recipes.spec.ts" },
     // Empties the database, so it waits for everything else.
-    { name: "no-recipes", testMatch: "no-recipes.spec.ts", dependencies: ["pages"] },
+    {
+      name: "no-recipes",
+      testMatch: "no-recipes.spec.ts",
+      dependencies: ["pages"],
+    },
   ],
   webServer: {
     command: `bunx next dev --port ${PORT}`,

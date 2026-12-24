@@ -32,6 +32,9 @@ jobs:
       # Oxlint, over every app and package (.oxlintrc.json).
       - run: bun run lint
 
+      # Oxfmt, over every supported file (.oxfmtrc.json).
+      - run: bun run format:check
+
       - name: Demo photo credits are up to date
         run: bun run demo:credits --check
 

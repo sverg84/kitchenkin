@@ -25,7 +25,9 @@ export async function openSignedIn(page: Page, path: string) {
   });
   expect(response.ok()).toBe(true);
   await page.goto(path);
-  await expect(page.getByRole("button", { name: "account menu" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "account menu" }),
+  ).toBeVisible();
 }
 
 /** Every axe rule, best practices and color contrast included. */

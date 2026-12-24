@@ -1,6 +1,9 @@
 "use client";
 
-import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import type {
+  InfiniteData,
+  UseInfiniteQueryResult,
+} from "@tanstack/react-query";
 import { RotateCw, TriangleAlert } from "lucide-react";
 import {
   Button,

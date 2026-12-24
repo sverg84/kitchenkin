@@ -49,8 +49,10 @@ const config: ExpoConfig = {
     [
       "expo-image-picker",
       {
-        photosPermission: "KitchenKin uses your photos to add a picture to a recipe.",
-        cameraPermission: "KitchenKin uses the camera to photograph your dish for a recipe.",
+        photosPermission:
+          "KitchenKin uses your photos to add a picture to a recipe.",
+        cameraPermission:
+          "KitchenKin uses the camera to photograph your dish for a recipe.",
       },
     ],
   ],

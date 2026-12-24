@@ -216,7 +216,6 @@ export const createRecipeInputSchema = recipeInputBaseSchema.extend({
   tags: recipeTagsInputSchema.default([]),
 });
 
-
 /**
  * Server-action / REST payload for updating a recipe.
  * Fields are partial so dirty-field form submits and mobile PATCH work;
@@ -297,7 +296,10 @@ const formMinutesSchema = z
   .union([z.number(), z.string(), z.null()])
   .transform((value, ctx) => {
     if (value === null || (typeof value === "string" && !value.trim())) {
-      ctx.addIssue({ code: "custom", message: "Enter minutes, or 0 for none." });
+      ctx.addIssue({
+        code: "custom",
+        message: "Enter minutes, or 0 for none.",
+      });
       return z.NEVER;
     }
     return value;

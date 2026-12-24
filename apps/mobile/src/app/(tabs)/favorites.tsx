@@ -24,10 +24,20 @@ export default function FavoritesScreen() {
           {isPending ? null : (
             <Empty
               icon={Heart}
-              title={DEMO_MODE ? "Favorites are off in the demo" : "Save recipes you love"}
-              description={DEMO_MODE ? undefined : "Sign in, then tap the heart on any recipe."}
+              title={
+                DEMO_MODE
+                  ? "Favorites are off in the demo"
+                  : "Save recipes you love"
+              }
+              description={
+                DEMO_MODE
+                  ? undefined
+                  : "Sign in, then tap the heart on any recipe."
+              }
             >
-              {DEMO_MODE ? null : <Button onPress={() => router.push("/sign-in")}>Sign in</Button>}
+              {DEMO_MODE ? null : (
+                <Button onPress={() => router.push("/sign-in")}>Sign in</Button>
+              )}
             </Empty>
           )}
         </ScrollView>
