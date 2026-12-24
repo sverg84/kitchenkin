@@ -79,6 +79,8 @@ export function RecipeFormScreen({ type, initialRecipe }: RecipeFormScreenProps)
   const recipeForm = useRecipeForm({
     type,
     initialRecipe,
+    // The callback reads the ref when a photo uploads, not while rendering.
+    // oxlint-disable-next-line react/refs
     imageFormData: nativeImageFormData((image: ClientImageInput) => files.current.get(image.encoded)),
     save,
     onSaved: ({ id }) => {

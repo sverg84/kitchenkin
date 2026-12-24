@@ -8,7 +8,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint",
+    "lint": "oxlint -c ../../.oxlintrc.json .",
     "test": "jest",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
     "brand-assets": "bun scripts/render-brand-assets.ts"

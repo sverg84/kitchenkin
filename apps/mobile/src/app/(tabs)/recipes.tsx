@@ -26,6 +26,8 @@ export default function RecipesScreen() {
 
   useEffect(() => {
     if (requested === undefined) return;
+    // Copies a one-time route param into editable state, then clears the param.
+    // oxlint-disable-next-line react/set-state-in-effect
     setSearch(requested);
     setRequests((count) => count + 1);
     // Used up, so sending the same search again counts as a new one.

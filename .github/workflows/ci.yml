@@ -29,6 +29,7 @@ jobs:
 
       - run: bun run --filter @kk/db prisma:generate
 
+      # Oxlint, over every app and package (.oxlintrc.json).
       - run: bun run lint
 
       - name: Demo photo credits are up to date
