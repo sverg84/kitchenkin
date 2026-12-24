@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "bun run --filter @kk/db prisma:generate && next build",
     "start": "next start",
-    "lint": "eslint --config eslint.config.mjs --max-warnings 0 .",
+    "lint": "oxlint -c ../../.oxlintrc.json .",
     "test": "bun test src",
     "e2e": "playwright test",
     "vercel-build": "bun run --filter @kk/db prisma:generate && bash scripts/migrate-on-deploy.sh && next build",
@@ -48,8 +48,6 @@
     "autoprefixer": "^10.4.21",
     "cuid": "^3.0.0",
     "dotenv": "^17.2.2",
-    "eslint": "^9.34.0",
-    "eslint-config-next": "^16",
     "tailwindcss": "^4.1.12",
     "typescript": "^5.9.2"
   },
