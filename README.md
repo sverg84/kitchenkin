@@ -95,7 +95,7 @@ The repo is a Bun workspace:
 - **Mobile** has the web app's home page, recipe and account features and runs in Expo Go (SDK 58). It's tested with jest-expo screen tests in CI and Maestro flows on the iOS simulator locally; Android is untested so far. Store builds (EAS) are configured but not yet published.
 - **Allergen labels are AI-generated and may be wrong or incomplete.** They are a convenience, not medical or food-safety advice. In the demo they are precomputed and hand-reviewed.
 - **The web UI is built on [KKDS](https://github.com/sverg84/kkds)** (`@sverg84/kkds-web`), the design system extracted from this app's visual language. The app's Tailwind theme maps onto KKDS tokens in `apps/web/src/app/globals.css`.
-- Pull requests run lint, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.
+- Pull requests run lint, a format check, typecheck, unit tests, the web page tests, the Expo Go check, the mobile screen tests and an iOS bundle ([`ci.yml`](.github/workflows/ci.yml)). `bun run test` covers schemas, the domain, image conversion with S3 stubbed, and `@kk/client`'s hooks and recipe form. `bun run e2e:web` runs Playwright on the home, recipe list and sign-in pages: axe and reflow at 320 to 1440px in light and dark, keyboard use, and returning after sign-in. Creating, editing and profile pages have no automated UI tests.
 
 ## Running locally
 
@@ -125,7 +125,7 @@ To explore the UI without any of those services, run the [read-only demo mode](d
 
 Mobile: copy `apps/mobile/.env.example` to `apps/mobile/.env.local`, then `bun run dev:mobile` and open it in Expo Go or the iOS simulator. Testing on a phone, signing in, and the simulator E2E flows are in [apps/mobile/README.md](apps/mobile/README.md).
 
-Checks: `bun run lint`, `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
+Checks: `bun run lint`, `bun run format:check` (`bun run format` fixes it), `bun run typecheck`, `bun run test`, `bun run check:expo-go`, and `bunx jest` in `apps/mobile`.
 
 Web page tests: `createdb -T template0 kitchenkin_web_e2e`, `bunx playwright install chromium` in `apps/web`, then `bun run e2e:web`. The tests reseed and empty that database, and start their own server on port 3100 (stop any other `next dev` for this checkout first). `WEB_E2E_DATABASE_URL` points them at another local database whose name contains "e2e".
 
